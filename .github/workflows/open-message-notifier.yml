@@ -1,0 +1,44 @@
+name: 新社高中開放訊息公告通知
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_send:
+        description: '無新公告時是否寄送最新 1 筆測試信'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  check-announcements:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check open-message updates
+        env:
+          GAS_WEBHOOK_URL: ${{ secrets.GAS_WEBHOOK_URL }}
+          GAS_WEBHOOK_SECRET: ${{ secrets.GAS_WEBHOOK_SECRET }}
+          TEST_SEND: ${{ inputs.test_send }}
+        run: python .github/scripts/check_open_message.py
+
+      - name: Commit updated archive and seen list if changed
+        run: |
+          if [ -n "$(git status --porcelain .github/data/open_message_seen.json open-message/announcements.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/data/open_message_seen.json open-message/announcements.json
+            git commit -m "自動更新 open-message 公告統整與通知紀錄"
+            git push
+          fi
