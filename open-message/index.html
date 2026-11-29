@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校務佈告欄紀錄平台 ｜ 臺中市立新社高中</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <header class="text-white shadow-md sticky top-0 z-30" style="background: linear-gradient(135deg, #052e16 0%, #065f46 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white p-1.5 rounded-full shadow-md shrink-0">
+          <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-9 h-9 object-contain block">
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-wide">校務佈告欄紀錄平台</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-100/80">臺中市立新社高級中學</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="lastCheckedBadge" class="text-[11px] bg-white/10 text-emerald-50 border border-white/20 px-3 py-1.5 rounded-full font-mono">
+          最後同步：載入中...
+        </span>
+        <a href="https://school.tc.edu.tw/open-message/064328" target="_blank" rel="noopener noreferrer"
+          class="text-xs bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-3.5 py-1.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+          <span>原始公告站</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-slate-500">總收錄公告</div>
+        <div id="statTotal" class="text-2xl font-black text-slate-900 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-emerald-700">未下架公告</div>
+        <div id="statActive" class="text-2xl font-black text-emerald-700 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-rose-700">已下架公告</div>
+        <div id="statRemoved" class="text-2xl font-black text-rose-600 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-amber-700">內部文件（須登入）</div>
+        <div id="statInternal" class="text-2xl font-black text-amber-600 mt-1">-</div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl text-xs font-bold gap-1">
+          <button type="button" id="filterBtnAll" onclick="setStatusFilter('all')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition cursor-pointer">全部公告</button>
+          <button type="button" id="filterBtnActive" onclick="setStatusFilter('active')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">🟢 未下架</button>
+          <button type="button" id="filterBtnRemoved" onclick="setStatusFilter('removed')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-rose-700 transition cursor-pointer">🚫 已下架</button>
+          <button type="button" id="filterBtnInternal" onclick="setStatusFilter('internal')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-amber-700 transition cursor-pointer">🔒 內部文件</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <select id="kindFilter" onchange="applyFilters(true)" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="">全部分類</option>
+          </select>
+          <select id="unitFilter" onchange="applyFilters(true)" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer max-w-[180px]">
+            <option value="">全部單位</option>
+          </select>
+          <select id="monthFilter" onchange="applyFilters(true)" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="">全部月份</option>
+          </select>
+          <div class="relative flex-1 sm:w-72">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" oninput="applyFilters(true)" placeholder="搜尋標題、單位、分類或編號..."
+              class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:bg-white focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <button type="button" onclick="resetFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl transition cursor-pointer">清除</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+        <span id="filteredCountText">載入中...</span>
+        <span id="paginationInfoText"></span>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm min-w-[800px]">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs whitespace-nowrap">
+            <tr>
+              <th class="p-3.5 w-28">公告日期</th>
+              <th class="p-3.5">公告標題 / 連結</th>
+              <th class="p-3.5 w-28">訊息分類</th>
+              <th class="p-3.5 w-40">公告單位</th>
+              <th class="p-3.5 w-44 whitespace-nowrap">更新時間 / 下架時間</th>
+            </tr>
+          </thead>
+          <tbody id="announcementsBody" class="divide-y divide-slate-100">
+            <tr><td colspan="5" class="p-8 text-center text-slate-400">正在載入公告資料...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="paginationBar" class="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
+    </section>
+  </main>
+
+  <script>
+    const PAGE_SIZE = 50;
+    let allItems = [];
+    let filteredItems = [];
+    let statusFilter = 'all';
+    let currentPage = 1;
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadArchive() {
+      try {
+        const res = await fetch('./announcements.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+
+        document.getElementById('lastCheckedBadge').textContent = `最後同步：${data.last_checked_at || '-'}`;
+        document.getElementById('statTotal').textContent = data.total_count ?? allItems.length;
+        document.getElementById('statActive').textContent = data.active_count ?? allItems.filter(x => !x.is_removed).length;
+        document.getElementById('statRemoved').textContent = data.removed_count ?? allItems.filter(x => x.is_removed).length;
+        document.getElementById('statInternal').textContent = data.internal_count ?? allItems.filter(x => x.is_internal).length;
+
+        populateFilters();
+        applyFilters(true);
+      } catch (err) {
+        document.getElementById('announcementsBody').innerHTML =
+          `<tr><td colspan="5" class="p-8 text-center text-rose-600 font-bold">載入 announcements.json 失敗：${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function populateFilters() {
+      const kindSel = document.getElementById('kindFilter');
+      if (kindSel) {
+        const kinds = [...new Set(allItems.map(it => String(it.kind || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+        kindSel.innerHTML = '<option value="">全部分類</option>' +
+          kinds.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      }
+      const unitSel = document.getElementById('unitFilter');
+      if (unitSel) {
+        const units = [...new Set(allItems.map(it => String(it.unit || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+        unitSel.innerHTML = '<option value="">全部單位</option>' +
+          units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+      }
+      const monthSel = document.getElementById('monthFilter');
+      if (monthSel) {
+        const months = [...new Set(allItems.map(it => String(it.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+        monthSel.innerHTML = '<option value="">全部月份</option>' +
+          months.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      }
+    }
+
+    function setStatusFilter(mode) {
+      statusFilter = mode;
+      const btnMap = {
+        all: 'filterBtnAll',
+        active: 'filterBtnActive',
+        removed: 'filterBtnRemoved',
+        internal: 'filterBtnInternal'
+      };
+      Object.entries(btnMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === mode
+          ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
+      applyFilters(true);
+    }
+
+    function resetFilters() {
+      document.getElementById('kindFilter').value = '';
+      document.getElementById('unitFilter').value = '';
+      document.getElementById('monthFilter').value = '';
+      document.getElementById('searchInput').value = '';
+      setStatusFilter('all');
+    }
+
+    function applyFilters(resetPage = false) {
+      if (resetPage) currentPage = 1;
+      const kind = document.getElementById('kindFilter')?.value || '';
+      const unit = document.getElementById('unitFilter')?.value || '';
+      const month = document.getElementById('monthFilter')?.value || '';
+      const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      filteredItems = allItems.filter(it => {
+        if (statusFilter === 'active' && it.is_removed) return false;
+        if (statusFilter === 'removed' && !it.is_removed) return false;
+        if (statusFilter === 'internal' && !it.is_internal) return false;
+        if (kind && String(it.kind || '').trim() !== kind) return false;
+        if (unit && String(it.unit || '').trim() !== unit) return false;
+        if (month && !String(it.date || '').startsWith(month)) return false;
+        if (kw) {
+          const hay = `${it.id} ${it.title} ${it.unit || ''} ${it.kind || ''} ${it.date || ''}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('announcementsBody');
+      const total = filteredItems.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filteredItems.slice(start, start + PAGE_SIZE);
+
+      document.getElementById('filteredCountText').textContent =
+        total === allItems.length ? `共 ${total} 筆公告` : `篩選結果：${total} / ${allItems.length} 筆`;
+      document.getElementById('paginationInfoText').textContent =
+        total ? `第 ${currentPage} / ${totalPages} 頁（每頁 ${PAGE_SIZE} 筆）` : '';
+
+      if (!pageItems.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400">查無符合條件的公告</td></tr>';
+        document.getElementById('paginationBar').innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = pageItems.map(it => {
+        const badges = [];
+        if (it.is_removed) {
+          badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap">🚫 已下架</span>');
+        }
+        if (it.is_internal) {
+          badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">🔒 內部文件（需登入瀏覽）</span>');
+        }
+
+        const linkCls = it.is_removed
+          ? 'font-bold text-slate-600 hover:text-rose-700 hover:underline'
+          : (it.is_internal
+            ? 'font-bold text-amber-900 hover:text-amber-700 hover:underline'
+            : 'font-bold text-slate-900 hover:text-emerald-700 hover:underline');
+        const badgeHtml = badges.length
+          ? `<span class="ml-2 inline-flex flex-wrap gap-1 align-middle">${badges.join('')}</span>`
+          : '';
+        const titleHtml = `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" class="${linkCls}">${esc(it.title)}</a>${badgeHtml}`;
+
+        const kindHtml = it.kind
+          ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold whitespace-nowrap">${esc(it.kind)}</span>`
+          : (it.is_internal ? '<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-semibold whitespace-nowrap">內部文件</span>' : '<span class="text-slate-300">-</span>');
+        const unitHtml = it.unit
+          ? `<span class="text-slate-700 font-medium whitespace-nowrap">${esc(it.unit)}</span>`
+          : (it.is_internal ? '<span class="text-amber-700 whitespace-nowrap">校內限定</span>' : '<span class="text-slate-300">-</span>');
+        const hasRealRemovedTime = it.is_removed && it.removed_at && it.removed_at !== '歷史下架';
+        const baseTimeHtml = it.updated_at
+          ? `<div class="text-slate-600 font-mono text-[11px]">更新：${esc(it.updated_at)}</div>`
+          : `<div class="text-slate-400 font-mono text-[11px]">上架：${esc(it.start_at || it.first_seen_at || it.date)}</div>`;
+        const timeInfo = hasRealRemovedTime
+          ? `<div class="text-rose-600 font-semibold">下架：${esc(it.removed_at)}</div>${baseTimeHtml}`
+          : baseTimeHtml;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${it.is_removed ? 'bg-rose-50/30' : ''}">
+            <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${esc(it.date)}</td>
+            <td class="p-3.5 leading-relaxed">${titleHtml}</td>
+            <td class="p-3.5 text-xs whitespace-nowrap">${kindHtml}</td>
+            <td class="p-3.5 text-xs whitespace-nowrap">${unitHtml}</td>
+            <td class="p-3.5 text-xs whitespace-nowrap">${timeInfo}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      const bar = document.getElementById('paginationBar');
+      if (totalPages <= 1) {
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = `
+        <div class="text-xs text-slate-500">共 ${filteredItems.length} 筆</div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="goPage(1)" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white disabled:opacity-40 cursor-pointer">第一頁</button>
+          <button type="button" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white disabled:opacity-40 cursor-pointer">上一頁</button>
+          <span class="px-2 text-xs font-bold text-slate-700">${currentPage} / ${totalPages}</span>
+          <button type="button" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white disabled:opacity-40 cursor-pointer">下一頁</button>
+          <button type="button" onclick="goPage(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white disabled:opacity-40 cursor-pointer">最末頁</button>
+        </div>
+      `;
+    }
+
+    function goPage(p) {
+      currentPage = p;
+      renderTable();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    loadArchive();
+  </script>
+</body>
+</html>
