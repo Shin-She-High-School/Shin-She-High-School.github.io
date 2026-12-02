@@ -953,6 +953,41 @@
                             </button>
                         </div>
 
+                        <div id="studentDashboardKpis" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/80 rounded-2xl p-3.5 shadow-2xs">
+                                <div class="flex items-center justify-between text-emerald-600 mb-1">
+                                    <span class="text-[11px] font-black">累計營業額</span>
+                                    <i class="fa-solid fa-coins text-sm"></i>
+                                </div>
+                                <div class="text-lg sm:text-xl font-black text-emerald-800" id="studentKpiRevenue">0 <span class="text-xs font-bold text-emerald-600">幣</span></div>
+                                <div class="text-[10px] font-bold text-emerald-600/80 mt-0.5">本組有效銷售金額</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl p-3.5 shadow-2xs">
+                                <div class="flex items-center justify-between text-amber-600 mb-1">
+                                    <span class="text-[11px] font-black">已售出總件數</span>
+                                    <i class="fa-solid fa-fire text-sm"></i>
+                                </div>
+                                <div class="text-lg sm:text-xl font-black text-amber-800" id="studentKpiSoldQty">0 <span class="text-xs font-bold text-amber-600">件</span></div>
+                                <div class="text-[10px] font-bold text-amber-600/80 mt-0.5">本組累計售出數量</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl p-3.5 shadow-2xs">
+                                <div class="flex items-center justify-between text-blue-600 mb-1">
+                                    <span class="text-[11px] font-black">剩餘總庫存</span>
+                                    <i class="fa-solid fa-warehouse text-sm"></i>
+                                </div>
+                                <div class="text-lg sm:text-xl font-black text-blue-800" id="studentKpiTotalStock">0 <span class="text-xs font-bold text-blue-600">件</span></div>
+                                <div class="text-[10px] font-bold text-blue-600/80 mt-0.5" id="studentKpiStockSub">本組現有庫存合計</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200/80 rounded-2xl p-3.5 shadow-2xs">
+                                <div class="flex items-center justify-between text-purple-600 mb-1">
+                                    <span class="text-[11px] font-black">上架商品數</span>
+                                    <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                                </div>
+                                <div class="text-lg sm:text-xl font-black text-purple-800" id="studentKpiProdCount">0 <span class="text-xs font-bold text-purple-600">項</span></div>
+                                <div class="text-[10px] font-bold text-purple-600/80 mt-0.5">本組實習商品規格</div>
+                            </div>
+                        </div>
+
                         <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
                             <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 flex-wrap">
                                 <div class="flex items-center gap-2">
@@ -1561,8 +1596,10 @@
             else if (pageKey === 'my-orders') {
                 loadMyOrdersData();
             } else if (pageKey === 'teacher-monitor') {
-                loadProductsData();
-                loadTeacherDashboard();
+                if (isPrivileged()) {
+                    loadProductsData();
+                    loadTeacherDashboard();
+                }
             } else if (pageKey === 'user-mgmt') {
                 if (isPrivileged()) loadUsersTable();
             } else if (pageKey === 'audit-log') {
@@ -1592,8 +1629,7 @@
                 if (teacherActionGroup) teacherActionGroup.classList.add('hidden');
             } else if (currentAuth.role === 'student') {
                 tabs = [
-                    { key: 'student-publish', label: '商品管理', icon: 'fa-box-open' },
-                    { key: 'teacher-monitor', label: '小組訂單', icon: 'fa-receipt' }
+                    { key: 'student-publish', label: '商品管理', icon: 'fa-box-open' }
                 ];
                 if (teacherActionGroup) teacherActionGroup.classList.add('hidden');
             } else if (isPrivileged()) {
@@ -1632,7 +1668,7 @@
             if (currentAuth.role === 'staff' && (targetPage === 'student-publish' || targetPage === 'teacher-monitor' || targetPage === 'user-mgmt' || targetPage === 'audit-log')) {
                 targetPage = 'mall';
             }
-            if (currentAuth.role === 'student' && (targetPage === 'mall' || targetPage === 'user-mgmt' || targetPage === 'audit-log')) {
+            if (currentAuth.role === 'student' && (targetPage === 'mall' || targetPage === 'teacher-monitor' || targetPage === 'user-mgmt' || targetPage === 'audit-log')) {
                 targetPage = 'student-publish';
             }
 
@@ -4215,13 +4251,22 @@
             try {
                 const { data: orderItems } = await client
                     .from('orders')
-                    .select('product_id, product_name, quantity, status')
+                    .select('group_no, product_id, product_name, quantity, total_amount, status')
                     .neq('status', '已退款');
 
                 window.productSoldCountMap = new Map();
+                window.studentGroupStatsMap = new Map();
                 if (orderItems && orderItems.length > 0) {
                     orderItems.forEach(it => {
                         const q = Number(it.quantity) || 1;
+                        const amt = Number(it.total_amount) || 0;
+                        if (it.group_no !== undefined && it.group_no !== null) {
+                            const gKey = String(parseInt(it.group_no, 10));
+                            const cur = window.studentGroupStatsMap.get(gKey) || { soldQty: 0, revenue: 0 };
+                            cur.soldQty += q;
+                            cur.revenue += amt;
+                            window.studentGroupStatsMap.set(gKey, cur);
+                        }
                         if (it.product_id) {
                             const pid = String(it.product_id);
                             window.productSoldCountMap.set(pid, (window.productSoldCountMap.get(pid) || 0) + q);
@@ -4563,6 +4608,40 @@
             const countBadge = document.getElementById('prodMgmtCountBadge');
             if (countBadge) countBadge.innerText = displayProds.length;
 
+            const studentKpiWrap = document.getElementById('studentDashboardKpis');
+            if (studentKpiWrap) {
+                if (currentAuth.role === 'student') {
+                    studentKpiWrap.classList.remove('hidden');
+                    const gKey = String(parseInt(currentAuth.account, 10));
+                    const stats = (window.studentGroupStatsMap && window.studentGroupStatsMap.get(gKey)) || { soldQty: 0, revenue: 0 };
+                    let finiteStockSum = 0;
+                    let hasUnlimited = false;
+                    rawProds.forEach(item => {
+                        const s = item.stock !== undefined ? Number(item.stock) : -1;
+                        if (s < 0) hasUnlimited = true;
+                        else finiteStockSum += s;
+                    });
+                    const elRev = document.getElementById('studentKpiRevenue');
+                    const elSold = document.getElementById('studentKpiSoldQty');
+                    const elStock = document.getElementById('studentKpiTotalStock');
+                    const elStockSub = document.getElementById('studentKpiStockSub');
+                    const elCnt = document.getElementById('studentKpiProdCount');
+                    if (elRev) elRev.innerHTML = `${formatCurrency(stats.revenue)} <span class="text-xs font-bold text-emerald-600">幣</span>`;
+                    if (elSold) elSold.innerHTML = `${stats.soldQty} <span class="text-xs font-bold text-amber-600">件</span>`;
+                    if (elStock) {
+                        elStock.innerHTML = (hasUnlimited && finiteStockSum === 0)
+                            ? `無限制`
+                            : `${finiteStockSum} <span class="text-xs font-bold text-blue-600">件</span>`;
+                    }
+                    if (elStockSub) {
+                        elStockSub.innerText = (hasUnlimited && finiteStockSum > 0) ? '另有不限庫存品項' : '本組現有庫存合計';
+                    }
+                    if (elCnt) elCnt.innerHTML = `${displayProds.length} <span class="text-xs font-bold text-purple-600">項</span>`;
+                } else {
+                    studentKpiWrap.classList.add('hidden');
+                }
+            }
+
             const tabBtnStore = document.getElementById('tabBtnProdStore');
             if (tabBtnStore) {
                 tabBtnStore.classList.toggle('hidden', !isPrivileged());
@@ -4714,28 +4793,13 @@
         }
 
         async function loadTeacherDashboard() {
-            if (!currentAuth) {
-                currentOrdersList = [];
-                renderOrdersTable();
-                return;
-            }
-            const isStudent = currentAuth.role === 'student';
-            if (!isPrivileged() && !isStudent) {
+            if (!currentAuth || !isPrivileged()) {
                 currentOrdersList = [];
                 renderOrdersTable();
                 return;
             }
             try {
-                let query = client.from('orders');
-                if (isStudent) {
-                    const studentGroupNo = parseInt(currentAuth.account, 10);
-                    query = query
-                        .select('id, order_no, group_no, product_id, product_name, unit_price, quantity, total_amount, buyer_name, status, note, refund_reason, refunded_at, completed_at, created_at')
-                        .eq('group_no', studentGroupNo);
-                } else {
-                    query = query.select('*');
-                }
-                const { data: orders } = await query.order('created_at', { ascending: false });
+                const { data: orders } = await client.from('orders').select('*').order('created_at', { ascending: false });
                 const orderList = orders || [];
 
                 rebuildOrderNoMap(orderList);
@@ -6634,8 +6698,9 @@
                     loadProductsData();
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
-                    if (isPrivileged() || (currentAuth && currentAuth.role === 'student')) loadTeacherDashboard();
-                    if (currentAuth) loadMyOrdersData();
+                    loadProductsData();
+                    if (isPrivileged()) loadTeacherDashboard();
+                    if (currentAuth && canPurchase()) loadMyOrdersData();
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => {
                     refreshUserBalance();
@@ -6925,8 +6990,6 @@
                 loadTeacherDashboard();
                 loadAuditLogs();
                 loadUsersTable();
-            } else if (currentAuth && currentAuth.role === 'student') {
-                loadTeacherDashboard();
             }
         }
 
