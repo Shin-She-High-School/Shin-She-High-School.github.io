@@ -887,7 +887,13 @@
                                 <h3 class="text-base font-black text-slate-800">我的訂單</h3>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="myOrderLimitSelect" onchange="loadMyOrdersData()" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="50">顯示 50 筆</option>
+                                <option value="100">顯示 100 筆</option>
+                                <option value="200" selected>顯示 200 筆</option>
+                                <option value="0">顯示全部</option>
+                            </select>
                             <button type="button" onclick="loadMyOrdersData()" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-2xs">
                                 <i class="fa-solid fa-rotate-right"></i>
                                 <span>重新整理</span>
@@ -1190,12 +1196,21 @@
                             <button type="button" onclick="filterOrderGroup('6')" class="order-group-tab px-2.5 py-1 rounded-lg text-slate-500 hover:bg-slate-100 font-bold shrink-0 whitespace-nowrap">第 6 組</button>
                         </div>
 
-                        <div class="flex items-center gap-1 pb-3 overflow-x-auto custom-scrollbar border-b border-slate-100 text-xs font-black">
-                            <button type="button" onclick="filterOrderStatus('all')" class="order-filter-tab px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 shrink-0 whitespace-nowrap">全部訂單</button>
-                            <button type="button" onclick="filterOrderStatus('處理中')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">處理中</button>
-                            <button type="button" onclick="filterOrderStatus('待取貨')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">待取貨</button>
-                            <button type="button" onclick="filterOrderStatus('已完成')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">已完成</button>
-                            <button type="button" onclick="filterOrderStatus('已退款')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">已退款</button>
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 flex-wrap">
+                            <div class="flex items-center gap-1 overflow-x-auto custom-scrollbar text-xs font-black">
+                                <button type="button" onclick="filterOrderStatus('all')" class="order-filter-tab px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 shrink-0 whitespace-nowrap">全部訂單</button>
+                                <button type="button" onclick="filterOrderStatus('處理中')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">處理中</button>
+                                <button type="button" onclick="filterOrderStatus('待取貨')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">待取貨</button>
+                                <button type="button" onclick="filterOrderStatus('已完成')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">已完成</button>
+                                <button type="button" onclick="filterOrderStatus('已退款')" class="order-filter-tab px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 shrink-0 whitespace-nowrap">已退款</button>
+                            </div>
+                            <select id="teacherOrderLimitSelect" onchange="loadTeacherDashboard()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-500 shrink-0">
+                                <option value="100">顯示最新 100 筆</option>
+                                <option value="300">顯示最新 300 筆</option>
+                                <option value="500" selected>顯示最新 500 筆</option>
+                                <option value="1000">顯示最新 1000 筆</option>
+                                <option value="0">顯示全部</option>
+                            </select>
                         </div>
 
 <div class="hidden md:block overflow-x-auto custom-scrollbar border border-slate-200 rounded-2xl mt-3">
@@ -1679,7 +1694,11 @@
             let p = currentProductsList.find(item => String(item.id) === String(productId));
 
             if (!p) {
-                const { data } = await client.from('products').select('*').eq('id', productId).maybeSingle();
+                const { data } = await client
+                    .from('products')
+                    .select('id, name, price, stock, group_no, image_url, description, created_at')
+                    .eq('id', productId)
+                    .maybeSingle();
                 if (data) p = data;
             }
 
@@ -3241,7 +3260,10 @@
             return rawUrl.split(/\n+/).map(u => u.trim()).filter(u => u.startsWith('data:image') || u.startsWith('http'));
         }
 
-        function compressImage(file, maxWidth = 600, quality = 0.65) {
+        const PRODUCT_STORAGE_BUCKET = 'product-images';
+        const MAX_PRODUCT_IMAGE_BYTES = 100 * 1024;
+
+        function compressImageToWebpBlob(file, maxWidth = 800, quality = 0.8) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.readAsDataURL(file);
@@ -3262,12 +3284,48 @@
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+
+                        const tryEncode = (q) => {
+                            canvas.toBlob((blob) => {
+                                if (!blob) {
+                                    reject(new Error('圖片壓縮失敗'));
+                                    return;
+                                }
+                                if (blob.size > MAX_PRODUCT_IMAGE_BYTES && q > 0.35) {
+                                    tryEncode(Math.max(0.35, Number((q - 0.15).toFixed(2))));
+                                    return;
+                                }
+                                resolve({ blob, dataUrl: canvas.toDataURL('image/webp', q) });
+                            }, 'image/webp', q);
+                        };
+                        tryEncode(quality);
                     };
                     img.onerror = (err) => reject(err);
                 };
                 reader.onerror = (err) => reject(err);
             });
+        }
+
+        async function compressImage(file, maxWidth = 800, quality = 0.8) {
+            const { blob, dataUrl } = await compressImageToWebpBlob(file, maxWidth, quality);
+            try {
+                const groupPrefix = (currentAuth && currentAuth.account) ? String(currentAuth.account).replace(/[^a-zA-Z0-9_-]/g, '') : 'public';
+                const filePath = `${groupPrefix}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.webp`;
+                const { error } = await client.storage
+                    .from(PRODUCT_STORAGE_BUCKET)
+                    .upload(filePath, blob, {
+                        cacheControl: '31536000',
+                        contentType: 'image/webp',
+                        upsert: false
+                    });
+                if (!error) {
+                    const { data: pubData } = client.storage.from(PRODUCT_STORAGE_BUCKET).getPublicUrl(filePath);
+                    if (pubData && pubData.publicUrl) return pubData.publicUrl;
+                }
+            } catch (e) {
+                console.warn('Storage 上傳略過，改用 WebP Base64:', e);
+            }
+            return dataUrl;
         }
 
         async function handleImageFilesSelected(input) {
@@ -4020,19 +4078,41 @@
         let currentMallSort = 'default';
         let groupStoreNameMap = {};
 
-        async function fetchGroupStoreNames() {
-            try {
-                const { data: students } = await client.rpc('sandy_get_group_names');
-                if (students && students.length > 0) {
-                    students.forEach(s => {
-                        const grpNo = String(s.account).trim();
-                        const storeName = (s.name && s.name.trim()) ? s.name.trim() : `第 ${grpNo} 組`;
-                        groupStoreNameMap[grpNo] = storeName;
-                    });
-                }
-            } catch (e) {
-                for (let i = 1; i <= 6; i++) {
-                    if (!groupStoreNameMap[String(i)]) groupStoreNameMap[String(i)] = `第 ${i} 組`;
+        const STORE_NAMES_CACHE_KEY = 'sshs_mall_group_names_v1';
+        const STORE_NAMES_CACHE_TTL_MS = 10 * 60 * 1000;
+
+        async function fetchGroupStoreNames(forceRefresh = false) {
+            let loadedFromCache = false;
+            if (!forceRefresh) {
+                try {
+                    const raw = sessionStorage.getItem(STORE_NAMES_CACHE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.data && (Date.now() - parsed.ts) < STORE_NAMES_CACHE_TTL_MS) {
+                            groupStoreNameMap = parsed.data;
+                            loadedFromCache = true;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!loadedFromCache) {
+                try {
+                    const { data: students } = await client.rpc('sandy_get_group_names');
+                    if (students && students.length > 0) {
+                        students.forEach(s => {
+                            const grpNo = String(s.account).trim();
+                            const storeName = (s.name && s.name.trim()) ? s.name.trim() : `第 ${grpNo} 組`;
+                            groupStoreNameMap[grpNo] = storeName;
+                        });
+                        try {
+                            sessionStorage.setItem(STORE_NAMES_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: groupStoreNameMap }));
+                        } catch (e) {}
+                    }
+                } catch (e) {
+                    for (let i = 1; i <= 6; i++) {
+                        if (!groupStoreNameMap[String(i)]) groupStoreNameMap[String(i)] = `第 ${i} 組`;
+                    }
                 }
             }
 
@@ -4227,7 +4307,8 @@
 
                 showMsg(`已成功將第 ${targetGroup} 組店名更新為「${newName}」！`);
                 closeEditStoreNameModal();
-                await fetchGroupStoreNames();
+                try { sessionStorage.removeItem(STORE_NAMES_CACHE_KEY); } catch (e) {}
+                await fetchGroupStoreNames(true);
                 loadStaffMall();
                 loadStudentProducts();
                 renderOrdersTable();
@@ -4245,14 +4326,19 @@
 
         async function loadProductsData() {
             await fetchGroupStoreNames();
-            const { data: products } = await client.from('products').select('*').order('created_at', { ascending: false });
+            const { data: products } = await client
+                .from('products')
+                .select('id, name, price, stock, group_no, image_url, description, created_at')
+                .order('created_at', { ascending: false })
+                .limit(200);
             currentProductsList = products || [];
 
             try {
                 const { data: orderItems } = await client
                     .from('orders')
                     .select('group_no, product_id, product_name, quantity, total_amount, status')
-                    .neq('status', '已退款');
+                    .neq('status', '已退款')
+                    .limit(2000);
 
                 window.productSoldCountMap = new Map();
                 window.studentGroupStatsMap = new Map();
@@ -4799,7 +4885,14 @@
                 return;
             }
             try {
-                const { data: orders } = await client.from('orders').select('*').order('created_at', { ascending: false });
+                const limitSel = document.getElementById('teacherOrderLimitSelect');
+                const limitVal = limitSel ? parseInt(limitSel.value, 10) : 500;
+                let query = client
+                    .from('orders')
+                    .select('id, order_no, account, buyer_name, buyer_role, group_no, product_id, product_name, unit_price, quantity, total_amount, status, note, refund_reason, refunded_at, completed_at, created_at')
+                    .order('created_at', { ascending: false });
+                if (limitVal > 0) query = query.limit(limitVal);
+                const { data: orders } = await query;
                 const orderList = orders || [];
 
                 rebuildOrderNoMap(orderList);
@@ -6690,21 +6783,47 @@
             if (chkBal) chkBal.innerText = balFormatted + ' 幣';
         };
 
+        let pendingRealtimeFlags = { products: false, orders: false, users: false };
+        let realtimeDebounceTimer = null;
+
+        function flushRealtimeUpdates() {
+            if (document.visibilityState !== 'visible') return;
+            const flags = { ...pendingRealtimeFlags };
+            pendingRealtimeFlags = { products: false, orders: false, users: false };
+            if (flags.products || flags.orders) loadProductsData();
+            if (flags.orders && isPrivileged()) loadTeacherDashboard();
+            if (flags.orders && currentAuth && canPurchase()) loadMyOrdersData();
+            if (flags.users) {
+                refreshUserBalance();
+                if (isPrivileged()) loadUsersTable();
+            }
+        }
+
+        function scheduleRealtimeRefresh(type) {
+            pendingRealtimeFlags[type] = true;
+            if (document.visibilityState !== 'visible') return;
+            clearTimeout(realtimeDebounceTimer);
+            realtimeDebounceTimer = setTimeout(flushRealtimeUpdates, 1500);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && (pendingRealtimeFlags.products || pendingRealtimeFlags.orders || pendingRealtimeFlags.users)) {
+                flushRealtimeUpdates();
+            }
+        });
+
         function setupRealtimeListeners() {
             if (realtimeChannel) client.removeChannel(realtimeChannel);
             realtimeChannel = client
                 .channel('mall_realtime_events')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => {
-                    loadProductsData();
+                    scheduleRealtimeRefresh('products');
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
-                    loadProductsData();
-                    if (isPrivileged()) loadTeacherDashboard();
-                    if (currentAuth && canPurchase()) loadMyOrdersData();
+                    scheduleRealtimeRefresh('orders');
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => {
-                    refreshUserBalance();
-                    if (isPrivileged()) loadUsersTable();
+                    scheduleRealtimeRefresh('users');
                 })
                 .subscribe();
         }
@@ -6727,11 +6846,15 @@
         window.loadMyOrdersData = async function() {
             if (!currentAuth) return;
             try {
-                const { data: orders, error } = await client
+                const limitSel = document.getElementById('myOrderLimitSelect');
+                const limitVal = limitSel ? parseInt(limitSel.value, 10) : 200;
+                let query = client
                     .from('orders')
-                    .select('*')
+                    .select('id, order_no, group_no, product_id, product_name, unit_price, quantity, total_amount, status, note, refund_reason, refunded_at, completed_at, created_at')
                     .eq('account', currentAuth.account)
                     .order('created_at', { ascending: false });
+                if (limitVal > 0) query = query.limit(limitVal);
+                const { data: orders, error } = await query;
                 if (error) throw error;
                 currentMyOrdersList = orders || [];
             } catch (err) {
