@@ -1047,9 +1047,13 @@ html, body {
 									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="更新公告排序" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 更新公告排序</label>
 									<div class="text-[10px] font-black text-slate-400 px-1 pt-1.5 border-t border-slate-100">🔑 系統登入與安全</div>
 									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="使用者登入" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 使用者登入</label>
+									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="登入失敗" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 登入失敗</label>
 									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="使用者登出" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 使用者登出</label>
 									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="使用者註冊" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 使用者註冊</label>
+									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="註冊失敗" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 註冊失敗</label>
+									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="忘記密碼" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 忘記密碼</label>
 									<div class="text-[10px] font-black text-slate-400 px-1 pt-1.5 border-t border-slate-100">⚠️ 刪除與警示</div>
+									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="系統錯誤" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 系統錯誤</label>
 									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="刪除帳號" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 刪除帳號</label>
 								</div>
 							</div>
@@ -1767,8 +1771,8 @@ const AUDIT_ACTION_OPTIONS = [
 	{ group: "📘 學分與課綱類", items: ["變更學分紀錄", "切換版本", "批次全部及格", "批次學分歸零", "單學期全選及格", "單學期學分歸零"] },
 	{ group: "📝 帳號與個人資料", items: ["更改帳號資料", "重設帳號密碼", "更新個人資料", "更新輔導教師授權", "送出系統回饋"] },
 	{ group: "📢 系統公告", items: ["發布系統公告", "編輯系統公告", "更新公告排序"] },
-	{ group: "🔑 系統登入與安全", items: ["使用者登入", "使用者登出", "使用者註冊"] },
-	{ group: "⚠️ 刪除與警示", items: ["刪除帳號", "刪除學生帳號"] }
+	{ group: "🔑 系統登入與安全", items: ["使用者登入", "登入失敗", "使用者登出", "使用者註冊", "註冊失敗", "忘記密碼"] },
+	{ group: "⚠️ 刪除與警示", items: ["系統錯誤", "刪除帳號", "刪除學生帳號"] }
 ];
 let dbClient = null;
 window.ensureDbClient = function() {
@@ -1841,13 +1845,18 @@ window.formatDateTimeInput = function(isoStr) {
 	const pad = (n) => String(n).padStart(2, '0');
 	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
-window.showMsg = function(txt, type = 'info') {
+window.showMsg = function(txt, type = 'info', opts = {}) {
 	const b = document.getElementById('msgBox');
 	if (!b) return;
 	b.innerText = txt;
 	b.style.background = type === 'error' ? '#ef4444' : '#10b981';
 	b.style.display = 'block';
 	setTimeout(() => { b.style.display = 'none'; }, 2500);
+	if (type === 'error' && !opts?.skipAudit && typeof window.logAuditRecord === 'function') {
+		const curSid = (userDBRecord?.student_id || currentUser?.email?.split('@')[0] || document.getElementById('authID')?.value.trim().split('@')[0] || '系統').toLowerCase().trim();
+		const curName = userDBRecord?.full_name || currentUser?.user_metadata?.full_name || document.getElementById('authName')?.value.trim() || '未登入使用者';
+		window.logAuditRecord("系統錯誤", curSid || '系統', curName, { message: String(txt || '') });
+	}
 };
 window.updateSyncStatusIndicator = function(status) {
 	window.isSyncSaving = (status === 'saving');
@@ -2824,11 +2833,13 @@ window.handleAuth = async function() {
 		const hintText = document.getElementById('authRoleHint')?.textContent || '';
 		if (!forgotVerified) {
 			if (hintText.includes('查無此帳號')) {
-				showMsg("查無此帳號，請確認是否已註冊！", "error");
+				logAuditRecord("忘記密碼", cleanSid, cleanSid, { status: "身份驗證失敗", reason: "查無此帳號" });
+				showMsg("查無此帳號，請確認是否已註冊！", "error", { skipAudit: true });
 				return;
 			}
 			if (hintText.includes('教師帳號')) {
-				showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error");
+				logAuditRecord("忘記密碼", cleanSid, cleanSid, { status: "身份驗證失敗", reason: "教師帳號限管理員重設" });
+				showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error", { skipAudit: true });
 				return;
 			}
 		}
@@ -2836,7 +2847,7 @@ window.handleAuth = async function() {
 		const rawEmailInput = document.getElementById('authEmail')?.value.trim().toLowerCase() || '';
 		const emailVal = rawEmailInput ? (rawEmailInput.includes('@') ? rawEmailInput : `${rawEmailInput}@st.tc.edu.tw`) : '';
 		if (!name || !emailVal) {
-			showMsg("請完整填寫帳號、姓名與學習帳號！", "error");
+			showMsg("請完整填寫帳號、姓名與學習帳號！", "error", { skipAudit: true });
 			return;
 		}
 		if (!forgotVerified) {
@@ -2850,18 +2861,20 @@ window.handleAuth = async function() {
 				if (verifyErr) throw verifyErr;
 				if (!verifyRes || !verifyRes.ok) {
 					updateSyncStatusIndicator('offline');
+					logAuditRecord("忘記密碼", cleanSid, name, { status: "身份驗證失敗", reason: verifyRes?.reason || 'MISMATCH', email: emailVal });
 					if (verifyRes?.reason === 'NOT_FOUND') {
-						showMsg("查無此帳號，請確認是否已註冊！", "error");
+						showMsg("查無此帳號，請確認是否已註冊！", "error", { skipAudit: true });
 					} else if (verifyRes?.reason === 'STUDENT_ONLY') {
-						showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error");
+						showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error", { skipAudit: true });
 					} else if (verifyRes?.reason === 'NO_EMAIL') {
-						showMsg("此帳號尚未登記學習帳號，請聯絡管理員協助重設！", "error");
+						showMsg("此帳號尚未登記學習帳號，請聯絡管理員協助重設！", "error", { skipAudit: true });
 					} else {
-						showMsg("身份驗證失敗：姓名或學習帳號與註冊資料不符！", "error");
+						showMsg("身份驗證失敗：姓名或學習帳號與註冊資料不符！", "error", { skipAudit: true });
 					}
 					return;
 				}
 				updateSyncStatusIndicator('success');
+				logAuditRecord("忘記密碼", verifyRes.student_id || cleanSid, verifyRes.full_name || name, { status: "身份驗證成功", email: emailVal });
 				forgotVerified = true;
 				const idInput = document.getElementById('authID');
 				const regFields = document.getElementById('regFields');
@@ -2901,15 +2914,16 @@ window.handleAuth = async function() {
 			if (resetErr) throw resetErr;
 			if (!resetRes || !resetRes.ok) {
 				updateSyncStatusIndicator('offline');
+				logAuditRecord("忘記密碼", cleanSid, name, { status: "重設密碼失敗", reason: resetRes?.reason || 'MISMATCH' });
 				if (resetRes?.reason === 'TOO_SHORT') {
-					showMsg("新密碼長度至少需 6 個字元！", "error");
+					showMsg("新密碼長度至少需 6 個字元！", "error", { skipAudit: true });
 				} else {
-					showMsg("身份驗證失敗：請重新驗證身份！", "error");
+					showMsg("身份驗證失敗：請重新驗證身份！", "error", { skipAudit: true });
 				}
 				return;
 			}
 			updateSyncStatusIndicator('success');
-			logAuditRecord("忘記密碼重設", resetRes.student_id || cleanSid, resetRes.full_name || name, { method: "身份驗證自行重設密碼" });
+			logAuditRecord("忘記密碼", resetRes.student_id || cleanSid, resetRes.full_name || name, { status: "重設密碼成功", method: "身份驗證自行重設密碼" });
 			showMsg(`已成功重設「${resetRes.full_name || name}」的登入密碼，請使用新密碼登入！`);
 			switchAuthMode('login');
 			const pwdInput = document.getElementById('authPassword');
@@ -3006,10 +3020,12 @@ window.handleAuth = async function() {
 					if (data) accountExists = true;
 				} catch (e) {}
 				if (!accountExists) {
+					logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: "查無此帳號" });
 					updateSyncStatusIndicator('offline'); showMsg("查無此帳號資料，請先註冊！"); switchAuthMode();
 					document.getElementById('authID').value = cleanSid; return;
 				} else {
-					updateSyncStatusIndicator('offline'); showMsg("請輸入密碼！", "error"); return;
+					logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: "未輸入密碼" });
+					updateSyncStatusIndicator('offline'); showMsg("請輸入密碼！", "error", { skipAudit: true }); return;
 				}
 			}
 			const { data: authResult, error } = await client.auth.signInWithPassword({ email, password: pwd });
@@ -3020,6 +3036,7 @@ window.handleAuth = async function() {
 					if (data) accountExists = true;
 				} catch (e) {}
 				if (!accountExists) {
+					logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: "查無此帳號" });
 					updateSyncStatusIndicator('offline'); showMsg("查無此帳號資料，請先註冊！"); switchAuthMode();
 					document.getElementById('authID').value = cleanSid; return;
 				}
@@ -3032,7 +3049,17 @@ window.handleAuth = async function() {
 			hasLoadedInitialData = false; updateUI();
 			logAuditRecord("使用者登入", cleanSid, loginDisplayName, { status: "登入成功" });
 		}
-	} catch (e) { updateSyncStatusIndicator('offline'); showMsg(translateError(e.message), 'error'); }
+	} catch (e) {
+		updateSyncStatusIndicator('offline');
+		const translated = translateError(e.message);
+		if (isReg) {
+			const regName = document.getElementById('authName')?.value.trim() || cleanSid;
+			logAuditRecord("註冊失敗", cleanSid, regName, { reason: translated, raw_error: e.message });
+		} else {
+			logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: translated, raw_error: e.message });
+		}
+		showMsg(translated, 'error', { skipAudit: true });
+	}
 };
 window.handleLogout = async function() {
 	try {
@@ -3964,8 +3991,8 @@ window.logAuditRecord = async function(actionType, targetSid, targetName, detail
 		if (opId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(opId)) opId = null;
 		const payload = {
 			operator_id: opId,
-			operator_name: curRec.full_name || '未知使用者',
-			operator_role: curRec.role || 'student',
+			operator_name: curRec.full_name || targetName || '未登入使用者',
+			operator_role: curRec.role || (user ? 'student' : 'guest'),
 			target_student_id: targetSid || '無',
 			target_student_name: targetName || '無',
 			action_type: actionType,
@@ -4220,8 +4247,12 @@ window.openAuditLogDetailModal = function(indexInFiltered) {
 	window.currentViewingAuditLog = log;
 	const actionConfig = {
 		'使用者登入': { icon: '🔑', class: 'bg-emerald-600 text-white font-bold' },
+		'登入失敗': { icon: '🚫', class: 'bg-rose-600 text-white font-bold' },
 		'使用者登出': { icon: '🚪', class: 'bg-slate-600 text-white font-bold' },
 		'使用者註冊': { icon: '✨', class: 'bg-teal-600 text-white font-bold' },
+		'註冊失敗': { icon: '⛔', class: 'bg-orange-600 text-white font-bold' },
+		'忘記密碼': { icon: '🔓', class: 'bg-amber-600 text-white font-bold' },
+		'系統錯誤': { icon: '💥', class: 'bg-red-700 text-white font-bold' },
 		'變更學分紀錄': { icon: '📘', class: 'bg-blue-600 text-white font-bold' },
 		'PDF成績單自動匯入': { icon: '📄', class: 'bg-sky-600 text-white font-bold' },
 		'切換版本': { icon: '🔄', class: 'bg-sky-600 text-white font-bold' },
@@ -4504,8 +4535,12 @@ window.renderAuditLogList = function() {
 	}
 	const actionConfig = {
 		'使用者登入': { icon: '🔑', class: 'bg-emerald-600 text-white font-bold' },
+		'登入失敗': { icon: '🚫', class: 'bg-rose-600 text-white font-bold' },
 		'使用者登出': { icon: '🚪', class: 'bg-slate-600 text-white font-bold' },
 		'使用者註冊': { icon: '✨', class: 'bg-teal-600 text-white font-bold' },
+		'註冊失敗': { icon: '⛔', class: 'bg-orange-600 text-white font-bold' },
+		'忘記密碼': { icon: '🔓', class: 'bg-amber-600 text-white font-bold' },
+		'系統錯誤': { icon: '💥', class: 'bg-red-700 text-white font-bold' },
 		'變更學分紀錄': { icon: '📘', class: 'bg-blue-600 text-white font-bold' },
 		'PDF成績單自動匯入': { icon: '📄', class: 'bg-sky-600 text-white font-bold' },
 		'切換版本': { icon: '🔄', class: 'bg-sky-600 text-white font-bold' },
