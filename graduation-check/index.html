@@ -78,6 +78,9 @@ html, body {
 	backdrop-filter: blur(12px);
 	width: 100%;
 	max-width: 400px;
+	max-height: calc(100vh - 40px);
+	max-height: calc(100dvh - 40px);
+	overflow-y: auto;
 	border-radius: 24px;
 	padding: 30px 25px;
 	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(16, 185, 129, 0.05);
@@ -86,6 +89,10 @@ html, body {
 	z-index: 2;
 	animation: cardSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.auth-card::-webkit-scrollbar { width: 6px; }
+.auth-card::-webkit-scrollbar-track { background: transparent; margin: 16px 0; }
+.auth-card::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+.auth-card::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
 @keyframes cardSlideUp {
 	from { opacity: 0; transform: translateY(30px); }
 	to { opacity: 1; transform: translateY(0); }
@@ -737,6 +744,10 @@ html, body {
 				<div class="auth-form-group">
 					<label>姓名</label>
 					<input type="text" id="authName" placeholder="請輸入真實姓名" onkeydown="handleAuthInputKeyDown(event, 'authName')">
+				</div>
+				<div class="auth-form-group" id="regEmailGroup">
+					<label>學習帳號 (@st.tc.edu.tw)</label>
+					<input type="text" id="authEmail" placeholder="請輸入學習帳號 (有無 @st.tc.edu.tw 皆可)" onkeydown="handleAuthInputKeyDown(event, 'authEmail')">
 				</div>
 				<div class="auth-form-group" id="regTeacherRoleGroup" style="display:none">
 					<label>請選擇身份</label>
@@ -2608,13 +2619,9 @@ window.handleTeacherTypeChange = function() {
 	const teacherType = document.getElementById('authTeacherType')?.value;
 	const regYearGroup = document.getElementById('regYearGroup');
 	const regDeptGroup = document.getElementById('regDeptGroup');
-	if (teacherType === 'tutor') {
-		if (regYearGroup) regYearGroup.style.display = 'block';
-		if (regDeptGroup) regDeptGroup.style.display = 'block';
-	} else {
-		if (regYearGroup) regYearGroup.style.display = 'none';
-		if (regDeptGroup) regDeptGroup.style.display = 'none';
-	}
+	const hideYearDept = (teacherType === 'teacher');
+	if (regYearGroup) regYearGroup.style.display = hideYearDept ? 'none' : 'block';
+	if (regDeptGroup) regDeptGroup.style.display = hideYearDept ? 'none' : 'block';
 };
 let checkHintDebounceTimer = null;
 window.checkAuthIdRoleHint = function() {
@@ -2623,6 +2630,7 @@ window.checkAuthIdRoleHint = function() {
 		const isReg = document.getElementById('regFields')?.style.display === 'block';
 		const hintEl = document.getElementById('authRoleHint');
 		const regTeacherRoleGroup = document.getElementById('regTeacherRoleGroup');
+		const regEmailGroup = document.getElementById('regEmailGroup');
 		const regYearGroup = document.getElementById('regYearGroup');
 		const regDeptGroup = document.getElementById('regDeptGroup');
 		if (authMode !== 'register' && authMode !== 'forgot') {
@@ -2633,15 +2641,17 @@ window.checkAuthIdRoleHint = function() {
 		if (!sidInput) {
 			if (hintEl) hintEl.textContent = '';
 			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-			if (regYearGroup) regYearGroup.style.display = 'block';
-			if (regDeptGroup) regDeptGroup.style.display = 'block';
+			if (regEmailGroup) regEmailGroup.style.display = 'none';
+			const showStudentRegGroups = (authMode === 'register');
+			if (regYearGroup) regYearGroup.style.display = showStudentRegGroups ? 'block' : 'none';
+			if (regDeptGroup) regDeptGroup.style.display = showStudentRegGroups ? 'block' : 'none';
 			return;
 		}
 		const cleanSid = sidInput.split('@')[0].toLowerCase().trim();
 		if (authMode === 'forgot') {
 			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-			if (regYearGroup) regYearGroup.style.display = 'block';
-			if (regDeptGroup) regDeptGroup.style.display = 'block';
+			if (regYearGroup) regYearGroup.style.display = 'none';
+			if (regDeptGroup) regDeptGroup.style.display = 'none';
 			let exists = false;
 			let isRegTeacher = false;
 			try {
@@ -2661,29 +2671,52 @@ window.checkAuthIdRoleHint = function() {
 				if (!exists) {
 					hintEl.className = 'text-xs font-black text-rose-600';
 					hintEl.textContent = '⚠️ 查無此帳號';
+					if (regEmailGroup) regEmailGroup.style.display = 'none';
 				} else if (isRegTeacher) {
-					hintEl.className = 'text-xs font-black text-emerald-600';
-					hintEl.textContent = '👨‍🏫 教師帳號（無班級可免選入學年/科別）';
+					hintEl.className = 'text-xs font-black text-amber-600';
+					hintEl.textContent = '👨‍🏫 教師帳號請洽管理員重設密碼';
+					if (regEmailGroup) regEmailGroup.style.display = 'none';
 				} else {
 					hintEl.className = 'text-xs font-black text-emerald-600';
 					hintEl.textContent = '';
+					if (regEmailGroup) regEmailGroup.style.display = 'block';
 				}
 			}
 			return;
 		}
-		if (hintEl) hintEl.className = 'text-xs font-black text-emerald-600';
-		const isTeacher = await checkIsTeacherAccount(cleanSid);
+		const client = ensureDbClient();
+		const [isTeacher, existsRes] = await Promise.all([
+			checkIsTeacherAccount(cleanSid),
+			(async () => {
+				try {
+					return client ? await client.rpc('grad_check_account_exists', { p_student_id: cleanSid }) : { data: false };
+				} catch (e) {
+					return { data: false };
+				}
+			})()
+		]);
 		const currentCleanSid = document.getElementById('authID')?.value.trim().split('@')[0].toLowerCase().trim();
 		if (currentCleanSid !== cleanSid) return;
+		const alreadyRegistered = !!(!existsRes?.error && existsRes?.data);
 		if (isTeacher) {
-			if (hintEl) hintEl.textContent = '👨‍🏫 教師帳號';
 			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'block';
 			handleTeacherTypeChange();
 		} else {
-			if (hintEl) hintEl.textContent = '';
 			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
 			if (regYearGroup) regYearGroup.style.display = 'block';
 			if (regDeptGroup) regDeptGroup.style.display = 'block';
+		}
+		if (hintEl) {
+			if (alreadyRegistered) {
+				hintEl.className = 'text-xs font-black text-rose-600';
+				hintEl.textContent = '⚠️ 此帳號已註冊';
+			} else if (isTeacher) {
+				hintEl.className = 'text-xs font-black text-emerald-600';
+				hintEl.textContent = '👨‍🏫 教師帳號';
+			} else {
+				hintEl.className = 'text-xs font-black text-emerald-600';
+				hintEl.textContent = '';
+			}
 		}
 	}, 200);
 };
@@ -2721,6 +2754,7 @@ window.switchAuthMode = function(targetMode) {
 	const authBtn = document.querySelector('#authWorkspace .auth-btn-primary');
 	const pwdGroup = document.getElementById('authPasswordGroup');
 	const regTeacherRoleGroup = document.getElementById('regTeacherRoleGroup');
+	const regEmailGroup = document.getElementById('regEmailGroup');
 	const regYearGroup = document.getElementById('regYearGroup');
 	const regDeptGroup = document.getElementById('regDeptGroup');
 
@@ -2742,9 +2776,10 @@ window.switchAuthMode = function(targetMode) {
 
 	if (authMode === 'forgot') {
 		regFields.style.display = 'block';
+		if (regEmailGroup) regEmailGroup.style.display = 'none';
 		if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-		if (regYearGroup) regYearGroup.style.display = 'block';
-		if (regDeptGroup) regDeptGroup.style.display = 'block';
+		if (regYearGroup) regYearGroup.style.display = 'none';
+		if (regDeptGroup) regDeptGroup.style.display = 'none';
 		if (pwdGroup) pwdGroup.style.display = 'none';
 		if (pwdLabel) pwdLabel.innerText = '設定新密碼 (至少 6 碼)';
 		if (pwdInput) { pwdInput.placeholder = '請輸入新密碼'; pwdInput.value = ''; }
@@ -2752,9 +2787,12 @@ window.switchAuthMode = function(targetMode) {
 		authTitle.innerText = '忘記密碼';
 		authSwitchLink.innerText = '返回登入';
 		if (authBtn) authBtn.innerText = '驗證身份';
-		initDropdowns(false);
 	} else if (authMode === 'register') {
 		regFields.style.display = 'block';
+		if (regEmailGroup) regEmailGroup.style.display = 'none';
+		if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
+		if (regYearGroup) regYearGroup.style.display = 'block';
+		if (regDeptGroup) regDeptGroup.style.display = 'block';
 		if (pwdGroup) pwdGroup.style.display = 'block';
 		if (pwdLabel) pwdLabel.innerText = '密碼';
 		if (pwdInput) pwdInput.placeholder = '請輸入密碼';
@@ -2765,6 +2803,7 @@ window.switchAuthMode = function(targetMode) {
 		initDropdowns(false);
 	} else {
 		regFields.style.display = 'none';
+		if (regEmailGroup) regEmailGroup.style.display = 'none';
 		if (pwdGroup) pwdGroup.style.display = 'block';
 		if (pwdLabel) pwdLabel.innerText = '密碼';
 		if (pwdInput) pwdInput.placeholder = '請輸入密碼';
@@ -2782,11 +2821,22 @@ window.handleAuth = async function() {
 	if (!sid) { showMsg("請輸入帳號！", "error"); return; }
 	const cleanSid = sid.split('@')[0].toLowerCase().trim(), email = `${cleanSid}${EMAIL_DOMAIN}`;
 	if (authMode === 'forgot') {
+		const hintText = document.getElementById('authRoleHint')?.textContent || '';
+		if (!forgotVerified) {
+			if (hintText.includes('查無此帳號')) {
+				showMsg("查無此帳號，請確認是否已註冊！", "error");
+				return;
+			}
+			if (hintText.includes('教師帳號')) {
+				showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error");
+				return;
+			}
+		}
 		const name = document.getElementById('authName').value.trim();
-		const entryYear = document.getElementById('authEntryYear').value;
-		const entryDept = document.getElementById('authEntryDept').value;
-		if (!name) {
-			showMsg("請填寫姓名！", "error");
+		const rawEmailInput = document.getElementById('authEmail')?.value.trim().toLowerCase() || '';
+		const emailVal = rawEmailInput ? (rawEmailInput.includes('@') ? rawEmailInput : `${rawEmailInput}@st.tc.edu.tw`) : '';
+		if (!name || !emailVal) {
+			showMsg("請完整填寫帳號、姓名與學習帳號！", "error");
 			return;
 		}
 		if (!forgotVerified) {
@@ -2795,16 +2845,19 @@ window.handleAuth = async function() {
 				const { data: verifyRes, error: verifyErr } = await client.rpc('grad_forgot_password_verify', {
 					p_student_id: cleanSid,
 					p_full_name: name,
-					p_entry_year: entryYear,
-					p_entry_dept: entryDept
+					p_email: emailVal
 				});
 				if (verifyErr) throw verifyErr;
 				if (!verifyRes || !verifyRes.ok) {
 					updateSyncStatusIndicator('offline');
 					if (verifyRes?.reason === 'NOT_FOUND') {
 						showMsg("查無此帳號，請確認是否已註冊！", "error");
+					} else if (verifyRes?.reason === 'STUDENT_ONLY') {
+						showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error");
+					} else if (verifyRes?.reason === 'NO_EMAIL') {
+						showMsg("此帳號尚未登記學習帳號，請聯絡管理員協助重設！", "error");
 					} else {
-						showMsg("身份驗證失敗：姓名或入學年科別與註冊資料不符！", "error");
+						showMsg("身份驗證失敗：姓名或學習帳號與註冊資料不符！", "error");
 					}
 					return;
 				}
@@ -2842,8 +2895,7 @@ window.handleAuth = async function() {
 			const { data: resetRes, error: resetErr } = await client.rpc('grad_forgot_password_reset', {
 				p_student_id: cleanSid,
 				p_full_name: name,
-				p_entry_year: entryYear,
-				p_entry_dept: entryDept,
+				p_email: emailVal,
 				p_new_password: newPwd
 			});
 			if (resetErr) throw resetErr;
