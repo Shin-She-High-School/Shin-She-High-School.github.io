@@ -755,8 +755,15 @@ html, body {
 					<select id="authEntryDept" class="bg-white"></select>
 				</div>
 			</div>
-			<div class="auth-form-group">
-				<label>密碼</label>
+			<div id="forgotVerifiedBanner" style="display:none" class="mb-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold flex items-center gap-2">
+				<i class="fa-solid fa-circle-check text-emerald-600"></i>
+				<span id="forgotVerifiedText">身份驗證通過，請設定新密碼</span>
+			</div>
+			<div class="auth-form-group" id="authPasswordGroup">
+				<div class="flex items-center justify-between mb-1.5">
+					<label id="authPasswordLabel" class="!mb-0">密碼</label>
+					<button type="button" id="forgotPasswordBtn" onclick="switchAuthMode('forgot')" class="text-xs font-extrabold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer">忘記密碼？</button>
+				</div>
 				<div class="relative">
 					<input type="password" id="authPassword" placeholder="請輸入密碼" class="w-full pr-10" onkeydown="handleAuthInputKeyDown(event, 'authPassword')">
 					<button type="button" onclick="togglePasswordVisibility('authPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" aria-label="切換密碼顯示">
@@ -2618,7 +2625,7 @@ window.checkAuthIdRoleHint = function() {
 		const regTeacherRoleGroup = document.getElementById('regTeacherRoleGroup');
 		const regYearGroup = document.getElementById('regYearGroup');
 		const regDeptGroup = document.getElementById('regDeptGroup');
-		if (!isReg) {
+		if (authMode !== 'register' && authMode !== 'forgot') {
 			if (hintEl) hintEl.textContent = '';
 			return;
 		}
@@ -2631,6 +2638,40 @@ window.checkAuthIdRoleHint = function() {
 			return;
 		}
 		const cleanSid = sidInput.split('@')[0].toLowerCase().trim();
+		if (authMode === 'forgot') {
+			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
+			if (regYearGroup) regYearGroup.style.display = 'block';
+			if (regDeptGroup) regDeptGroup.style.display = 'block';
+			let exists = false;
+			let isRegTeacher = false;
+			try {
+				const client = ensureDbClient();
+				if (client) {
+					const [exRes, trRes] = await Promise.all([
+						client.rpc('grad_check_account_exists', { p_student_id: cleanSid }),
+						client.rpc('grad_is_registered_teacher', { p_teacher_id: cleanSid })
+					]);
+					exists = !!(!exRes.error && exRes.data);
+					isRegTeacher = !!(!trRes.error && trRes.data);
+				}
+			} catch (e) {}
+			const currentCleanSid = document.getElementById('authID')?.value.trim().split('@')[0].toLowerCase().trim();
+			if (currentCleanSid !== cleanSid) return;
+			if (hintEl) {
+				if (!exists) {
+					hintEl.className = 'text-xs font-black text-rose-600';
+					hintEl.textContent = '⚠️ 查無此帳號';
+				} else if (isRegTeacher) {
+					hintEl.className = 'text-xs font-black text-emerald-600';
+					hintEl.textContent = '👨‍🏫 教師帳號（無班級可免選入學年/科別）';
+				} else {
+					hintEl.className = 'text-xs font-black text-emerald-600';
+					hintEl.textContent = '';
+				}
+			}
+			return;
+		}
+		if (hintEl) hintEl.className = 'text-xs font-black text-emerald-600';
 		const isTeacher = await checkIsTeacherAccount(cleanSid);
 		const currentCleanSid = document.getElementById('authID')?.value.trim().split('@')[0].toLowerCase().trim();
 		if (currentCleanSid !== cleanSid) return;
@@ -2671,19 +2712,63 @@ window.togglePasswordVisibility = function(id, btn) {
 		if (icon) icon.className = 'fa-solid fa-eye text-sm';
 	}
 };
-window.switchAuthMode = function() {
+let authMode = 'login';
+let forgotVerified = false;
+window.switchAuthMode = function(targetMode) {
 	const regFields = document.getElementById('regFields');
 	const authTitle = document.getElementById('authTitle');
 	const authSwitchLink = document.getElementById('authSwitchLink');
 	const authBtn = document.querySelector('#authWorkspace .auth-btn-primary');
-	if (regFields.style.display === 'none') {
+	const pwdGroup = document.getElementById('authPasswordGroup');
+	const regTeacherRoleGroup = document.getElementById('regTeacherRoleGroup');
+	const regYearGroup = document.getElementById('regYearGroup');
+	const regDeptGroup = document.getElementById('regDeptGroup');
+
+	const pwdLabel = document.getElementById('authPasswordLabel');
+	const pwdInput = document.getElementById('authPassword');
+	const forgotBtn = document.getElementById('forgotPasswordBtn');
+	const idInput = document.getElementById('authID');
+	const verifiedBanner = document.getElementById('forgotVerifiedBanner');
+
+	if (targetMode === 'login' || targetMode === 'register' || targetMode === 'forgot') {
+		authMode = targetMode;
+	} else {
+		authMode = (authMode === 'login') ? 'register' : 'login';
+	}
+
+	forgotVerified = false;
+	if (idInput) idInput.readOnly = false;
+	if (verifiedBanner) verifiedBanner.style.display = 'none';
+
+	if (authMode === 'forgot') {
 		regFields.style.display = 'block';
+		if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
+		if (regYearGroup) regYearGroup.style.display = 'block';
+		if (regDeptGroup) regDeptGroup.style.display = 'block';
+		if (pwdGroup) pwdGroup.style.display = 'none';
+		if (pwdLabel) pwdLabel.innerText = '設定新密碼 (至少 6 碼)';
+		if (pwdInput) { pwdInput.placeholder = '請輸入新密碼'; pwdInput.value = ''; }
+		if (forgotBtn) forgotBtn.style.display = 'none';
+		authTitle.innerText = '忘記密碼';
+		authSwitchLink.innerText = '返回登入';
+		if (authBtn) authBtn.innerText = '驗證身份';
+		initDropdowns(false);
+	} else if (authMode === 'register') {
+		regFields.style.display = 'block';
+		if (pwdGroup) pwdGroup.style.display = 'block';
+		if (pwdLabel) pwdLabel.innerText = '密碼';
+		if (pwdInput) pwdInput.placeholder = '請輸入密碼';
+		if (forgotBtn) forgotBtn.style.display = 'none';
 		authTitle.innerText = '帳號註冊';
 		authSwitchLink.innerText = '已有帳號？點此登入';
 		if (authBtn) authBtn.innerText = '確認註冊';
 		initDropdowns(false);
 	} else {
 		regFields.style.display = 'none';
+		if (pwdGroup) pwdGroup.style.display = 'block';
+		if (pwdLabel) pwdLabel.innerText = '密碼';
+		if (pwdInput) pwdInput.placeholder = '請輸入密碼';
+		if (forgotBtn) forgotBtn.style.display = 'inline-block';
 		authTitle.innerText = '帳號登入';
 		authSwitchLink.innerText = '尚未有帳號？點此註冊';
 		if (authBtn) authBtn.innerText = '確認登入';
@@ -2696,7 +2781,94 @@ window.handleAuth = async function() {
 	const sid = document.getElementById('authID').value.trim(), pwd = document.getElementById('authPassword').value;
 	if (!sid) { showMsg("請輸入帳號！", "error"); return; }
 	const cleanSid = sid.split('@')[0].toLowerCase().trim(), email = `${cleanSid}${EMAIL_DOMAIN}`;
-	const isReg = document.getElementById('regFields').style.display === 'block';
+	if (authMode === 'forgot') {
+		const name = document.getElementById('authName').value.trim();
+		const entryYear = document.getElementById('authEntryYear').value;
+		const entryDept = document.getElementById('authEntryDept').value;
+		if (!name) {
+			showMsg("請填寫姓名！", "error");
+			return;
+		}
+		if (!forgotVerified) {
+			try {
+				updateSyncStatusIndicator('saving');
+				const { data: verifyRes, error: verifyErr } = await client.rpc('grad_forgot_password_verify', {
+					p_student_id: cleanSid,
+					p_full_name: name,
+					p_entry_year: entryYear,
+					p_entry_dept: entryDept
+				});
+				if (verifyErr) throw verifyErr;
+				if (!verifyRes || !verifyRes.ok) {
+					updateSyncStatusIndicator('offline');
+					if (verifyRes?.reason === 'NOT_FOUND') {
+						showMsg("查無此帳號，請確認是否已註冊！", "error");
+					} else {
+						showMsg("身份驗證失敗：姓名或入學年科別與註冊資料不符！", "error");
+					}
+					return;
+				}
+				updateSyncStatusIndicator('success');
+				forgotVerified = true;
+				const idInput = document.getElementById('authID');
+				const regFields = document.getElementById('regFields');
+				const pwdGroup = document.getElementById('authPasswordGroup');
+				const pwdInput = document.getElementById('authPassword');
+				const authBtn = document.querySelector('#authWorkspace .auth-btn-primary');
+				const verifiedBanner = document.getElementById('forgotVerifiedBanner');
+				const verifiedText = document.getElementById('forgotVerifiedText');
+				if (idInput) idInput.readOnly = true;
+				if (regFields) regFields.style.display = 'none';
+				if (verifiedText) verifiedText.innerText = `身份驗證通過：${verifyRes.full_name || name} (${verifyRes.student_id || cleanSid})，請設定新密碼`;
+				if (verifiedBanner) verifiedBanner.style.display = 'flex';
+				if (pwdGroup) pwdGroup.style.display = 'block';
+				if (authBtn) authBtn.innerText = '確認重設密碼';
+				if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
+				showMsg("身份驗證成功！請輸入新密碼。");
+			} catch (err) {
+				updateSyncStatusIndicator('offline');
+				showMsg(translateError(err.message), "error");
+			}
+			return;
+		}
+
+		const newPwd = pwd.trim();
+		if (!newPwd || newPwd.length < 6) {
+			showMsg("新密碼長度至少需 6 個字元！", "error");
+			return;
+		}
+		try {
+			updateSyncStatusIndicator('saving');
+			const { data: resetRes, error: resetErr } = await client.rpc('grad_forgot_password_reset', {
+				p_student_id: cleanSid,
+				p_full_name: name,
+				p_entry_year: entryYear,
+				p_entry_dept: entryDept,
+				p_new_password: newPwd
+			});
+			if (resetErr) throw resetErr;
+			if (!resetRes || !resetRes.ok) {
+				updateSyncStatusIndicator('offline');
+				if (resetRes?.reason === 'TOO_SHORT') {
+					showMsg("新密碼長度至少需 6 個字元！", "error");
+				} else {
+					showMsg("身份驗證失敗：請重新驗證身份！", "error");
+				}
+				return;
+			}
+			updateSyncStatusIndicator('success');
+			logAuditRecord("忘記密碼重設", resetRes.student_id || cleanSid, resetRes.full_name || name, { method: "身份驗證自行重設密碼" });
+			showMsg(`已成功重設「${resetRes.full_name || name}」的登入密碼，請使用新密碼登入！`);
+			switchAuthMode('login');
+			const pwdInput = document.getElementById('authPassword');
+			if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
+		} catch (err) {
+			updateSyncStatusIndicator('offline');
+			showMsg(translateError(err.message), "error");
+		}
+		return;
+	}
+	const isReg = (authMode === 'register');
 	if (isReg) {
 		if (!pwd || pwd.length < 6) {
 			showMsg("密碼強度不足：長度至少需 6 個字元！", "error");
