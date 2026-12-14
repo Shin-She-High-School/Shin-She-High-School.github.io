@@ -1,10 +1,15 @@
 import concurrent.futures
 import hashlib
 import html
+import http.client
 import json
 import os
+import random
 import re
+import ssl
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -41,13 +46,34 @@ def now_tw_str() -> str:
     return datetime.now(TW_TZ).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def fetch_html(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        body = resp.read().decode("utf-8", errors="replace")
-    if "錯誤的學校代號" in body:
-        raise RuntimeError(f"網站回傳錯誤訊息：{body[:100]}")
-    return body
+def fetch_html(url: str, max_retries: int = 5) -> str:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Connection": "close",
+    }
+    last_err: Exception | None = None
+    for attempt in range(max_retries):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+            if "錯誤的學校代號" in body:
+                raise RuntimeError(f"網站回傳錯誤訊息：{body[:100]}")
+            return body
+        except urllib.error.HTTPError as err:
+            last_err = err
+            if err.code not in (429, 500, 502, 503, 504) or attempt == max_retries - 1:
+                raise
+        except (urllib.error.URLError, ConnectionResetError, TimeoutError, http.client.HTTPException, ssl.SSLError, OSError) as err:
+            last_err = err
+            if attempt == max_retries - 1:
+                raise
+        delay = 1.5 * (2 ** attempt) + random.uniform(0.2, 0.8)
+        print(f"[retry {attempt + 1}/{max_retries - 1}] {url} 發生連線異常 ({last_err})，{delay:.1f}s 後重試...")
+        time.sleep(delay)
+    raise RuntimeError(f"無法取得頁面 {url}: {last_err}")
 
 
 def clean_text(raw: str) -> str:
@@ -117,7 +143,7 @@ def enrich_items_with_details(items: list[dict]) -> None:
     targets = [it for it in items if not it.get("is_internal") and "/view-news/" in it.get("url", "")]
     if not targets:
         return
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         futures = {pool.submit(fetch_detail_meta, it): it for it in targets}
         for fut in concurrent.futures.as_completed(futures):
             it = futures[fut]
@@ -140,6 +166,8 @@ def fetch_all_pages() -> tuple[list[dict], int]:
     page_count = 0
 
     while next_url and next_url not in visited_urls and page_count < MAX_PAGES:
+        if page_count > 0:
+            time.sleep(0.25)
         visited_urls.add(next_url)
         page_count += 1
         page_html = fetch_html(next_url)
