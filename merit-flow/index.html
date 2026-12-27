@@ -1129,19 +1129,42 @@ html, body {
 
 const SUPABASE_URL = 'https://ohdcppuejwusndagzzfa.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_DlFebeg3wHVa4sfuYw19Gw_COaAj72F';
-function meritflowFetch(input, init = {}) {
+
+const INITIAL_OAUTH_CALLBACK = (() => {
+  const searchParams = new URLSearchParams(window.location.search || '');
+  const rawHash = (window.location.hash || '').replace(/^#/, '');
+  const hashParams = new URLSearchParams(rawHash.includes('=') ? rawHash : '');
+  const getParam = (k) => searchParams.get(k) || hashParams.get(k) || '';
+  return {
+    code: searchParams.get('code') || '',
+    accessToken: hashParams.get('access_token') || '',
+    refreshToken: hashParams.get('refresh_token') || '',
+    error: getParam('error'),
+    errorDescription: getParam('error_description')
+  };
+})();
+
+const _nativeFetch = window.fetch.bind(window);
+function meritflowFetch(input, init) {
   const urlStr = typeof input === 'string'
     ? input
     : (input instanceof URL ? input.href : (input?.url || String(input || '')));
   const token = localStorage.getItem('meritflow_session_token') || '';
   if (token && urlStr.includes('/rest/v1/')) {
-    const headers = new Headers(init?.headers || (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined) || {});
+    const baseInit = init || {};
+    const headers = new Headers(baseInit.headers || (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined) || {});
     headers.set('x-meritflow-token', token);
-    return fetch(input, { ...init, headers });
+    return _nativeFetch(input, { ...baseInit, headers });
   }
-  return fetch(input, init);
+  return arguments.length > 1 ? _nativeFetch(input, init) : _nativeFetch(input);
 }
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    flowType: 'pkce',
+    detectSessionInUrl: true,
+    persistSession: true,
+    autoRefreshToken: true
+  },
   global: { fetch: meritflowFetch }
 });
 
@@ -1946,6 +1969,14 @@ async function logAdminAction(action, comment) {
 // ----------------------------------------------------------------------------
 // 登入 / 登出 / 初始化 / Hash 路由
 // ----------------------------------------------------------------------------
+function resetGoogleLoginBtnUI() {
+  const btn = document.getElementById('googleLoginBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-brands fa-google text-base text-rose-500"></i> <span>使用學校 Google 帳號登入</span>';
+  }
+}
+
 async function handleGoogleLogin() {
   const btn = document.getElementById('googleLoginBtn');
   if (btn) {
@@ -1953,7 +1984,11 @@ async function handleGoogleLogin() {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>正在前往學校 Google 驗證...</span>';
   }
   try {
-    const redirectUrl = window.location.origin + window.location.pathname;
+    setSessionToken('');
+    localStorage.removeItem('meritflow_staff');
+    const cleanPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '/');
+    const normalizedPath = cleanPath.endsWith('/') ? cleanPath : (cleanPath + '/');
+    const redirectUrl = window.location.origin + normalizedPath;
     const { error } = await sb.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -1967,10 +2002,7 @@ async function handleGoogleLogin() {
     if (error) throw error;
   } catch (err) {
     alert(`Google 登入目前無法啟動：${err.message}`);
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fa-brands fa-google text-base text-rose-500"></i> <span>使用學校 Google 帳號登入</span>';
-    }
+    resetGoogleLoginBtnUI();
   }
 }
 
@@ -2518,9 +2550,48 @@ async function initApp() {
     return;
   }
 
-  // 檢查是否剛由學校 Google OAuth 導回
+  // 檢查是否剛由學校 Google OAuth 導回（支援 PKCE ?code= 與 Implicit #access_token= 雙軌相容）
+  const isReturningFromOAuth = Boolean(
+    INITIAL_OAUTH_CALLBACK.code ||
+    INITIAL_OAUTH_CALLBACK.accessToken ||
+    INITIAL_OAUTH_CALLBACK.error
+  );
+  const gBtn = document.getElementById('googleLoginBtn');
+  if (isReturningFromOAuth && gBtn) {
+    gBtn.disabled = true;
+    gBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>正在完成學校 Google 帳號登入...</span>';
+  }
+
+  if (INITIAL_OAUTH_CALLBACK.error) {
+    history.replaceState(null, '', window.location.pathname);
+    resetGoogleLoginBtnUI();
+    const errDesc = decodeURIComponent(String(INITIAL_OAUTH_CALLBACK.errorDescription || INITIAL_OAUTH_CALLBACK.error).replace(/\+/g, ' '));
+    alert(`Google 登入驗證未完成：${errDesc}`);
+    showAuth();
+    return;
+  }
+
   try {
-    const { data: oauthData } = await sb.auth.getSession();
+    let { data: oauthData } = await sb.auth.getSession();
+
+    // 備援 1：若網址仍帶有 PKCE ?code= 且尚未自動換發 Session，手動執行交換
+    if (!oauthData?.session?.user && INITIAL_OAUTH_CALLBACK.code && window.location.search.includes('code=')) {
+      const exRes = await sb.auth.exchangeCodeForSession(INITIAL_OAUTH_CALLBACK.code);
+      if (exRes?.data?.session) oauthData = exRes.data;
+      else if (exRes?.error && isReturningFromOAuth) {
+        throw exRes.error;
+      }
+    }
+
+    // 備援 2：若回傳為舊版 Implicit #access_token=，手動寫入 Session
+    if (!oauthData?.session?.user && INITIAL_OAUTH_CALLBACK.accessToken && INITIAL_OAUTH_CALLBACK.refreshToken) {
+      const setRes = await sb.auth.setSession({
+        access_token: INITIAL_OAUTH_CALLBACK.accessToken,
+        refresh_token: INITIAL_OAUTH_CALLBACK.refreshToken
+      });
+      if (setRes?.data?.session) oauthData = setRes.data;
+    }
+
     if (oauthData?.session?.user) {
       const { data: gRes, error: gErr } = await sb.rpc('meritflow_google_login');
       if (!gErr && gRes?.ok && gRes.staff) {
@@ -2533,18 +2604,15 @@ async function initApp() {
           auth_method: 'google'
         };
         localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
-        if (window.location.hash && window.location.hash.includes('access_token=')) {
-          history.replaceState(null, '', window.location.pathname + '#menu');
-        }
+        history.replaceState(null, '', window.location.pathname + '#menu');
+        resetGoogleLoginBtnUI();
         await logAdminAction('LOGIN', `登入成功（帳號：${currentStaff.staff_no}${currentStaff.email ? `｜信箱：${currentStaff.email}` : ''}）`);
         renderDashboard();
         await resolveAndApplyRoute();
         return;
       } else {
         try { await sb.auth.signOut(); } catch (e) {}
-        if (window.location.hash && window.location.hash.includes('access_token=')) {
-          history.replaceState(null, '', window.location.pathname);
-        }
+        history.replaceState(null, '', window.location.pathname);
         if (gRes?.reason === 'INVALID_DOMAIN') {
           await logSystemEvent('LOGIN_FAILED', `登入失敗（信箱：${gRes.email || '-'}｜非學校網域帳號）`, { actorName: gRes.email || '訪客', actorRole: 'GUEST' });
           alert(`請使用學校帳號（@sshs.tc.edu.tw）登入！目前登入信箱為：${gRes.email || ''}`);
@@ -2553,11 +2621,20 @@ async function initApp() {
           alert(`您的信箱（${gRes.email || ''}）尚未建檔於系統「教職員名冊」中，請聯繫學務處／系統管理員建檔後再登入。`);
         } else if (gErr) {
           alert(`Google 白名單驗證失敗：${gErr.message}`);
+        } else {
+          alert(`Google 登入驗證失敗（${gRes?.reason || '無法取得驗證身分'}），請再試一次。`);
         }
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn('OAuth callback error:', e);
+    history.replaceState(null, '', window.location.pathname);
+    if (isReturningFromOAuth) {
+      alert(`Google 登入處理失敗：${e?.message || e}`);
+    }
+  }
 
+  resetGoogleLoginBtnUI();
   localStorage.removeItem('meritflow_staff');
   setSessionToken('');
   currentStaff = null;
