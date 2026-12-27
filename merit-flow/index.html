@@ -345,6 +345,12 @@ html, body {
           <i class="fa-brands fa-google text-base text-rose-500"></i>
           <span>使用學校 Google 帳號登入</span>
         </button>
+        <div id="googleLoginRetryWrap" class="hidden text-center">
+          <button type="button" onclick="retryGoogleLogin()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right text-[11px]"></i>
+            <span>重新嘗試</span>
+          </button>
+        </div>
         <div class="text-center text-[11px] font-bold text-slate-400 font-mono">@sshs.tc.edu.tw</div>
       </div>
     </div>
@@ -2090,20 +2096,57 @@ async function logAdminAction(action, comment) {
 // ----------------------------------------------------------------------------
 // 登入 / 登出 / 初始化 / Hash 路由
 // ----------------------------------------------------------------------------
+let _googleLoginSafetyTimer = null;
+
+function setGoogleLoginLoadingUI(label = '正在前往學校 Google 驗證...') {
+  if (_googleLoginSafetyTimer) clearTimeout(_googleLoginSafetyTimer);
+  const btn = document.getElementById('googleLoginBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${escapeHtml(label)}</span>`;
+  }
+  document.getElementById('googleLoginRetryWrap')?.classList.remove('hidden');
+  _googleLoginSafetyTimer = setTimeout(() => {
+    if (!currentStaff) {
+      const b = document.getElementById('googleLoginBtn');
+      if (b) b.disabled = false;
+    }
+  }, 10000);
+}
+
 function resetGoogleLoginBtnUI() {
+  if (_googleLoginSafetyTimer) {
+    clearTimeout(_googleLoginSafetyTimer);
+    _googleLoginSafetyTimer = null;
+  }
   const btn = document.getElementById('googleLoginBtn');
   if (btn) {
     btn.disabled = false;
     btn.innerHTML = '<i class="fa-brands fa-google text-base text-rose-500"></i> <span>使用學校 Google 帳號登入</span>';
   }
+  document.getElementById('googleLoginRetryWrap')?.classList.add('hidden');
 }
 
-async function handleGoogleLogin() {
-  const btn = document.getElementById('googleLoginBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>正在前往學校 Google 驗證...</span>';
+async function retryGoogleLogin() {
+  resetGoogleLoginBtnUI();
+  setSessionToken('');
+  localStorage.removeItem('meritflow_staff');
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+  if (window.location.search.includes('code=') || window.location.hash.includes('access_token=') || window.location.search.includes('error=')) {
+    history.replaceState(null, '', window.location.pathname);
   }
+  await handleGoogleLogin();
+}
+
+window.addEventListener('pageshow', (e) => {
+  const hasCallbackParams = window.location.search.includes('code=') || window.location.hash.includes('access_token=');
+  if (!currentStaff && !hasCallbackParams && (e.persisted || document.getElementById('googleLoginBtn')?.disabled)) {
+    resetGoogleLoginBtnUI();
+  }
+});
+
+async function handleGoogleLogin() {
+  setGoogleLoginLoadingUI('正在前往學校 Google 驗證...');
   try {
     setSessionToken('');
     localStorage.removeItem('meritflow_staff');
@@ -2681,10 +2724,8 @@ async function initApp() {
     INITIAL_OAUTH_CALLBACK.accessToken ||
     INITIAL_OAUTH_CALLBACK.error
   );
-  const gBtn = document.getElementById('googleLoginBtn');
-  if (isReturningFromOAuth && gBtn) {
-    gBtn.disabled = true;
-    gBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>正在完成學校 Google 帳號登入...</span>';
+  if (isReturningFromOAuth) {
+    setGoogleLoginLoadingUI('正在完成學校 Google 帳號登入...');
   }
 
   if (INITIAL_OAUTH_CALLBACK.error) {
