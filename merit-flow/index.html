@@ -919,6 +919,7 @@ html, body {
           <span id="adminTabGuideText">目前檢視：學生名冊</span>
           <div class="flex items-center gap-2 flex-wrap">
             <span id="adminWhitelistCountBadge" class="hidden text-[11px] bg-purple-100 text-purple-700 font-bold px-2.5 py-0.5 rounded-full">0 位授權</span>
+            <button type="button" id="btnBindSuperAdminGoogle" onclick="openSuperAdminGoogleModal()" class="hidden text-[11px] bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 font-bold px-2.5 py-0.5 rounded-full transition inline-flex items-center gap-1 cursor-pointer"><i class="fa-brands fa-google text-rose-500"></i> <span id="superAdminGoogleBtnText">綁定最高管理員 Google</span></button>
             <button type="button" id="btnResetSuperAdminPwd" onclick="openUserPasswordModal(false)" class="hidden text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-2.5 py-0.5 rounded-full transition cursor-pointer">🔑 修改最高管理員(admin)密碼</button>
             <span id="adminTabCountBadge" class="font-bold text-slate-800">共 0 筆</span>
           </div>
@@ -1118,6 +1119,34 @@ html, body {
     </div>
   </div>
 
+  <!-- Modal：綁定最高管理員 (admin) Google 帳號 -->
+  <div id="superAdminGoogleModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 print:hidden">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-100">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-brands fa-google text-rose-500"></i> <span>綁定最高管理員 Google 帳號</span></h3>
+        <button type="button" onclick="closeSuperAdminGoogleModal()" class="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">綁定後，直接在首頁點「使用學校 Google 帳號登入」並選取此 Google 信箱（支援個人 Gmail 或學校信箱），即可直接以最高管理員（<span class="font-mono font-bold text-slate-700">admin</span>）身分登入；原 <span class="font-mono">#admin</span> 密碼登入仍保留備用。</p>
+      <form id="superAdminGoogleForm" onsubmit="saveSuperAdminGoogleEmail(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">目標帳號</label>
+          <input type="text" value="admin (系統管理員)" disabled class="w-full bg-slate-100 border border-slate-200 px-3 py-2 rounded-lg text-xs font-mono font-bold text-slate-600">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">綁定之 Google 信箱</label>
+          <input type="email" id="superAdminGoogleEmailInput" placeholder="例如：yourname@gmail.com" autocomplete="email" class="w-full border border-slate-300 px-3 py-2 rounded-lg text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" id="btnUnbindSuperAdminGoogle" onclick="unbindSuperAdminGoogleEmail()" class="hidden px-3 py-2 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">解除綁定</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeSuperAdminGoogleModal()" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 cursor-pointer">取消</button>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer">💾 儲存綁定</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 列印專用容器 -->
   <div id="printContainer" class="hidden"></div>
 
@@ -1192,6 +1221,7 @@ let editingApplicationNo = null;
 let isSubmittingApplication = false;
 let selectedExportAppSet = new Set();
 let mode3ExistingClassRoleMap = {};
+let superAdminBoundEmail = '';
 
 const ADMIN_ROLES = ['ADMIN', 'CLERK', 'CHIEF'];
 
@@ -1845,6 +1875,97 @@ async function saveUserPassword(e) {
   }
 }
 
+function updateSuperAdminGoogleBadge() {
+  const btn = document.getElementById('btnBindSuperAdminGoogle');
+  const txt = document.getElementById('superAdminGoogleBtnText');
+  if (!btn || !txt) return;
+  const icon = btn.querySelector('i');
+  if (superAdminBoundEmail) {
+    txt.textContent = `admin Google：${superAdminBoundEmail}`;
+    btn.className = `${currentAdminDataTab === 'staffs' && isSysAdmin() ? '' : 'hidden '}text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-0.5 rounded-full transition inline-flex items-center gap-1 cursor-pointer`;
+    if (icon) icon.className = 'fa-brands fa-google text-emerald-600';
+  } else {
+    txt.textContent = '綁定最高管理員 Google（未綁定）';
+    btn.className = `${currentAdminDataTab === 'staffs' && isSysAdmin() ? '' : 'hidden '}text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-2.5 py-0.5 rounded-full transition inline-flex items-center gap-1 cursor-pointer`;
+    if (icon) icon.className = 'fa-brands fa-google text-rose-500';
+  }
+}
+
+function openSuperAdminGoogleModal() {
+  if (!currentStaff || !isSysAdmin()) return;
+  const modal = document.getElementById('superAdminGoogleModal');
+  const inp = document.getElementById('superAdminGoogleEmailInput');
+  const unbindBtn = document.getElementById('btnUnbindSuperAdminGoogle');
+  if (inp) inp.value = superAdminBoundEmail || '';
+  if (unbindBtn) unbindBtn.classList.toggle('hidden', !superAdminBoundEmail);
+  if (modal) modal.classList.remove('hidden');
+  if (inp) inp.focus();
+}
+
+function closeSuperAdminGoogleModal() {
+  document.getElementById('superAdminGoogleModal')?.classList.add('hidden');
+}
+
+async function saveSuperAdminGoogleEmail(e) {
+  e.preventDefault();
+  if (!currentStaff || !isSysAdmin()) return;
+  const nextEmail = (document.getElementById('superAdminGoogleEmailInput')?.value || '').trim().toLowerCase();
+  if (!nextEmail) return alert('請輸入要綁定的 Google 信箱！若要取消綁定，請點左下角「解除綁定」。');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nextEmail)) {
+    return alert('Google 信箱格式不正確，請重新確認！');
+  }
+  try {
+    const token = getSessionToken();
+    if (!token) throw new Error('登入憑證已失效，請重新登入！');
+    const prevEmail = superAdminBoundEmail;
+    const { data, error } = await sb.rpc('meritflow_admin_set_super_email', {
+      p_token: token,
+      p_email: nextEmail
+    });
+    if (error) throw error;
+    superAdminBoundEmail = data?.email || nextEmail;
+    if (String(currentStaff.staff_no || '').toLowerCase() === 'admin') {
+      currentStaff.email = superAdminBoundEmail;
+      localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
+    }
+    updateSuperAdminGoogleBadge();
+    const diffText = prevEmail && prevEmail !== superAdminBoundEmail
+      ? `「${prevEmail}」→「${superAdminBoundEmail}」`
+      : `「${superAdminBoundEmail}」`;
+    await logAdminAction('ADMIN_CONFIG', `綁定最高管理員 Google 信箱：${diffText}`);
+    closeSuperAdminGoogleModal();
+    alert(`✅ 已將最高管理員（admin）綁定至 ${superAdminBoundEmail}！\n現在可以直接在首頁點「使用學校 Google 帳號登入」並選取該帳號進入管理後台。`);
+  } catch (err) {
+    alert(`綁定失敗：${err.message}`);
+  }
+}
+
+async function unbindSuperAdminGoogleEmail() {
+  if (!currentStaff || !isSysAdmin() || !superAdminBoundEmail) return;
+  if (!confirm(`確定要解除最高管理員（admin）與 ${superAdminBoundEmail} 的 Google 綁定嗎？\n解除後該信箱將無法透過 Google 登入管理後台，仍可使用 #admin 帳密登入。`)) return;
+  try {
+    const token = getSessionToken();
+    if (!token) throw new Error('登入憑證已失效，請重新登入！');
+    const prevEmail = superAdminBoundEmail;
+    const { error } = await sb.rpc('meritflow_admin_set_super_email', {
+      p_token: token,
+      p_email: ''
+    });
+    if (error) throw error;
+    superAdminBoundEmail = '';
+    if (String(currentStaff.staff_no || '').toLowerCase() === 'admin') {
+      currentStaff.email = 'admin@sshs.tc.edu.tw';
+      localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
+    }
+    updateSuperAdminGoogleBadge();
+    await logAdminAction('ADMIN_CONFIG', `解除最高管理員 Google 信箱綁定（原信箱：${prevEmail}）`);
+    closeSuperAdminGoogleModal();
+    alert('✅ 已解除最高管理員（admin）的 Google 信箱綁定。');
+  } catch (err) {
+    alert(`解除綁定失敗：${err.message}`);
+  }
+}
+
 function updateAdminWhitelistBadge() {
   const countBadge = document.getElementById('adminWhitelistCountBadge');
   if (!countBadge) return;
@@ -2409,10 +2530,14 @@ async function loadStaffs() {
   }
   const { data, error } = await sb.rpc('meritflow_list_staffs', { p_token: token });
   if (!error && Array.isArray(data)) {
+    const superRow = data.find(st => (st.staff_no || '').toLowerCase() === 'admin');
+    const rawSuperEmail = String(superRow?.email || '').trim();
+    superAdminBoundEmail = (rawSuperEmail && rawSuperEmail.toLowerCase() !== 'admin@sshs.tc.edu.tw') ? rawSuperEmail : '';
     allStaffs = data.filter(st => (st.staff_no || '').toLowerCase() !== 'admin');
   }
   updateAdminStats();
   updateAdminWhitelistBadge();
+  updateSuperAdminGoogleBadge();
   if (currentActiveTab === 'admin' && currentAdminDataTab === 'staffs' && typeof renderAdminTable === 'function') {
     renderAdminTable();
   }
@@ -6927,8 +7052,12 @@ function populateAdminTabFilter(tabName) {
 function renderAdminTable() {
   const isStaffsSubTab = currentAdminDataTab === 'staffs';
   document.getElementById('adminWhitelistCountBadge')?.classList.toggle('hidden', !isStaffsSubTab);
+  document.getElementById('btnBindSuperAdminGoogle')?.classList.toggle('hidden', !isStaffsSubTab || !isSysAdmin());
   document.getElementById('btnResetSuperAdminPwd')?.classList.toggle('hidden', !isStaffsSubTab || !isSysAdmin());
-  if (isStaffsSubTab) updateAdminWhitelistBadge();
+  if (isStaffsSubTab) {
+    updateAdminWhitelistBadge();
+    updateSuperAdminGoogleBadge();
+  }
 
   const filterEl = document.getElementById('adminTabFilter');
   if (filterEl && filterEl.dataset.tab !== currentAdminDataTab) {
@@ -8101,6 +8230,24 @@ function formatAuditDetailsHtml(comment, l) {
       capsules.push(tagPill('fa-solid fa-user', '', escapeHtml(roleLegacyMatch[1]), 'bg-slate-50 border-slate-200 text-slate-800'));
       capsules.push('<i class="fa-solid fa-arrow-right text-[10px] text-slate-400"></i>');
       capsules.push(tagPill('fa-solid fa-user-shield', '', escapeHtml(roleLegacyMatch[2]), 'bg-purple-50 border-purple-200 text-purple-800'));
+    } else if (text.includes('Google 信箱')) {
+      const bindDiffMatch = text.match(/綁定最高管理員 Google 信箱[：:]?\s*「([^」]+)」→「([^」]+)」/);
+      const bindNewMatch = text.match(/綁定最高管理員 Google 信箱[：:]?\s*「([^」]+)」/);
+      const unbindMatch = text.match(/解除最高管理員 Google 信箱綁定（原信箱[：:]\s*([^）]+)）/);
+      if (bindDiffMatch) {
+        capsules.push(tagPill('fa-brands fa-google', '', '變更 admin Google 綁定', 'bg-emerald-50 border-emerald-200 text-emerald-800'));
+        capsules.push(tagPill('', '', `<span class="font-mono">${escapeHtml(bindDiffMatch[1])}</span>`, 'bg-slate-100 border-slate-200 text-slate-600'));
+        capsules.push('<i class="fa-solid fa-arrow-right text-[10px] text-slate-400"></i>');
+        capsules.push(tagPill('fa-solid fa-envelope', '', `<span class="font-mono">${escapeHtml(bindDiffMatch[2])}</span>`, 'bg-emerald-50 border-emerald-200 text-emerald-800'));
+      } else if (bindNewMatch) {
+        capsules.push(tagPill('fa-brands fa-google', '', '綁定 admin Google', 'bg-emerald-50 border-emerald-200 text-emerald-800'));
+        capsules.push(tagPill('fa-solid fa-envelope', '信箱', `<span class="font-mono">${escapeHtml(bindNewMatch[1])}</span>`, 'bg-slate-50 border-slate-200 text-slate-800'));
+      } else if (unbindMatch) {
+        capsules.push(tagPill('fa-brands fa-google', '', '解除 admin Google 綁定', 'bg-rose-50 border-rose-200 text-rose-700'));
+        capsules.push(tagPill('fa-solid fa-envelope', '原信箱', `<span class="font-mono">${escapeHtml(unbindMatch[1])}</span>`, 'bg-slate-50 border-slate-200 text-slate-700'));
+      } else {
+        capsules.push(tagPill('fa-brands fa-google', '', escapeHtml(text), 'bg-emerald-50 border-emerald-200 text-emerald-800', true));
+      }
     } else if (text.includes('密碼')) {
       const targetMatch = text.match(/「([^」]+)」/);
       capsules.push(tagPill('fa-solid fa-key', '', '密碼修改成功', 'bg-indigo-50 border-indigo-200 text-indigo-800'));
