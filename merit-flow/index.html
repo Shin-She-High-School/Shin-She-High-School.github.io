@@ -24,11 +24,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow 21.0版)
- * 全域樣式與 A4 法定列印格式定義
- * ============================================================================ */
-
 * {
   box-sizing: border-box;
 }
@@ -59,7 +54,6 @@ html, body {
   background: #94a3b8;
 }
 
-/* 點選學生淡綠底（致敬 21.0版 .xlsm 點選模式） */
 .student-card-selected {
   background-color: #dcfce7;
   border-color: #22c55e;
@@ -71,9 +65,6 @@ html, body {
   background-color: #bbf7d0;
 }
 
-/* ----------------------------------------------------------------------------
- * A4 直式列印樣式（4 大法定報表 — 依 Excel 21.0 巨集實測毫米數據精準還原）
- * ---------------------------------------------------------------------------- */
 @page {
   size: A4 portrait;
   margin: 0 !important;
@@ -132,7 +123,6 @@ html, body {
     font-weight: 400;
   }
 
-  /* 1. 小老師獎勵表（實體 A4 210×296.8mm 畫布，上 0.3cm / 下 1.4cm / 左 0.6cm / 右 0.4cm / 頁尾 0.6cm） */
   .print-page.assistant-print-page {
     width: 210mm;
     height: 296.8mm;
@@ -175,7 +165,6 @@ html, body {
     padding-right: 0;
   }
 
-  /* 2. 模式 1 獎懲建議表（寬 175.26mm 水平置中） */
   .print-page.mode1-print-page {
     width: 175.26mm;
     margin: 0 auto;
@@ -208,7 +197,6 @@ html, body {
     line-height: 1.15;
   }
 
-  /* 3. 模式 2 多重獎懲建議表（寬 184.78mm 水平置中，粗外框＋點虛線） */
   .print-page.mode2-print-page {
     width: 184.78mm;
     margin: 0 auto;
@@ -237,7 +225,6 @@ html, body {
     line-height: 1.15;
   }
 
-  /* 4. 模式 3 幹部獎懲建議表（寬 183.73mm 水平置中，7 組欄位） */
   .print-page.mode3-print-page {
     width: 183.73mm;
     margin: 0 auto;
@@ -333,7 +320,6 @@ html, body {
   </header>
 
   <main class="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-6 flex-1 print:hidden">
-    <!-- 登入卡片 -->
     <div id="authCard" class="max-w-md mx-auto my-8 bg-white p-7 sm:p-9 rounded-3xl shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600"></div>
       <div class="text-center space-y-2">
@@ -355,7 +341,6 @@ html, body {
       </div>
     </div>
 
-    <!-- 管理員專屬網址登入卡片（僅於未登入且網址為 #admin 或 #admin-login 時顯示） -->
     <div id="adminAuthCard" class="hidden max-w-md mx-auto my-8 bg-white p-7 sm:p-9 rounded-3xl shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800"></div>
       <div class="text-center space-y-2">
@@ -392,9 +377,7 @@ html, body {
       </div>
     </div>
 
-    <!-- 分頁 1：獎懲提報選單 -->
     <div id="tabContentMenu" class="tab-pane hidden space-y-5">
-      <!-- 第一層：深色毛玻璃資訊區 -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-5 sm:p-6 shadow-xl border border-indigo-900/40">
         <div class="absolute -right-16 -top-16 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -443,7 +426,6 @@ html, body {
         </div>
       </div>
 
-      <!-- 第二層：3 張模式主卡片 -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div onclick="clickMode(1)" class="group bg-white rounded-3xl p-6 sm:p-7 shadow-md hover:shadow-2xl border border-slate-200/80 hover:border-blue-400/80 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
@@ -503,7 +485,6 @@ html, body {
         </div>
       </div>
 
-      <!-- 第三層：全寬案件動態 -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200/80 flex flex-col gap-3.5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5">📋 案件動態</h3>
@@ -517,7 +498,6 @@ html, body {
       </div>
     </div>
 
-    <!-- 獨立子頁：模式 1（事由、獎懲種類均相同，左右並排） -->
     <div id="rewardFormModal" class="tab-pane hidden space-y-4">
       <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
         <div class="p-4 sm:px-5 sm:py-3.5 border-b border-blue-100 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50">
@@ -606,7 +586,6 @@ html, body {
       </div>
     </div>
 
-    <!-- 獨立子頁：模式 2（同一事件，但獎懲種類不同，同頁選生＋設定） -->
     <div id="mode2FormModal" class="tab-pane hidden space-y-4">
       <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
         <div class="p-4 sm:px-5 sm:py-3.5 border-b border-purple-100 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-purple-50 to-fuchsia-50">
@@ -679,7 +658,6 @@ html, body {
       </div>
     </div>
 
-    <!-- 獨立子頁：模式 3（幹部與小老師預列全表，自然捲動＋底部懸浮列） -->
     <div id="mode3WizardModal" class="tab-pane hidden space-y-4">
       <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
         <div class="p-4 sm:px-5 sm:py-3.5 border-b flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200">
@@ -711,7 +689,6 @@ html, body {
         <div id="mode3EditingBanner" class="hidden px-5 py-2.5 bg-amber-50 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900"></div>
       </div>
 
-      <!-- 區塊 1：班級幹部 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-3.5 bg-slate-100/70 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
           <span class="text-sm font-bold text-slate-900">班級幹部</span>
@@ -740,7 +717,6 @@ html, body {
         </div>
       </div>
 
-      <!-- 區塊 2：學科小老師 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-3.5 bg-slate-100/70 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
           <span class="text-sm font-bold text-slate-900">學科小老師</span>
@@ -765,7 +741,6 @@ html, body {
         </div>
       </div>
 
-      <!-- 底部懸浮操作列 -->
       <div class="sticky bottom-4 z-20 bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-slate-200 p-4 flex flex-wrap justify-between items-center gap-3">
         <div class="text-xs text-slate-500">已選 <span id="mode3SubmitCount" class="font-bold text-amber-700 text-sm">0</span> 筆</div>
         <div class="flex flex-wrap gap-2">
@@ -775,7 +750,6 @@ html, body {
       </div>
     </div>
 
-    <!-- 分頁 2：案件進度與收件匯出 -->
     <div id="tabContentRecords" class="tab-pane hidden space-y-4">
       <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
@@ -790,7 +764,6 @@ html, body {
           </div>
         </div>
 
-        <!-- 處室承辦人專用：紙本單號快刷與三軌分流匯出區 -->
         <div id="clerkWorkspaceBar" class="hidden p-3.5 bg-indigo-50/70 border border-indigo-200 rounded-2xl space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
@@ -852,7 +825,6 @@ html, body {
       </section>
     </div>
 
-    <!-- 分頁 3：系統資料管理 -->
     <div id="tabContentAdmin" class="tab-pane hidden space-y-6">
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200"><div class="text-[11px] font-semibold text-slate-400">已建檔學生</div><div id="adminStatStudents" class="text-xl font-bold text-slate-900 mt-1">0 人</div></div>
@@ -932,7 +904,6 @@ html, body {
       </section>
     </div>
 
-    <!-- 分頁 4：操作紀錄 -->
     <div id="tabContentLogs" class="tab-pane hidden space-y-4">
       <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
@@ -984,7 +955,6 @@ html, body {
     </div>
   </footer>
 
-  <!-- Modal：案件明細與簽核匯出 -->
   <div id="appDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 print:hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
       <div class="p-4 sm:p-5 border-b flex justify-between items-center bg-slate-50">
@@ -1046,7 +1016,6 @@ html, body {
     </div>
   </div>
 
-  <!-- 共用極速選人元件停放區（依模式掛載至模式 1 / 模式 2 頁面） -->
   <div id="modalPickerHost" class="hidden">
     <div id="studentPickerWidget" class="flex-1 flex flex-col min-h-0 overflow-hidden">
       <div id="pickerMyClassesBar" class="hidden px-3 sm:px-4 py-2 border-b bg-amber-50/60 flex flex-wrap items-center gap-1.5"></div>
@@ -1079,7 +1048,6 @@ html, body {
     </div>
   </div>
 
-  <!-- Modal：管理員單筆新增／編輯 -->
   <div id="adminDataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 print:hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
       <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
@@ -1096,7 +1064,6 @@ html, body {
     </div>
   </div>
 
-  <!-- Modal：變更管理員登入密碼 -->
   <div id="userPasswordModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 print:hidden">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 border border-slate-100">
       <div class="flex justify-between items-center">
@@ -1118,15 +1085,9 @@ html, body {
     </div>
   </div>
 
-  <!-- 列印專用容器 -->
   <div id="printContainer" class="hidden"></div>
 
   <script>
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow 21.0版)
- * 組態、全域狀態、學期計算、國高中班級解析與幹部小老師代碼引擎
- * ============================================================================ */
-
 const SUPABASE_URL = 'https://ohdcppuejwusndagzzfa.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_DlFebeg3wHVa4sfuYw19Gw_COaAj72F';
 
@@ -1168,7 +1129,6 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: { fetch: meritflowFetch }
 });
 
-// 全域系統狀態
 let currentStaff = null;
 let currentMode = 1;
 let allRules = [];
@@ -1263,7 +1223,6 @@ function getApplicationTracks(group) {
   };
 }
 
-// 系統虛擬規則（維持 merit_records.rule_code 外鍵完整性，不顯示於法規選單與統計）
 const SYSTEM_PSEUDO_RULES = [
   {
     code: 'SVC_HOURS',
@@ -1329,9 +1288,6 @@ async function ensureSystemSpecialRules() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// HTML 跳脫與日期／學期工具
-// ----------------------------------------------------------------------------
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -1439,9 +1395,6 @@ async function acquireUniqueApplicationNo() {
   return generateUniqueApplicationNo();
 }
 
-// ----------------------------------------------------------------------------
-// 國高中學制與巨耀班級代碼解析引擎
-// ----------------------------------------------------------------------------
 const DEFAULT_SENIOR_CLASSES_MAP = {
   '401': { juyao_code: '101401', class_name: '高一1' },
   '402': { juyao_code: '101402', class_name: '高一2' },
@@ -1533,9 +1486,6 @@ function resolveSeniorClassMeta(cls) {
   };
 }
 
-// ----------------------------------------------------------------------------
-// 21.0版 幹部與小老師代碼表引擎
-// ----------------------------------------------------------------------------
 const PRIMARY_CADRE_ROLES = [
   { code: 'A01', name: '班長' },
   { code: 'A02', name: '副班長' },
@@ -1576,12 +1526,14 @@ const DEFAULT_ASSISTANT_SUBCODE_MAP = {
   '歷史': 'F01', '地理': 'F02', '公民與社會': 'F03', '世界花路米': 'F04', '民主政治與法律': 'F05', '地理探究與實作': 'F06', '自然人文世界觀': 'F07', '社會環境議題': 'F08', '科技環境藝術史': 'F09', '專題探究-社會': 'F10', '現代公民素養': 'F11', '橫貫古今': 'F12', '公民探究與實作': 'F13', '歷史探究與實作': 'F14',
   '生涯規劃': 'G01', '生涯進路': 'G02', '思考：智慧的啟航': 'G03', '家政': 'G04', '童軍': 'G05',
   '多媒體音樂': 'H01', '表演創作': 'H02', '表演藝術': 'H03', '美術': 'H04', '音樂': 'H05', '專題探究-藝文': 'H06', '視覺藝術': 'H07', '簡報達人特訓班': 'H08', '藝術生活': 'H09',
+  '體育': 'I01',
   '水上安全救生': 'J01', '健康教育': 'J02', '健康與休閒生活': 'J03', '健康與護理': 'J04', '專項技術訓練': 'J05', '專項體能訓練': 'J06', '探索新識力': 'J07', '游泳': 'J08', '運動產業': 'J09', '運動傷害與防護': 'J10', '運動學概論': 'J11', '選手培訓': 'J12',
   '文書處理': 'K01', '生活科技': 'K02', '田野在走調查要有': 'K03', '田野調查': 'K04', '多媒體製作與應用': 'K05', '科技新知學習': 'K06', '科技應用專題': 'K07', '計算機探究': 'K08', '商業溝通': 'K09', '專題實作': 'K10', '創客DIY': 'K11', '程式語言與設計': 'K12', '進階軟體應用': 'K13', '資料庫應用': 'K14', '資訊科技': 'K15', '數位科技概論': 'K16', '數位科技應用': 'K17',
   '行銷實務': 'L01', '金融投資實務': 'L02', '門市經營實務': 'L03', '品味咖啡': 'L04', '記帳實務': 'L05', '財務報表分析': 'L06', '商業專論': 'L07', '商業概論': 'L08', '密商大計': 'L10', '進階門市實務': 'L12', '會計軟體應用': 'L13', '會計實務': 'L14', '會計學': 'L15', '經濟學': 'L16', '經濟應用實務': 'L17', '達人訪談秀': 'L18', '電子商務實務': 'L19', '數位行銷': 'L20',
   '生命科學概論': 'M01', '生物技術概論': 'M02', '休閒農業實務': 'M03', '作物生產': 'M04', '香菇產銷實務': 'M05', '特用作物加工': 'M06', '智慧農業實習': 'M08', '植物保護實習': 'M09', '植物栽培實習': 'M10', '植物組培實習': 'M11', '植物與健康生活': 'M12', '植物識別實習': 'M13', '進階生物': 'M14', '農園場管理實習': 'M15', '農業產業評析': 'M16', '農業概論': 'M17', '農業機械實習': 'M18', '農資管實習': 'M19', '農資應用實習': 'M20', '種苗生產實習': 'M21',
+  '色彩與生活設計': 'N03', '果樹產業大探查': 'N04', '展場設計及施作實習': 'N05', '展場設計實習': 'N06', '基礎園藝': 'N07', '產品處理實習': 'N09', '設施園藝實習': 'N10', '造園施工實習': 'N11', '造園學': 'N12', '景觀設計': 'N13', '解密農民曆': 'N18', '農業資源應用實習': 'N22',
   '全民國防教育': 'P01',
-  '閩南語': 'Q01', '臺灣手語': 'Q02', '客家語-四縣': 'Q03', '客家語-大埔': 'Q04', '泰雅語-賽考利克': 'Q05', '泰雅語-澤敖利': 'Q06', '原民語直播': 'Q07', '本土語': 'Q08',
+  '閩南語': 'Q01', '臺灣手語': 'Q02', '客家語-四縣': 'Q03', '客家語-大埔': 'Q04', '泰雅語-賽考利克': 'Q05', '泰雅語-澤敖利': 'Q06', '原民語直播': 'Q07', '本土語': 'Q08', '國文': 'Q16', '英文': 'Q17',
   '自主學習': 'S01', '專題探究': 'S02', '跨群選修': 'S04', '彈性選修': 'S05'
 };
 
@@ -1620,7 +1572,6 @@ function buildMode3AutoReason(roleTitle, rewardVal, forServiceExport = false) {
 
 function extractRoleTitleFromReason(reason, category) {
   const raw = String(reason || '').trim();
-  // 相容 21.0版公式：擔任XXX克盡職守，認真負責 / 擔任XXX未盡職責 / 擔任XXX不予獎懲 / 擔任XXX認真負責
   let m = raw.match(/^擔任\s*(.+?)(?:克盡職守[，,]認真負責|認真負責|不予獎懲|未盡職責|盡心負責.*)$/);
   if (m && m[1]) {
     let title = m[1].replace(/^\d{2,3}-\d\s+/, '').trim();
@@ -1634,15 +1585,60 @@ function extractRoleTitleFromReason(reason, category) {
   return category === 'ASSISTANT' ? '學科小老師' : '班級幹部';
 }
 
-function resolvePortfolioCadreCode(roleTitle, category, semesterCode, otherSeq = 1) {
+function normalizeCadreCodeForSort(rawCode) {
+  const raw = String(rawCode || '').trim();
+  if (!raw) return '';
+  return raw.replace(/^\d{4}(?=[A-Za-z])/, '').toUpperCase();
+}
+
+function compareCadreRoleCodes(codeA, codeB) {
+  const na = normalizeCadreCodeForSort(codeA);
+  const nb = normalizeCadreCodeForSort(codeB);
+  if (!na && !nb) return 0;
+  if (!na) return 1;
+  if (!nb) return -1;
+  const cmp = na.localeCompare(nb, 'en', { numeric: true, sensitivity: 'base' });
+  if (cmp !== 0) return cmp;
+  return String(codeA || '').localeCompare(String(codeB || ''), 'en', { numeric: true, sensitivity: 'base' });
+}
+
+function findCadreRoleEntry(roleOrSubjectName, className = '') {
+  const raw = String(roleOrSubjectName || '').trim();
+  if (!raw) return null;
+  const baseSubj = raw.replace(/小老師$/, '').trim();
+  const fullTitle = baseSubj ? `${baseSubj}小老師` : '';
+  const candidates = (allCadreRoles || []).filter(cr => {
+    const rName = String(cr.role_name || '').trim();
+    return rName && (rName === raw || rName === fullTitle || rName === baseSubj);
+  });
+  if (!candidates.length) return null;
+  if (candidates.length === 1) return candidates[0];
+  const cls = String(className || '').trim();
+  if (/^[456]\d{2}$/.test(cls)) {
+    const suffix = cls.slice(1);
+    const deptHint = suffix === '07' ? '農' : (suffix === '08' ? '園藝' : (suffix === '09' ? '商' : (suffix === '10' ? '資' : '')));
+    if (deptHint) {
+      const deptHit = candidates.find(cr => String(cr.category || '').includes(deptHint));
+      if (deptHit) return deptHit;
+    }
+  }
+  return candidates.slice().sort((a, b) => compareCadreRoleCodes(a.role_code, b.role_code))[0];
+}
+
+function resolveAssistantRoleCode(subjectName, className = '') {
+  const raw = String(subjectName || '').trim();
+  if (!raw) return '';
+  const matched = findCadreRoleEntry(raw, className);
+  if (matched && matched.role_code) return String(matched.role_code).trim();
+  const baseSubj = raw.replace(/小老師$/, '').trim();
+  return DEFAULT_ASSISTANT_SUBCODE_MAP[baseSubj] || DEFAULT_ASSISTANT_SUBCODE_MAP[baseSubj.split('：')[0]] || '';
+}
+
+function resolvePortfolioCadreCode(roleTitle, category, semesterCode, otherSeq = 1, className = '') {
   const title = String(roleTitle || '').trim();
   const baseSubj = title.replace(/小老師$/, '').trim();
-  const matched = (allCadreRoles || []).find(cr =>
-    String(cr.role_name || '').trim() === title ||
-    String(cr.role_name || '').trim() === baseSubj
-  );
+  const matched = findCadreRoleEntry(title, className);
   if (matched && matched.role_code) {
-    // 若 DB 中的代碼是 1142B01 舊學期前綴，自動替換成當下學期前綴
     if (/^\d{4}[A-Z]\d{2}$/.test(matched.role_code) && semesterCode) {
       return `${semesterCode}${matched.role_code.slice(4)}`;
     }
@@ -1661,9 +1657,6 @@ function resolvePortfolioCadreCode(roleTitle, category, semesterCode, otherSeq =
   return `${semesterCode || '1151'}S01`;
 }
 
-// ----------------------------------------------------------------------------
-// 繁體中文 Big5 / CP950 筆畫排序（與 21.0版 Excel《配課》／《小老師獎勵表》100% 一致）
-// ----------------------------------------------------------------------------
 let _big5CodeMap = null;
 let _strokeFallbackCollator = null;
 
@@ -1715,11 +1708,6 @@ function compareTraditionalStrokeOrder(a, b) {
   }
   return sa.length - sbStr.length;
 }
-
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow 21.0版)
- * 身分驗證、Session 管理、權限控制、Hash 路由、稽核寫入與基礎資料載入
- * ============================================================================ */
 
 function getSessionToken() {
   return localStorage.getItem('meritflow_session_token') || '';
@@ -1845,13 +1833,6 @@ async function saveUserPassword(e) {
   }
 }
 
-function updateAdminWhitelistBadge() {
-  const countBadge = document.getElementById('adminWhitelistCountBadge');
-  if (!countBadge) return;
-  const adminCount = (allStaffs || []).filter(st => isStaffAdmin(st.staff_no)).length;
-  countBadge.textContent = `${adminCount} 位授權`;
-}
-
 async function updateStaffRoleToDb(staffNo, nextRole) {
   const code = String(staffNo || '').trim().toLowerCase();
   const normalizedRole = normalizeStaffRole(nextRole, code);
@@ -1865,7 +1846,6 @@ async function updateStaffRoleToDb(staffNo, nextRole) {
   if (error) throw error;
   const target = (allStaffs || []).find(s => String(s.staff_no || '').trim().toLowerCase() === code);
   if (target) target.role = normalizedRole;
-  updateAdminWhitelistBadge();
   if (currentActiveTab === 'admin' && currentAdminDataTab === 'staffs' && typeof renderAdminTable === 'function') {
     renderAdminTable();
   }
@@ -1902,9 +1882,6 @@ async function setStaffRoleByCode(staffNo, nextRole) {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 系統連線、稽核紀錄寫入
-// ----------------------------------------------------------------------------
 let systemConnectionOk = null;
 async function checkSystemConnection() {
   const badgeEl = document.getElementById('systemStatusBadge');
@@ -1966,9 +1943,6 @@ async function logAdminAction(action, comment) {
   await logSystemEvent(action, comment);
 }
 
-// ----------------------------------------------------------------------------
-// 登入 / 登出 / 初始化 / Hash 路由
-// ----------------------------------------------------------------------------
 let _googleLoginSafetyTimer = null;
 
 function setGoogleLoginLoadingUI(label = '正在前往學校 Google 驗證...') {
@@ -2419,9 +2393,6 @@ async function resolveAndApplyRoute() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 基礎資料載入器
-// ----------------------------------------------------------------------------
 function getTutorAssignments() {
   return (allCourseAssignments || [])
     .filter(ca => String(ca.subject_name || '').trim() === '導師')
@@ -2462,7 +2433,6 @@ async function loadStaffs() {
     allStaffs = data.filter(st => (st.staff_no || '').toLowerCase() !== 'admin');
   }
   updateAdminStats();
-  updateAdminWhitelistBadge();
   if (currentActiveTab === 'admin' && currentAdminDataTab === 'staffs' && typeof renderAdminTable === 'function') {
     renderAdminTable();
   }
@@ -2476,7 +2446,9 @@ async function loadClasses() {
 
 async function loadCadreRoles() {
   const { data, error } = await sb.from('cadre_roles').select('*').order('role_code');
-  if (!error && data) allCadreRoles = data;
+  if (!error && data) {
+    allCadreRoles = data.slice().sort((a, b) => compareCadreRoleCodes(a.role_code, b.role_code));
+  }
   updateAdminStats();
 }
 
@@ -2529,8 +2501,6 @@ async function loadStudents() {
     }
   }
   allStudents = allData;
-  const totalCountEl = document.getElementById('totalStudentsCount');
-  if (totalCountEl) totalCountEl.innerText = allStudents.length;
   if (typeof populateClassFilter === 'function') populateClassFilter();
   if (typeof refreshStudentPickerAfterLoad === 'function') refreshStudentPickerAfterLoad();
   updateAdminStats();
@@ -2600,7 +2570,6 @@ async function initApp() {
     return;
   }
 
-  // 檢查是否剛由學校 Google OAuth 導回（支援 PKCE ?code= 與 Implicit #access_token= 雙軌相容）
   const isReturningFromOAuth = Boolean(
     INITIAL_OAUTH_CALLBACK.code ||
     INITIAL_OAUTH_CALLBACK.accessToken ||
@@ -2622,7 +2591,6 @@ async function initApp() {
   try {
     let { data: oauthData } = await sb.auth.getSession();
 
-    // 備援 1：若網址仍帶有 PKCE ?code= 且尚未自動換發 Session，手動執行交換
     if (!oauthData?.session?.user && INITIAL_OAUTH_CALLBACK.code && window.location.search.includes('code=')) {
       const exRes = await sb.auth.exchangeCodeForSession(INITIAL_OAUTH_CALLBACK.code);
       if (exRes?.data?.session) oauthData = exRes.data;
@@ -2631,7 +2599,6 @@ async function initApp() {
       }
     }
 
-    // 備援 2：若回傳為舊版 Implicit #access_token=，手動寫入 Session
     if (!oauthData?.session?.user && INITIAL_OAUTH_CALLBACK.accessToken && INITIAL_OAUTH_CALLBACK.refreshToken) {
       const setRes = await sb.auth.setSession({
         access_token: INITIAL_OAUTH_CALLBACK.accessToken,
@@ -2690,11 +2657,6 @@ async function initApp() {
 }
 
 window.addEventListener('hashchange', resolveAndApplyRoute);
-
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow 21.0版)
- * 選單入口、學生點選器（含年級膠囊與班座快選）、模式 1 / 模式 2 / 模式 3 提報精靈
- * ============================================================================ */
 
 let studentModalGradeFilter = 'all';
 let selectedPickerClass = '';
@@ -2815,9 +2777,20 @@ async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows
       student_count: enrichedRows.length
     };
     if (isEditing) {
-      await sb.from('merit_applications').upsert(appPayload, { onConflict: 'application_no' });
+      const { data: updRows, error: updErr } = await sb
+        .from('merit_applications')
+        .update(appPayload)
+        .eq('application_no', appNo)
+        .select('application_no');
+      if (updErr) {
+        console.warn('merit_applications update warning:', updErr);
+      } else if (!updRows || updRows.length === 0) {
+        const { error: insAppErr } = await sb.from('merit_applications').insert(appPayload);
+        if (insAppErr) console.warn('merit_applications insert fallback warning:', insAppErr);
+      }
     } else {
-      await sb.from('merit_applications').insert(appPayload);
+      const { error: insAppErr } = await sb.from('merit_applications').insert(appPayload);
+      if (insAppErr) console.warn('merit_applications insert warning:', insAppErr);
     }
   } catch (err) {
     console.warn('merit_applications upsert skipped:', err);
@@ -2872,33 +2845,7 @@ function activateModeSubpage(paneId, hashTag, updateHash = true) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-// ----------------------------------------------------------------------------
-// 法規條款下拉連動（UserForm1 一致：依種類過濾該條各款，亦支援關鍵字跨條搜尋）
-// ----------------------------------------------------------------------------
 function populateRuleSelectors() {
-  const rules = getSelectableRules();
-  const editSelect = document.getElementById('editRuleSelect');
-  const categories = {
-    '第6條 (嘉獎)': rules.filter(r => r.code.startsWith('6-')),
-    '第7條 (小功)': rules.filter(r => r.code.startsWith('7-')),
-    '第8條 (大功)': rules.filter(r => r.code.startsWith('8-')),
-    '第9條 (警告)': rules.filter(r => r.code.startsWith('9-')),
-    '第10條 (小過)': rules.filter(r => r.code.startsWith('10-')),
-    '第11條 (大過)': rules.filter(r => r.code.startsWith('11-')),
-    '第12條 (輔導安置)': rules.filter(r => r.code.startsWith('12-'))
-  };
-  let optionsHtml = '<option value="">請選擇法規條款...</option>';
-  for (const [groupLabel, rulesInGroup] of Object.entries(categories)) {
-    if (rulesInGroup.length > 0) {
-      optionsHtml += `<optgroup label="📋 ${groupLabel}">`;
-      optionsHtml += rulesInGroup.map(r =>
-        `<option value="${escapeHtml(r.code)}">[${escapeHtml(r.code)}] ${escapeHtml(r.level)} (${r.points || 1}次) - ${escapeHtml(r.description)}</option>`
-      ).join('');
-      optionsHtml += '</optgroup>';
-    }
-  }
-  if (editSelect) editSelect.innerHTML = optionsHtml;
-
   const curLevel = document.getElementById('formLevel')?.value || '';
   renderMode1RuleOptions(curLevel, document.getElementById('formRuleSearch')?.value || '');
 }
@@ -2960,7 +2907,6 @@ function onFormRuleChanged() {
     const lvl = document.getElementById('formLevel');
     if (lvl && lvl.value !== rule.level) lvl.value = rule.level;
     syncFormPointsLimit(rule.level, '');
-    highlightMode1QuickPill();
   }
 }
 
@@ -2968,32 +2914,6 @@ function onFormRuleSearchInput() {
   const kw = document.getElementById('formRuleSearch')?.value || '';
   const level = document.getElementById('formLevel')?.value || '';
   renderMode1RuleOptions(level, kw);
-}
-
-function setMode1QuickLevel(level, points = 1) {
-  const lvlEl = document.getElementById('formLevel');
-  const searchEl = document.getElementById('formRuleSearch');
-  if (searchEl) searchEl.value = '';
-  if (lvlEl) lvlEl.value = level;
-  syncFormPointsLimit(level, points);
-  renderMode1RuleOptions(level, '');
-  highlightMode1QuickPill();
-}
-
-function highlightMode1QuickPill() {
-  const curLevel = document.getElementById('formLevel')?.value || '嘉獎';
-  const curPoints = String(document.getElementById('formPoints')?.value || '1');
-  const isDemerit = ['警告', '小過', '大過', '輔導與安置'].includes(curLevel);
-  document.querySelectorAll('.mode1-quick-pill').forEach(btn => {
-    const active = btn.getAttribute('data-level') === curLevel && btn.getAttribute('data-points') === curPoints;
-    if (active) {
-      btn.className = isDemerit
-        ? 'mode1-quick-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-rose-500 bg-rose-600 text-white shadow-xs transition cursor-pointer'
-        : 'mode1-quick-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white shadow-xs transition cursor-pointer';
-    } else {
-      btn.className = 'mode1-quick-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer';
-    }
-  });
 }
 
 function getMode1RecentTemplates() {
@@ -3046,13 +2966,9 @@ function applyMode1Template(idx) {
   }
   if (t.points) {
     syncFormPointsLimit(document.getElementById('formLevel')?.value || '嘉獎', t.points);
-    highlightMode1QuickPill();
   }
 }
 
-// ----------------------------------------------------------------------------
-// 共用極速選人元件（#studentPickerWidget）
-// ----------------------------------------------------------------------------
 function mountStudentPicker(hostId) {
   const widget = document.getElementById('studentPickerWidget');
   const host = document.getElementById(hostId);
@@ -3072,10 +2988,10 @@ function getTeacherAssignedClasses() {
     if (!cls) return;
     const tName = String(ca.teacher_name || '').trim();
     const tEmail = String(ca.teacher_email || '').trim().toLowerCase();
-    const emailCode = tEmail ? (tEmail.includes('@') ? tEmail.split('@')[0] : tEmail) : '';
+    const emailCode = extractStaffCode(tEmail);
     const isMatch = emailCode
       ? Boolean((staffNo && emailCode === staffNo) || (staffEmail && tEmail === staffEmail))
-      : Boolean(staffName && tName === staffName);
+      : Boolean(staffName && areTeacherNamesEquivalent(tName, staffName));
     if (!isMatch) return;
     const isTutor = String(ca.subject_name || '').trim() === '導師';
     if (!map.has(cls) || isTutor) {
@@ -3193,32 +3109,6 @@ function setStudentModalGrade(gradeKey) {
   renderStudentGrid();
 }
 
-function openStudentModal() {
-  mountStudentPicker('modalPickerHost');
-  initStudentPickerDefaultClass();
-  renderPickerMyClassesBar();
-  renderPickerClassBar();
-  document.getElementById('studentModal')?.classList.remove('hidden');
-  renderStudentGrid();
-}
-
-function closeStudentModal() {
-  document.getElementById('studentModal')?.classList.add('hidden');
-}
-
-function confirmStudentSelection() {
-  const maxAllowed = currentMode === 2 ? 100 : 500;
-  if (selectedStudentSet.size > maxAllowed) {
-    return alert(`模式 ${currentMode} 單次上限為 ${maxAllowed} 筆，目前已選 ${selectedStudentSet.size} 位，請先減少人數！`);
-  }
-  closeStudentModal();
-  if (currentMode === 2) {
-    openMode2FormModal();
-  } else {
-    renderFormSelectedChips();
-  }
-}
-
 function getFilteredModalStudents() {
   const classFilter = selectedPickerClass || document.getElementById('modalClassFilter')?.value || '';
   const searchKey = document.getElementById('modalStudentSearch')?.value.trim().toLowerCase() || '';
@@ -3278,24 +3168,6 @@ function renderStudentGrid() {
         </div>
       `;
     }).join('');
-  }
-  updateStudentSelectionCounters();
-}
-
-function updateStudentSelectionCounters() {
-  const selCountEl = document.getElementById('modalSelectedCount');
-  const breakdownEl = document.getElementById('modalSelectedBreakdown');
-  const total = selectedStudentSet.size;
-  if (selCountEl) selCountEl.innerText = total;
-  if (breakdownEl) {
-    let junior = 0;
-    let senior = 0;
-    selectedStudentSet.forEach(no => {
-      const st = allStudents.find(s => s.student_no === no);
-      if (st && isJuniorClass(st.class_name)) junior++;
-      else if (st && isSeniorClass(st.class_name)) senior++;
-    });
-    breakdownEl.innerText = total > 0 ? `（國中 ${junior} 位、高中 ${senior} 位）` : '';
   }
 }
 
@@ -3412,9 +3284,6 @@ function removeStudent(studentNo) {
   renderFormSelectedChips();
 }
 
-// ----------------------------------------------------------------------------
-// 模式 1：事由、獎懲種類均相同（獨立雙欄子頁，上限 500 筆）
-// ----------------------------------------------------------------------------
 function openRewardFormModal(updateHash = true) {
   const page = document.getElementById('rewardFormModal');
   if (!page) return;
@@ -3570,9 +3439,6 @@ function bindMode1FormEvent() {
   });
 }
 
-// ----------------------------------------------------------------------------
-// 模式 2：同一事件，但獎懲種類不同（上限 100 筆）
-// ----------------------------------------------------------------------------
 function buildMode2LevelRuleOptions(selectedRuleCode) {
   const rules = getSelectableRules();
   const selRule = rules.find(r => r.code === selectedRuleCode) || rules[0];
@@ -3933,9 +3799,6 @@ async function submitMode2Application() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 模式 3：期末 幹部／小老師 敘獎精靈（21.0版全職務預列）
-// ----------------------------------------------------------------------------
 async function openMode3WizardModal(updateHash = true) {
   currentMode = 3;
   activateModeSubpage('mode3WizardModal', '#mode3', updateHash);
@@ -3998,23 +3861,9 @@ function onMode3ClassChange() {
     .filter(s => s.class_name === className)
     .sort((a, b) => (Number(a.seat_no) || 0) - (Number(b.seat_no) || 0));
 
-  const countEl = document.getElementById('mode3ClassStudentCount');
-  if (countEl) countEl.innerText = classStudents.length;
-
   const tutorEl = document.getElementById('mode3TutorName');
   const tutorName = getClassTutorName(className);
   if (tutorEl) tutorEl.innerText = className ? (tutorName || '尚未設定') : '-';
-
-  const divBadge = document.getElementById('mode3DivisionBadge');
-  if (divBadge) {
-    if (isJuniorClass(className)) {
-      divBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
-      divBadge.innerText = '國中部';
-    } else {
-      divBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200';
-      divBadge.innerText = '高中部';
-    }
-  }
 
   renderMode3Cadres(className, classStudents);
   renderMode3Assistants(className, classStudents);
@@ -4184,8 +4033,6 @@ function renderMode3Cadres(className, classStudents) {
   if (!tbody) return;
   tbody.innerHTML = '';
   if (!mode3CurrentClassStudents.length) {
-    const badge = document.getElementById('mode3CadreCountBadge');
-    if (badge) badge.innerText = '0 筆';
     tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">${className ? '此班級尚無學生資料' : '請選擇班級'}</td></tr>`;
     return;
   }
@@ -4196,7 +4043,6 @@ function renderMode3Cadres(className, classStudents) {
   tbody.innerHTML = roles.map(r =>
     `<tr class="mode3-cadre-row hover:bg-amber-50/40 focus-within:bg-amber-50/70 transition">${buildMode3CadreRowHtml(r.name, studentOptions, 'FIXED', r.isDeputy)}</tr>`
   ).join('');
-  updateMode3CadreCountBadge();
   updateMode3SubmitCount();
 }
 
@@ -4281,7 +4127,6 @@ function addMode3DeputyRow(preferredRole = '') {
   tr.innerHTML = buildMode3CadreRowHtml(chosenRole, studentOptions, 'DEPUTY_SELECT', true);
   tbody.appendChild(tr);
   tr.querySelector('.mode3-seat-input')?.focus();
-  updateMode3CadreCountBadge();
   updateMode3SubmitCount();
 }
 
@@ -4309,20 +4154,12 @@ function addMode3CadreRow() {
   tr.innerHTML = buildMode3CadreRowHtml('', studentOptions, 'CUSTOM', false);
   tbody.appendChild(tr);
   tr.querySelector('.mode3-custom-role-input')?.focus();
-  updateMode3CadreCountBadge();
   updateMode3SubmitCount();
 }
 
 function removeMode3CadreRow(btn) {
   btn?.closest('tr')?.remove();
-  updateMode3CadreCountBadge();
   updateMode3SubmitCount();
-}
-
-function updateMode3CadreCountBadge() {
-  const badge = document.getElementById('mode3CadreCountBadge');
-  if (!badge) return;
-  badge.innerText = `${document.querySelectorAll('#mode3CadreTableBody tr.mode3-cadre-row').length} 筆`;
 }
 
 function onMode3CustomRoleInput(inp) {
@@ -4400,7 +4237,7 @@ function getCourseAssignmentsForClass(className) {
   if (!assignments.length) {
     const seenSub = new Set();
     allCadreRoles
-      .filter(cr => cr.category && !cr.category.includes('幹部') && cr.role_name && !cr.role_name.includes('其他'))
+      .filter(cr => cr.category && !cr.category.includes('幹部') && cr.role_name && !cr.role_name.includes('其他') && !cr.role_name.includes('沒有用到的空格'))
       .forEach(cr => {
         const sub = cr.role_name.replace(/小老師$/, '').trim();
         if (sub && !seenSub.has(sub)) {
@@ -4416,21 +4253,21 @@ function getCourseAssignmentsForClass(className) {
     });
   }
 
-  assignments.sort((a, b) =>
-    compareTraditionalStrokeOrder(a.subject_name, b.subject_name) ||
-    compareTraditionalStrokeOrder(a.teacher_name, b.teacher_name)
-  );
+  assignments.sort((a, b) => {
+    const codeA = resolveAssistantRoleCode(a.subject_name, targetCls);
+    const codeB = resolveAssistantRoleCode(b.subject_name, targetCls);
+    return compareCadreRoleCodes(codeA, codeB) ||
+      compareTraditionalStrokeOrder(a.subject_name, b.subject_name) ||
+      compareTraditionalStrokeOrder(a.teacher_name, b.teacher_name);
+  });
   return assignments;
 }
 
 function renderMode3Assistants(className, classStudents) {
   const tbody = document.getElementById('mode3AssistantTableBody');
-  const badge = document.getElementById('mode3AssistantCountBadge');
   if (!tbody) return;
 
   const assignments = getCourseAssignmentsForClass(className);
-
-  if (badge) badge.innerText = `${assignments.length} 門學科`;
   if (!classStudents.length) {
     tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">${className ? '此班級尚無學生資料' : '請選擇班級'}</td></tr>`;
     return;
@@ -4445,21 +4282,8 @@ function renderMode3Assistants(className, classStudents) {
   ).join('');
 }
 
-function refreshMode3AssistantRowNumbers() {
-  const tbody = document.getElementById('mode3AssistantTableBody');
-  if (!tbody) return;
-  const rows = tbody.querySelectorAll('tr[data-subject]');
-  rows.forEach((tr, idx) => {
-    const seqEl = tr.querySelector('.mode3-assistant-seq');
-    if (seqEl) seqEl.textContent = String(idx + 1);
-  });
-  const badge = document.getElementById('mode3AssistantCountBadge');
-  if (badge) badge.innerText = `${rows.length} 門學科`;
-}
-
 function removeMode3AssistantRow(btn) {
   btn?.closest('tr')?.remove();
-  refreshMode3AssistantRowNumbers();
   updateMode3SubmitCount();
 }
 
@@ -4476,7 +4300,7 @@ function addMode3AssistantRow() {
   const tr = temp.firstElementChild;
   tbody.appendChild(tr);
   tr.querySelector('.mode3-custom-subject-input')?.focus();
-  refreshMode3AssistantRowNumbers();
+  updateMode3SubmitCount();
 }
 
 function onMode3CustomSubjectInput(inp) {
@@ -4515,7 +4339,6 @@ function onMode3RowRewardChange(sel, kind) {
 }
 
 function onMode3RowHoursChange(hrsSel) {
-  // 服務時數列於 21.0版建議表事由維持「擔任XXX克盡職守，認真負責」
   updateMode3SubmitCount();
 }
 
@@ -4555,29 +4378,6 @@ function updateMode3SubmitCount() {
   });
   const badge = document.getElementById('mode3SubmitCount');
   if (badge) badge.innerText = count;
-}
-
-function printMode3CurrentAssistantSheet() {
-  const className = document.getElementById('mode3ClassSelect')?.value || '';
-  if (!className) return alert('請先選擇執導班級！');
-  const rows = Array.from(document.querySelectorAll('#mode3AssistantTableBody tr[data-subject]'));
-  const prefilled = rows.map(tr => {
-    const stuNo = tr.querySelector('.mode3-student-select')?.value || '';
-    const stu = allStudents.find(s => s.student_no === stuNo);
-    const reward = tr.querySelector('.mode3-reward-select')?.value || '';
-    const hrs = tr.querySelector('.mode3-hours-select')?.value || '';
-    return {
-      subject: tr.getAttribute('data-subject') || '',
-      teacher: tr.getAttribute('data-teacher') || '',
-      seat_no: stu?.seat_no || '',
-      student_name: stu?.name || '',
-      reward,
-      hours: hrs
-    };
-  });
-  if (typeof printAssistantRewardSheets === 'function') {
-    printAssistantRewardSheets([className], { [className]: prefilled });
-  }
 }
 
 async function submitMode3Application() {
@@ -4649,7 +4449,6 @@ async function submitMode3Application() {
     return alert('您尚未為任何幹部或小老師指派學生！');
   }
 
-  // 模式 3 本學期同班重複職稱／小老師防呆提醒
   const dupWarnings = [];
   items.forEach(it => {
     const prev = mode3ExistingClassRoleMap[it.role_title];
@@ -4662,7 +4461,6 @@ async function submitMode3Application() {
     if (!okDup) return;
   }
 
-  // 依 21.0版 CombinedColorSort 權重排序：服務時數(10) -> 不獎懲(20) -> 獎懲(30)
   items.sort((a, b) => a.weight - b.weight);
 
   if (isSubmittingApplication) return;
@@ -4744,14 +4542,18 @@ async function submitMode3Application() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 一鍵編輯原單（沿用單號覆蓋）／複製開新單
-// ----------------------------------------------------------------------------
+function isCurrentStaffAppOwner(group) {
+  if (!group || !currentStaff) return false;
+  const groupNo = String(group.proposer_staff_no || '').trim().toLowerCase();
+  const myNo = String(currentStaff.staff_no || '').trim().toLowerCase();
+  if (groupNo) return Boolean(myNo && groupNo === myNo);
+  return Boolean(currentStaff.name && String(group.proposer_name || '').trim() === String(currentStaff.name || '').trim());
+}
+
 async function editExistingApplication(appNo) {
   const group = groupedApplications[appNo];
   if (!group) return alert('找不到該申請單！');
-  const isOwner = String(group.proposer_staff_no || '').toLowerCase() === String(currentStaff?.staff_no || '').toLowerCase() ||
-    group.proposer_name === currentStaff?.name;
+  const isOwner = isCurrentStaffAppOwner(group);
   if (!isOfficeStaff() && (!isOwner || isApplicationLocked(group))) {
     return alert('此案件已收件匯出並鎖定，無法修改！如需異動請聯繫處室承辦人。');
   }
@@ -4766,7 +4568,6 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
   editingApplicationNo = isEditInPlace ? appNo : null;
   updateEditingBannersUI();
 
-  // 若歷史紀錄中有已離校／畢業學生不在最新名冊，暫時補入供選單顯示
   group.records.forEach(r => {
     if (r.student_no && !allStudents.some(s => s.student_no === r.student_no)) {
       const snap = resolveRecordStudentInfo(r);
@@ -4908,11 +4709,6 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
   }
 }
 
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow 21.0版)
- * 4 大法定列印表單 + 4 大官方 Excel 匯出引擎
- * ============================================================================ */
-
 function getMode3Weight(ruleCode) {
   if (ruleCode === 'SVC_HOURS' || ruleCode === 'SERVICE_HOURS') return 10;
   if (ruleCode === 'NO_MERIT') return 20;
@@ -4931,7 +4727,11 @@ function sortRecordsFor21(records, isCadreMode = false) {
     }
     const clsCmp = String(a.info.class_name || '').localeCompare(String(b.info.class_name || ''), 'zh-Hant', { numeric: true });
     if (clsCmp !== 0) return clsCmp;
-    return (Number(a.info.seat_no) || 0) - (Number(b.info.seat_no) || 0);
+    const seatCmp = (Number(a.info.seat_no) || 0) - (Number(b.info.seat_no) || 0);
+    if (seatCmp !== 0 || !isCadreMode) return seatCmp;
+    const codeA = resolvePortfolioCadreCode(extractRoleTitleFromReason(a.r.custom_reason, a.r.category), a.r.category, a.r.semester_code || '1151', 1, a.info.class_name);
+    const codeB = resolvePortfolioCadreCode(extractRoleTitleFromReason(b.r.custom_reason, b.r.category), b.r.category, b.r.semester_code || '1151', 1, b.info.class_name);
+    return compareCadreRoleCodes(codeA, codeB);
   });
 }
 
@@ -4965,9 +4765,6 @@ function buildSignatureFooterHtml(proposerName, hasMajorMerit, bottomMm = 13) {
   `;
 }
 
-// ----------------------------------------------------------------------------
-// 法定列印表單 1~3：獎懲建議表 / 多重獎懲建議表 / 幹部獎懲建議表
-// ----------------------------------------------------------------------------
 function printPdfAdvice(appNo) {
   const group = groupedApplications[appNo];
   if (!group) return alert('找不到該單號資料');
@@ -5015,7 +4812,6 @@ function printPdfAdvice(appNo) {
   let html = '';
 
   if (!isMode2 && !isCadreMode) {
-    // 模式 1：獎懲建議表（每頁 20 筆，寬 175.26mm）
     const pageSize = 20;
     const totalPages = Math.ceil(Math.max(studentsList.length, 1) / pageSize);
     const [art, cls] = (group.rule_code || '6-1').split('-');
@@ -5115,7 +4911,6 @@ function printPdfAdvice(appNo) {
       `;
     }
   } else if (isCadreMode) {
-    // 模式 3：幹部獎懲建議表（每頁 15 筆，寬 183.73mm，7 組欄位）
     const pageSize = 15;
     const totalPages = Math.ceil(Math.max(studentsList.length, 1) / pageSize);
     for (let page = 1; page <= totalPages; page++) {
@@ -5207,7 +5002,6 @@ function printPdfAdvice(appNo) {
       `;
     }
   } else {
-    // 模式 2：多重獎懲建議表（每頁 10 筆，寬 184.78mm，粗外框＋點虛線＋擬辦獨立方框）
     const pageSize = 10;
     const totalPages = Math.ceil(Math.max(studentsList.length, 1) / pageSize);
     const rawAppReason = String(group.custom_reason || '');
@@ -5421,9 +5215,6 @@ function triggerPrintHtml(container, html, docTitle) {
   setTimeout(restoreTitle, 1000);
 }
 
-// ----------------------------------------------------------------------------
-// 法定列印表單 4：小老師獎勵表（單班預覽／列印 & 跨班多班批次列印，UserForm4）
-// ----------------------------------------------------------------------------
 function getSortedClassCodesForPrint() {
   const codes = new Set([
     ...allStudents.map(s => String(s.class_name || '').trim()),
@@ -5626,9 +5417,6 @@ function printAssistantRewardSheets(classList, prefilledMap = {}) {
   triggerPrintHtml(printContainer, pagesHtml, `小老師獎勵表_${classList.length === 1 ? classList[0] : `${classList[0]}-${classList[classList.length - 1]}`}`);
 }
 
-// ----------------------------------------------------------------------------
-// 官方 Excel 匯出 1：高中部 匯入巨耀（嚴格 17 欄 A:Q）
-// ----------------------------------------------------------------------------
 function buildJuyaoRows(records, appMetaMap = {}) {
   const todayRoc = toRocYmd7(new Date());
   const rules = getSelectableRules();
@@ -5684,9 +5472,6 @@ function exportJuyaoExcel(appNo) {
   markApplicationsExported([appNo], 'MERIT', { fileName: outFile });
 }
 
-// ----------------------------------------------------------------------------
-// 官方 Excel 匯出 2：國中部 匯入國中（嚴格 10 欄 A:J，第 8 欄次數恆為 1）
-// ----------------------------------------------------------------------------
 function buildJuniorRows(records, appMetaMap = {}) {
   const todayRocHyphen = toRocHyphen(new Date());
   const rules = getSelectableRules();
@@ -5740,9 +5525,6 @@ function exportJuniorExcel(appNo) {
   markApplicationsExported([appNo], 'MERIT', { fileName: outFile });
 }
 
-// ----------------------------------------------------------------------------
-// 官方 Excel 匯出 3：服務時數清冊（嚴格 3 欄：學號 / 分鐘數 / 事由）
-// ----------------------------------------------------------------------------
 function buildServiceHoursRows(records) {
   return (records || []).filter(r => r.rule_code === 'SVC_HOURS' || r.rule_code === 'SERVICE_HOURS').map(r => {
     const hrs = Math.min(8, Math.max(1, parseInt(r.points, 10) || 1));
@@ -5773,9 +5555,6 @@ function exportServiceHoursExcel(appNo) {
   markApplicationsExported([appNo], 'SERVICE', { fileName: outFile });
 }
 
-// ----------------------------------------------------------------------------
-// 官方 Excel 匯出 4：高中部學習歷程檔案 班級幹部名單（嚴格 12 欄 AU2:BF2）
-// ----------------------------------------------------------------------------
 function buildPortfolioCadreRows(records, appMetaMap = {}) {
   const stuSeqMap = {};
   let otherCadreSeq = 0;
@@ -5799,7 +5578,7 @@ function buildPortfolioCadreRows(records, appMetaMap = {}) {
     const roleTitle = extractRoleTitleFromReason(r.custom_reason, r.category);
     const isKnownCadre = [...PRIMARY_CADRE_ROLES, ...DEPUTY_CADRE_ROLES].some(c => c.name === roleTitle);
     if (r.category === 'CADRE' && !isKnownCadre) otherCadreSeq++;
-    const roleCode = resolvePortfolioCadreCode(roleTitle, r.category, semCode, otherCadreSeq);
+    const roleCode = resolvePortfolioCadreCode(roleTitle, r.category, semCode, otherCadreSeq, stu.class_name);
 
     return {
       '學年': Number(yr),
@@ -5836,9 +5615,6 @@ function exportPortfolioExcelForApp(appNo) {
   markApplicationsExported([appNo], 'PORTFOLIO', { fileName });
 }
 
-// ----------------------------------------------------------------------------
-// 三軌分流收件匯出與自動鎖定引擎（獎懲／服務時數／高中學檔幹部）
-// ----------------------------------------------------------------------------
 async function markApplicationsExported(appNos, trackKey, extraMeta = {}) {
   const uniqueNos = [...new Set((appNos || []).filter(Boolean))];
   if (!uniqueNos.length) return;
@@ -5988,81 +5764,6 @@ async function exportSelectedOrUnexported(trackKey) {
   if (typeof updateClerkSelectedCountUI === 'function') updateClerkSelectedCountUI();
 }
 
-// ----------------------------------------------------------------------------
-// 全校已核准案件彙整匯出（學務處幹事 / 訓育組長專用）
-// ----------------------------------------------------------------------------
-async function exportExcelForClerk() {
-  const { data, error } = await sb.from('merit_records').select('*, merit_rules(*)').eq('status', 'APPROVED');
-  if (error) return alert(`讀取資料失敗：${error.message}`);
-  if (!data || !data.length) return alert('尚無已核准之獎懲紀錄');
-
-  const sortedData = [...data].sort((a, b) => {
-    const appCmp = String(a.application_no || '').localeCompare(String(b.application_no || ''));
-    if (appCmp !== 0) return appCmp;
-    const sa = allStudents.find(s => s.student_no === a.student_no) || {};
-    const sbStu = allStudents.find(s => s.student_no === b.student_no) || {};
-    return String(sa.class_name || '').localeCompare(String(sbStu.class_name || ''), 'zh-Hant', { numeric: true }) ||
-      (Number(sa.seat_no) || 0) - (Number(sbStu.seat_no) || 0);
-  });
-
-  const juyaoRows = buildJuyaoRows(sortedData, groupedApplications);
-  const juniorRows = buildJuniorRows(sortedData, groupedApplications);
-  const serviceRows = buildServiceHoursRows(sortedData);
-
-  const detailRows = sortedData.map(r => {
-    const stu = allStudents.find(s => s.student_no === r.student_no) || {};
-    const isService = r.rule_code === 'SVC_HOURS' || r.rule_code === 'SERVICE_HOURS';
-    const isNoMerit = r.rule_code === 'NO_MERIT';
-    return {
-      '申請單號': r.application_no || '',
-      '學制': isJuniorClass(stu.class_name) ? '國中部' : '高中部',
-      '班級': stu.class_name || '',
-      '座號': stu.seat_no || '',
-      '姓名': stu.name || '',
-      '學號': r.student_no,
-      '條款代碼': r.rule_code,
-      '巨耀代碼': (isService || isNoMerit) ? '' : (r.merit_rules?.legacy_code || ''),
-      '獎懲類別': isService ? '服務時數' : (isNoMerit ? '不獎懲' : (r.merit_rules?.level || '')),
-      '次數/時數': r.points ?? r.merit_rules?.points ?? 1,
-      '事由說明': r.custom_reason || r.merit_rules?.description || '',
-      '提報人': r.proposer_name
-    };
-  });
-
-  const wb = XLSX.utils.book_new();
-  if (juyaoRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(juyaoRows), '匯入巨耀');
-  if (juniorRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(juniorRows), '匯入國中');
-  if (serviceRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(serviceRows), '服務時數');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), '總覽核對清冊');
-
-  XLSX.writeFile(wb, `學務處學生獎懲建議清冊_${getLocalDateString()}.xlsx`);
-  logAdminAction('EXPORT_EXCEL', `匯出學務處彙整清冊（高中巨耀 ${juyaoRows.length}、國中 ${juniorRows.length}、服務時數 ${serviceRows.length}）`);
-}
-
-async function exportPortfolioForChief() {
-  const { data, error } = await sb
-    .from('merit_records')
-    .select('*, merit_rules(*)')
-    .in('category', ['CADRE', 'ASSISTANT'])
-    .eq('status', 'APPROVED');
-  if (error) return alert(`讀取資料失敗：${error.message}`);
-  if (!data || !data.length) return alert('尚無已核准之幹部小老師名單');
-
-  const sorted = sortRecordsFor21(data, false).map(x => x.r);
-  const rows = buildPortfolioCadreRows(sorted, groupedApplications);
-  if (!rows.length) return alert('尚無已核准之「高中部」幹部／小老師名單可供匯入學習歷程檔案！');
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '學檔班級幹部');
-  XLSX.writeFile(wb, `學生學習歷程檔案_班級幹部名單_${getLocalDateString()}.xlsx`);
-  logAdminAction('EXPORT_EXCEL', `匯出全校高中學檔幹部名單（共 ${rows.length} 筆）`);
-}
-
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow v2.2 校務實務版)
- * 案件進度追蹤、紙本收件單號快勾、三軌匯出狀態管理與後台解鎖／作廢
- * ============================================================================ */
-
 function getLocalExportFallbackMap() {
   try {
     const raw = localStorage.getItem('meritflow_export_state_v22');
@@ -6095,6 +5796,7 @@ async function loadRecords() {
 
   let applicationsMap = {};
   let myAppNos = [];
+  const foreignSameNameAppNos = new Set();
   try {
     let appQuery = sb.from('merit_applications').select('*');
     if (!officeStaff) {
@@ -6103,8 +5805,12 @@ async function loadRecords() {
     const { data: appsData } = await appQuery;
     if (appsData && appsData.length > 0) {
       appsData.forEach(app => {
-        applicationsMap[app.application_no] = app;
-        myAppNos.push(app.application_no);
+        if (officeStaff || isCurrentStaffAppOwner(app)) {
+          applicationsMap[app.application_no] = app;
+          myAppNos.push(app.application_no);
+        } else if (app.application_no) {
+          foreignSameNameAppNos.add(app.application_no);
+        }
       });
     }
   } catch (err) {
@@ -6141,10 +5847,14 @@ async function loadRecords() {
   }
 
   const localFallback = getLocalExportFallbackMap();
-  allRecords = records;
   groupedApplications = {};
-  allRecords.forEach(r => {
+  const myName = String(currentStaff.name || '').trim();
+  records.forEach(r => {
     const appNo = r.application_no || `INDIVIDUAL-${r.id}`;
+    if (!officeStaff) {
+      if (r.application_no && foreignSameNameAppNos.has(r.application_no)) return;
+      if (!applicationsMap[appNo] && String(r.proposer_name || '').trim() !== myName) return;
+    }
     if (!groupedApplications[appNo]) {
       const mainApp = applicationsMap[appNo] || {};
       const fb = localFallback[appNo] || {};
@@ -6180,8 +5890,8 @@ async function loadRecords() {
     }
     groupedApplications[appNo].records.push(r);
   });
+  allRecords = Object.values(groupedApplications).flatMap(g => g.records);
 
-  // 清除已不存在的勾選單號
   selectedExportAppSet.forEach(no => {
     if (!groupedApplications[no]) selectedExportAppSet.delete(no);
   });
@@ -6335,7 +6045,8 @@ function renderHomeRecentDashboard() {
       ? '幹部／小老師'
       : (isMulti ? '個別設定' : formatRuleBadgeForRecord(g.records[0] || g, { level: g.level, points: g.points }));
     const locked = isApplicationLocked(g);
-    const editOrCloneBtn = (!locked || officeStaff)
+    const canEdit = officeStaff || (!locked && isCurrentStaffAppOwner(g));
+    const editOrCloneBtn = canEdit
       ? `<button type="button" onclick="editExistingApplication('${escapeHtml(g.appNo)}')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="修改原單">✏️ 修改</button>`
       : `<button type="button" onclick="cloneApplicationToDraft('${escapeHtml(g.appNo)}', false)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="複製開新單">📋</button>`;
 
@@ -6620,11 +6331,14 @@ function renderRecordsTable() {
       ? `<td class="p-3 text-center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectExportApp('${escapeHtml(g.appNo)}', this.checked)" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"></td>`
       : '';
 
-    const editBtn = (!locked || officeStaff)
+    const canEdit = officeStaff || (!locked && isCurrentStaffAppOwner(g));
+    const canDelete = !locked && !officeStaff && isCurrentStaffAppOwner(g);
+
+    const editBtn = canEdit
       ? `<button onclick="editExistingApplication('${escapeHtml(g.appNo)}')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded font-bold transition whitespace-nowrap cursor-pointer">✏️ 修改</button>`
       : `<button onclick="cloneApplicationToDraft('${escapeHtml(g.appNo)}', false)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded font-medium transition whitespace-nowrap cursor-pointer">📋 複製</button>`;
 
-    const deleteBtn = (!locked && !officeStaff)
+    const deleteBtn = canDelete
       ? `<button onclick="deleteApplication('${escapeHtml(g.appNo)}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-1 rounded font-bold transition whitespace-nowrap cursor-pointer">🗑️ 作廢</button>`
       : '';
 
@@ -6719,8 +6433,7 @@ function openAppDetailModal(appNo, updateHash = true) {
 
   const officeStaff = isOfficeStaff();
   const locked = isApplicationLocked(group);
-  const isOwner = String(group.proposer_staff_no || '').toLowerCase() === String(currentStaff?.staff_no || '').toLowerCase() ||
-    group.proposer_name === currentStaff?.name;
+  const isOwner = isCurrentStaffAppOwner(group);
 
   document.getElementById('detailSemesterWrap')?.classList.toggle('hidden', !officeStaff);
 
@@ -6841,8 +6554,7 @@ async function deleteApplication(targetAppNo) {
 
   const officeStaff = isOfficeStaff();
   const locked = isApplicationLocked(group);
-  const isOwner = String(group.proposer_staff_no || '').toLowerCase() === String(currentStaff?.staff_no || '').toLowerCase() ||
-    group.proposer_name === currentStaff?.name;
+  const isOwner = isCurrentStaffAppOwner(group);
   if (!officeStaff && (!isOwner || locked)) {
     return alert('權限不足：已收件匯出鎖定之案件無法作廢刪除！');
   }
@@ -6870,11 +6582,6 @@ async function deleteApplication(targetAppNo) {
   await loadRecords();
 }
 
-/* ============================================================================
- * 臺中市立新社高級中學 學生獎懲建議系統 (MeritFlow 21.0版)
- * 系統資料管理（6合1基礎資料維護、整合Excel匯出入）與稽核操作紀錄
- * ============================================================================ */
-
 const ADMIN_TAB_NAMES = {
   students: '學生名冊',
   tutors: '導師名單',
@@ -6885,7 +6592,6 @@ const ADMIN_TAB_NAMES = {
   course_assignments: '配課名冊'
 };
 
-// 115 學年度全校 170 位教職員信箱名冊（取自 115.08.01 教職員工信箱清冊）
 const DEFAULT_1151_STAFFS = [
   ['principallin', '林怡君', 'principallin@sshs.tc.edu.tw'], ['t269', '陳聰儀', 't269@sshs.tc.edu.tw'], ['s047', '鄭瓊慧', 's047@sshs.tc.edu.tw'],
   ['r1176', '林溫惠', 'r1176@sshs.tc.edu.tw'], ['t040', '郭茗榮', 't040@sshs.tc.edu.tw'], ['t285', '謝岱樺', 't285@sshs.tc.edu.tw'],
@@ -6946,7 +6652,6 @@ const DEFAULT_1151_STAFFS = [
   ['t262', '宋鎮宇', 't262@sshs.tc.edu.tw'], ['r1182', '蔡育儒', 'r1182@sshs.tc.edu.tw']
 ];
 
-// 115-1 學期全校 47 班預設導師名單（取自 115.08.01 教職員工信箱清冊，含精確 Email 以區分同名教師）
 const DEFAULT_1151_TUTORS = [
   ['101', '吳盈昇', 't011@sshs.tc.edu.tw'], ['102', '蔡佳伶', 't022@sshs.tc.edu.tw'], ['103', '周筱瑄', 't091@sshs.tc.edu.tw'],
   ['104', '俞若婷', 't030@sshs.tc.edu.tw'], ['105', '王薈喬', 't013@sshs.tc.edu.tw'], ['201', '賴宇信', 't219@sshs.tc.edu.tw'],
@@ -6966,6 +6671,21 @@ const DEFAULT_1151_TUTORS = [
   ['609', '陳明秀', 't014@sshs.tc.edu.tw'], ['610', '林昱彤', '2019r03@sshs.tc.edu.tw']
 ];
 
+function extractStaffCode(raw) {
+  const val = String(raw || '').trim().toLowerCase();
+  if (!val) return '';
+  const code = (val.includes('@') ? val.split('@')[0] : val).trim();
+  return /^[a-z0-9._-]+$/i.test(code) ? code : '';
+}
+
+function resolveCourseStaffCode(ca) {
+  if (!ca) return '';
+  const direct = extractStaffCode(ca.teacher_email);
+  if (direct) return direct;
+  const matched = findStaffByEmailOrUniqueName(ca.teacher_email, ca.teacher_name);
+  return matched?.staff_no || extractStaffCode(matched?.email) || '';
+}
+
 function normalizeStaffEmailInput(raw) {
   const val = String(raw || '').trim().toLowerCase();
   if (!val) return '';
@@ -6982,30 +6702,43 @@ function normalizeStaffIdentity(rawStaffNo, rawEmail) {
   if (!idRaw && mailRaw) {
     idRaw = (mailRaw.includes('@') ? mailRaw.split('@')[0] : mailRaw).trim();
   }
-  const staffNo = idRaw.toLowerCase() === 'admin' ? 'admin' : idRaw;
-  const email = mailRaw ? normalizeStaffEmailInput(mailRaw) : (staffNo ? `${staffNo.toLowerCase()}@sshs.tc.edu.tw` : '');
+  const staffNo = idRaw.toLowerCase();
+  const email = mailRaw ? normalizeStaffEmailInput(mailRaw) : (staffNo ? `${staffNo}@sshs.tc.edu.tw` : '');
   return { staff_no: staffNo, email };
 }
 
-function onAdminStaffNoOrEmailInput(source) {
-  const noEl = document.getElementById('field_staff_no');
-  const emailEl = document.getElementById('field_email');
-  if (!noEl || !emailEl) return;
-  if (source === 'no') {
-    noEl.dataset.autoSynced = '0';
-    const noVal = noEl.value.trim();
-    if (!emailEl.value.trim() || emailEl.dataset.autoSynced === '1') {
-      emailEl.value = noVal ? normalizeStaffEmailInput(noVal) : '';
-      emailEl.dataset.autoSynced = '1';
-    }
-  } else if (source === 'email') {
-    emailEl.dataset.autoSynced = '0';
-    const mailVal = emailEl.value.trim();
-    if (!noEl.readOnly && (!noEl.value.trim() || noEl.dataset.autoSynced === '1')) {
-      noEl.value = mailVal ? (mailVal.includes('@') ? mailVal.split('@')[0].trim() : mailVal) : '';
-      noEl.dataset.autoSynced = '1';
-    }
+function onAdminStaffNoChange(el) {
+  if (!el || el.readOnly) return;
+  const raw = String(el.value || '').trim();
+  if (raw.includes('@')) {
+    el.value = raw.split('@')[0].trim().toLowerCase();
   }
+}
+
+const TEACHER_NAME_ALIAS_GROUPS = [
+  ['andrew', '安德魯'],
+  ['林溫惠', '林温惠'],
+  ['劉姸綾', '劉妍綾']
+];
+
+function getTeacherNameAliases(name) {
+  const norm = String(name || '').trim().toLowerCase();
+  if (!norm) return [];
+  const group = TEACHER_NAME_ALIAS_GROUPS.find(g => g.includes(norm));
+  return group ? group : [norm];
+}
+
+function areTeacherNamesEquivalent(nameA, nameB) {
+  const a = String(nameA || '').trim().toLowerCase();
+  const b = String(nameB || '').trim().toLowerCase();
+  if (!a || !b) return false;
+  if (a === b) return true;
+  return getTeacherNameAliases(a).includes(b);
+}
+
+function matchesTeacherSearch(name, lowerKeyword) {
+  if (!name || !lowerKeyword) return false;
+  return getTeacherNameAliases(name).some(alias => alias.includes(lowerKeyword));
 }
 
 function findStaffByEmailOrUniqueName(email, teacherName) {
@@ -7020,8 +6753,11 @@ function findStaffByEmailOrUniqueName(email, teacherName) {
   }
   const normName = String(teacherName || '').trim();
   if (normName) {
-    const matches = (allStaffs || []).filter(st => String(st.name || '').trim() === normName);
-    if (matches.length === 1) return matches[0];
+    const lowerName = normName.toLowerCase();
+    const exactMatches = (allStaffs || []).filter(st => String(st.name || '').trim().toLowerCase() === lowerName);
+    if (exactMatches.length === 1) return exactMatches[0];
+    const aliasMatches = (allStaffs || []).filter(st => areTeacherNamesEquivalent(st.name, normName));
+    if (aliasMatches.length === 1) return aliasMatches[0];
   }
   return null;
 }
@@ -7071,11 +6807,11 @@ function onAdminTutorTeacherInput() {
   if (!emailEl || !teacher) return;
   const matched = findStaffByEmailOrUniqueName('', teacher);
   if (matched) {
-    emailEl.value = matched.email || (matched.staff_no ? `${matched.staff_no}@sshs.tc.edu.tw` : '');
+    emailEl.value = matched.staff_no || extractStaffCode(matched.email);
     return;
   }
   const defHit = DEFAULT_1151_TUTORS.find(([c, t]) => (!cls || c === cls) && t === teacher);
-  if (defHit && defHit[2]) emailEl.value = defHit[2];
+  if (defHit && defHit[2]) emailEl.value = extractStaffCode(defHit[2]);
 }
 
 function isSignInSheet(sheet) {
@@ -7250,7 +6986,7 @@ function switchAdminDataTab(tabName, updateHash = true) {
   const searchInput = document.getElementById('adminSearchInput');
   if (searchInput) {
     searchInput.value = '';
-    searchInput.placeholder = tabName === 'staffs' ? '搜尋教職員姓名、編號或 Email...' : '即時搜尋資料...';
+    searchInput.placeholder = tabName === 'staffs' ? '搜尋教職員姓名或編號...' : '即時搜尋資料...';
   }
   populateAdminTabFilter(tabName);
   renderAdminTable();
@@ -7331,24 +7067,6 @@ function renderAdminTable() {
   const officialRules = getSelectableRules();
   const tutorListAll = getTutorAssignments();
   const subjectCoursesAll = getSubjectCourseAssignments();
-  const guideMap = {
-    students: { label: '學生名冊（匯入欄位：學號、姓名、班級、座號）', data: allStudents },
-    tutors: { label: '導師名單（匯入欄位：班級、導師姓名；自動對應教職員編號、我的導師班與模式 3 預設班級）', data: tutorListAll },
-    rules: { label: '獎懲法規（匯入欄位：代碼、獎懲類別、額度、事由）', data: officialRules },
-    staffs: { label: '教職員與權限管理（匯入欄位：教職員編號、姓名、Email；可直接指派處室承辦人／系統管理員）', data: allStaffs },
-    classes: { label: '班級清單（匯入欄位：班級名稱、巨耀班級代碼）', data: allClasses },
-    cadre_roles: { label: '幹部職稱（匯入欄位：角色代碼、幹部職稱、類別）', data: allCadreRoles },
-    course_assignments: { label: '配課名冊（匯入欄位：班級、學科名稱、任課教師；Email 由教職員名冊自動對應免手填）', data: subjectCoursesAll }
-  };
-  const curGuide = guideMap[currentAdminDataTab];
-  const guideEl = document.getElementById('adminTabGuideText');
-  const countBadgeEl = document.getElementById('adminTabCountBadge');
-  const updateFilteredCount = (shownCount) => {
-    if (!countBadgeEl || !curGuide) return;
-    const total = curGuide.data.length;
-    countBadgeEl.innerText = shownCount === total ? `共 ${total} 筆` : `顯示 ${shownCount} / ${total} 筆`;
-  };
-  if (guideEl && curGuide) guideEl.innerText = `目前檢視：${curGuide.label}`;
 
   if (currentAdminDataTab === 'students') {
     thead.innerHTML = '<tr><th class="p-3">班級</th><th class="p-3">座號</th><th class="p-3">姓名</th><th class="p-3 font-mono">學號</th><th class="p-3 text-right">操作</th></tr>';
@@ -7361,7 +7079,6 @@ function renderAdminTable() {
         (s.class_name && s.class_name.toLowerCase().includes(searchKey))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無學生資料</td></tr>';
       return;
@@ -7390,7 +7107,6 @@ function renderAdminTable() {
         (r.legacy_code && r.legacy_code.toLowerCase().includes(searchKey))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無法規條款</td></tr>';
       return;
@@ -7408,7 +7124,7 @@ function renderAdminTable() {
       </tr>
     `).join('');
   } else if (currentAdminDataTab === 'staffs') {
-    thead.innerHTML = '<tr><th class="p-3">教職員編號</th><th class="p-3">姓名</th><th class="p-3 hidden sm:table-cell">Email</th><th class="p-3">目前身份</th><th class="p-3 text-right">操作</th></tr>';
+    thead.innerHTML = '<tr><th class="p-3">教職員編號</th><th class="p-3">姓名</th><th class="p-3">目前身份</th><th class="p-3 text-right">操作</th></tr>';
     let list = (allStaffs || []).slice().sort((a, b) => {
       const aAdm = isStaffAdmin(a.staff_no) ? 0 : 1;
       const bAdm = isStaffAdmin(b.staff_no) ? 0 : 1;
@@ -7419,14 +7135,13 @@ function renderAdminTable() {
     else if (filterVal) list = list.filter(st => getStaffRole(st.staff_no) === filterVal);
     if (searchKey) {
       list = list.filter(st =>
-        (st.name && st.name.toLowerCase().includes(searchKey)) ||
+        (st.name && (st.name.toLowerCase().includes(searchKey) || matchesTeacherSearch(st.name, searchKey))) ||
         (st.staff_no && st.staff_no.toLowerCase().includes(searchKey)) ||
         (st.email && st.email.toLowerCase().includes(searchKey))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無教職員資料</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-xs text-slate-400">查無教職員資料</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(st => {
@@ -7443,7 +7158,6 @@ function renderAdminTable() {
         <tr class="hover:bg-slate-50 transition">
           <td class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap">${escapeHtml(staffCode)}</td>
           <td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(st.name)}</td>
-          <td class="p-3 text-slate-500 text-xs hidden sm:table-cell whitespace-nowrap">${escapeHtml(st.email || '-')}</td>
           <td class="p-3 whitespace-nowrap">${roleBadge}</td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
             ${roleSelect}<button onclick="openAdminEditModal('staffs', '${escapeHtml(st.staff_no)}')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-medium transition">✏️ 編輯</button><button onclick="deleteAdminItem('staffs', '${escapeHtml(st.staff_no)}')" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-medium transition">🗑️ 刪除</button>
@@ -7461,7 +7175,6 @@ function renderAdminTable() {
         (c.juyao_code && c.juyao_code.toLowerCase().includes(searchKey))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無班級資料</td></tr>';
       return;
@@ -7479,7 +7192,7 @@ function renderAdminTable() {
       </tr>
     `).join('');
   } else if (currentAdminDataTab === 'cadre_roles') {
-    thead.innerHTML = '<tr><th class="p-3 font-mono">角色代碼</th><th class="p-3">幹部職稱</th><th class="p-3">類別</th><th class="p-3">適用學期</th><th class="p-3 text-right">操作</th></tr>';
+    thead.innerHTML = '<tr><th class="p-3 font-mono">幹部代碼</th><th class="p-3">幹部職稱</th><th class="p-3">類別</th><th class="p-3">適用學期</th><th class="p-3 text-right">操作</th></tr>';
     let list = allCadreRoles;
     if (filterVal) list = list.filter(cr => cr.category === filterVal);
     if (searchKey) {
@@ -7489,9 +7202,8 @@ function renderAdminTable() {
         (cr.category && cr.category.toLowerCase().includes(searchKey))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無幹部角色資料</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無幹部職稱資料</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(cr => `
@@ -7507,36 +7219,30 @@ function renderAdminTable() {
       </tr>
     `).join('');
   } else if (currentAdminDataTab === 'tutors') {
-    thead.innerHTML = '<tr><th class="p-3">班級</th><th class="p-3 font-bold">導師姓名</th><th class="p-3 font-mono">教職員編號</th><th class="p-3 hidden sm:table-cell">Email</th><th class="p-3 text-right">操作</th></tr>';
+    thead.innerHTML = '<tr><th class="p-3">班級</th><th class="p-3 font-bold">導師姓名</th><th class="p-3 font-mono">教職員編號</th><th class="p-3 text-right">操作</th></tr>';
     let list = tutorListAll;
     if (filterVal) list = list.filter(ca => String(ca.class_name || '').trim().startsWith(filterVal));
     if (searchKey) {
       list = list.filter(ca =>
         (ca.class_name && ca.class_name.toLowerCase().includes(searchKey)) ||
-        (ca.teacher_name && ca.teacher_name.toLowerCase().includes(searchKey)) ||
+        (ca.teacher_name && (ca.teacher_name.toLowerCase().includes(searchKey) || matchesTeacherSearch(ca.teacher_name, searchKey))) ||
         (ca.teacher_email && ca.teacher_email.toLowerCase().includes(searchKey))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
       const emptySeedBtn = tutorListAll.length === 0
         ? `<div class="mt-3"><button type="button" onclick="seedDefault1151Tutors()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">📥 一鍵載入 115-1 學期全校 47 班導師名單</button></div>`
         : '';
-      tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400"><div>${tutorListAll.length === 0 ? '目前尚未建立各班導師名單（可按上方「📥 匯入本表」上傳 Excel，或直接一鍵匯入 115-1 名單）' : '查無符合條件的導師資料'}</div>${emptySeedBtn}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-xs text-slate-400"><div>${tutorListAll.length === 0 ? '目前尚未建立各班導師名單（可按上方「📥 匯入本表」上傳 Excel，或直接一鍵匯入 115-1 名單）' : '查無符合條件的導師資料'}</div>${emptySeedBtn}</td></tr>`;
       return;
     }
     tbody.innerHTML = list.map(ca => {
-      const matchedStaff = findStaffByEmailOrUniqueName(ca.teacher_email, ca.teacher_name);
-      const resolvedEmail = ca.teacher_email || matchedStaff?.email || (matchedStaff?.staff_no ? `${matchedStaff.staff_no}@sshs.tc.edu.tw` : '-');
-      const rawCode = (resolvedEmail && resolvedEmail.includes('@'))
-        ? resolvedEmail.split('@')[0]
-        : (matchedStaff?.staff_no || '-');
+      const rawCode = resolveCourseStaffCode(ca) || '-';
       return `
         <tr class="hover:bg-slate-50 transition">
           <td class="p-3 font-black text-indigo-800 whitespace-nowrap">${escapeHtml(ca.class_name)} 班</td>
           <td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(ca.teacher_name)}</td>
           <td class="p-3 font-mono text-slate-600 text-xs whitespace-nowrap">${escapeHtml(rawCode)}</td>
-          <td class="p-3 font-mono text-slate-500 text-xs hidden sm:table-cell whitespace-nowrap">${escapeHtml(resolvedEmail)}</td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
             <button onclick="openAdminEditModal('tutors', '${escapeHtml(ca.id)}')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-medium transition">✏️ 編輯</button>
             <button onclick="deleteAdminItem('tutors', '${escapeHtml(ca.id)}')" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-medium transition">🗑️ 刪除</button>
@@ -7552,19 +7258,15 @@ function renderAdminTable() {
       list = list.filter(ca =>
         (ca.class_name && ca.class_name.toLowerCase().includes(searchKey)) ||
         (ca.subject_name && ca.subject_name.toLowerCase().includes(searchKey)) ||
-        (ca.teacher_name && ca.teacher_name.toLowerCase().includes(searchKey))
+        (ca.teacher_name && (ca.teacher_name.toLowerCase().includes(searchKey) || matchesTeacherSearch(ca.teacher_name, searchKey)))
       );
     }
-    updateFilteredCount(list.length);
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">查無配課名冊資料</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(ca => {
-      const matchedStaff = findStaffByEmailOrUniqueName(ca.teacher_email, ca.teacher_name);
-      const rawCode = (ca.teacher_email && /^[a-zA-Z0-9._%+-]+@/.test(ca.teacher_email))
-        ? ca.teacher_email.split('@')[0]
-        : (matchedStaff?.staff_no || (matchedStaff?.email ? matchedStaff.email.split('@')[0] : '-'));
+      const rawCode = resolveCourseStaffCode(ca) || '-';
       return `
         <tr class="hover:bg-slate-50 transition">
           <td class="p-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(ca.class_name)} 班</td>
@@ -7581,9 +7283,6 @@ function renderAdminTable() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 單筆新增／編輯 Modal 與刪除
-// ----------------------------------------------------------------------------
 function openAdminCreateModal() {
   currentEditingItem = null;
   const titleEl = document.getElementById('adminDataModalTitle');
@@ -7655,11 +7354,9 @@ function buildAdminFormFields(data) {
       <div><label class="block font-bold text-slate-700 mb-1">事由內文說明</label><textarea id="field_description" rows="3" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required>${escapeHtml(data.description || '')}</textarea></div>`;
   } else if (currentAdminDataTab === 'staffs') {
     const currentRole = normalizeStaffRole(data.role, data.staff_no);
-    const hasExisting = Boolean(data.staff_no || data.email);
     container.innerHTML = `
-      <div><label class="block font-bold text-slate-700 mb-1">教職員編號（與信箱擇一輸入）</label><input type="text" id="field_staff_no" value="${escapeHtml(data.staff_no || '')}" placeholder="例：t269" data-auto-synced="${hasExisting ? '0' : '1'}" oninput="onAdminStaffNoOrEmailInput('no')" ${data.staff_no ? 'readonly class="bg-slate-100' : 'class="bg-white'} w-full border border-slate-300 rounded-lg p-2 font-mono outline-none"></div>
+      <div><label class="block font-bold text-slate-700 mb-1">教職員編號</label><input type="text" id="field_staff_no" value="${escapeHtml(data.staff_no || '')}" placeholder="例：t269（填入 Email 自動轉換）" onchange="onAdminStaffNoChange(this)" ${data.staff_no ? 'readonly class="bg-slate-100' : 'class="bg-white'} w-full border border-slate-300 rounded-lg p-2 font-mono outline-none" required></div>
       <div><label class="block font-bold text-slate-700 mb-1">姓名</label><input type="text" id="field_name" value="${escapeHtml(data.name || '')}" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required></div>
-      <div><label class="block font-bold text-slate-700 mb-1">電子郵件（與編號擇一輸入）</label><input type="text" inputmode="email" id="field_email" value="${escapeHtml(data.email || '')}" placeholder="例：t269@sshs.tc.edu.tw（留空自動帶入）" data-auto-synced="${hasExisting ? '0' : '1'}" oninput="onAdminStaffNoOrEmailInput('email')" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white"></div>
       <div><label class="block font-bold text-slate-700 mb-1">系統身份</label>
         <select id="field_role" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white">
           <option value="TEACHER" ${currentRole === 'TEACHER' ? 'selected' : ''}>教職員 (TEACHER)</option>
@@ -7680,13 +7377,13 @@ function buildAdminFormFields(data) {
   } else if (currentAdminDataTab === 'cadre_roles') {
     container.innerHTML = `
       <div class="grid grid-cols-2 gap-2">
-        <div><label class="block font-bold text-slate-700 mb-1">角色代碼</label><input type="text" id="field_cr_code" value="${escapeHtml(data.role_code || '')}" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white" required></div>
+        <div><label class="block font-bold text-slate-700 mb-1">幹部代碼</label><input type="text" id="field_cr_code" value="${escapeHtml(data.role_code || '')}" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white" required></div>
         <div><label class="block font-bold text-slate-700 mb-1">學期代碼</label><input type="text" id="field_cr_sem" value="${escapeHtml(data.semester_code || '1151')}" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white" required></div>
       </div>
       <div><label class="block font-bold text-slate-700 mb-1">幹部職稱</label><input type="text" id="field_cr_name" value="${escapeHtml(data.role_name || '')}" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required></div>
       <div><label class="block font-bold text-slate-700 mb-1">類別</label><input type="text" id="field_cr_cat" value="${escapeHtml(data.category || '班級幹部')}" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required></div>`;
   } else if (currentAdminDataTab === 'tutors') {
-    const staffOpts = (allStaffs || []).map(st => `<option value="${escapeHtml(st.name)}">${escapeHtml(st.staff_no || '')} ${escapeHtml(st.email || '')}</option>`).join('');
+    const staffOpts = (allStaffs || []).map(st => `<option value="${escapeHtml(st.name)}">${escapeHtml(st.staff_no || '')}</option>`).join('');
     const acad = getAdminTargetAcademic();
     container.innerHTML = `
       <div class="grid grid-cols-2 gap-2">
@@ -7697,8 +7394,8 @@ function buildAdminFormFields(data) {
         <input type="text" id="field_tu_teacher" list="adminTutorStaffDatalist" oninput="onAdminTutorTeacherInput()" value="${escapeHtml(data.teacher_name || '')}" placeholder="輸入或選擇教職員姓名" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required>
         <datalist id="adminTutorStaffDatalist">${staffOpts}</datalist>
       </div>
-      <div><label class="block font-bold text-slate-700 mb-1">教職員編號 / Email（選填，同名教師擇一輸入）</label>
-        <input type="text" id="field_tu_email" value="${escapeHtml(data.teacher_email || '')}" placeholder="例：t255 或 t255@sshs.tc.edu.tw" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white">
+      <div><label class="block font-bold text-slate-700 mb-1">教職員編號（選填，同名教師請指定）</label>
+        <input type="text" id="field_tu_email" value="${escapeHtml(extractStaffCode(data.teacher_email))}" placeholder="例：t255" onchange="onAdminStaffNoChange(this)" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white">
       </div>`;
   } else if (currentAdminDataTab === 'course_assignments') {
     container.innerHTML = `
@@ -7709,7 +7406,7 @@ function buildAdminFormFields(data) {
       <div><label class="block font-bold text-slate-700 mb-1">學科名稱</label><input type="text" id="field_ca_subj" value="${escapeHtml(data.subject_name || '')}" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required></div>
       <div class="grid grid-cols-2 gap-2">
         <div><label class="block font-bold text-slate-700 mb-1">任課教師姓名</label><input type="text" id="field_ca_teacher" value="${escapeHtml(data.teacher_name || '')}" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white" required></div>
-        <div><label class="block font-bold text-slate-700 mb-1">教職員編號 / Email（選填）</label><input type="text" id="field_ca_email" value="${escapeHtml(data.teacher_email || '')}" placeholder="例：t255 或 t255@sshs.tc.edu.tw" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">教職員編號（選填）</label><input type="text" id="field_ca_email" value="${escapeHtml(extractStaffCode(data.teacher_email))}" placeholder="例：t255" onchange="onAdminStaffNoChange(this)" class="w-full border border-slate-300 rounded-lg p-2 font-mono outline-none bg-white"></div>
       </div>`;
   }
 }
@@ -7720,15 +7417,15 @@ function buildAdminChangeSummary(tab, oldObj, newObj) {
     code: '代碼', legacy_code: '巨耀代碼', level: '類別', points: '額度', description: '事由',
     staff_no: '教職員編號', email: 'Email', role: '系統身份',
     juyao_code: '巨耀代碼', school_year: '學年度', semester: '學期',
-    role_code: '角色代碼', role_name: '幹部職稱', category: '類別', semester_code: '適用學期',
-    subject_name: '學科名稱', teacher_name: '任課教師', teacher_email: '教師Email'
+    role_code: '幹部代碼', role_name: '幹部職稱', category: '類別', semester_code: '適用學期',
+    subject_name: '學科名稱', teacher_name: '任課教師', teacher_email: '教職員編號'
   };
   const label = normalizeAdminTableLabel(tab);
   const describeObj = (o) => {
     if (!o) return '';
     if (tab === 'students') return `學號 ${o.student_no}｜姓名 ${o.name}｜班級 ${o.class_name || '-'}｜座號 ${o.seat_no || '-'}`;
     if (tab === 'rules') return `代碼 ${o.code}｜${o.level} ${o.points}次｜事由 ${(o.description || '').slice(0, 30)}`;
-    if (tab === 'staffs') return `編號 ${o.staff_no}｜姓名 ${o.name}｜Email ${o.email || '-'}`;
+    if (tab === 'staffs') return `編號 ${o.staff_no}｜姓名 ${o.name}`;
     if (tab === 'classes') return `班級 ${o.class_name}｜巨耀代碼 ${o.juyao_code}｜${o.school_year || '-'}學年第${o.semester || '-'}學期`;
     if (tab === 'cadre_roles') return `代碼 ${o.role_code}｜職稱 ${o.role_name}｜類別 ${o.category || '幹部'}｜學期 ${o.semester_code || '-'}`;
     if (tab === 'tutors') return `${o.class_name}班｜導師 ${o.teacher_name}｜學期 ${o.semester_code || '-'}`;
@@ -7739,9 +7436,9 @@ function buildAdminChangeSummary(tab, oldObj, newObj) {
   if (!newObj) return `刪除「${label}」：${describeObj(oldObj)}`;
   const diffs = [];
   for (const k of Object.keys(newObj)) {
-    if (k === 'id' || k === 'type' || k === 'article' || k === 'clause') continue;
-    const beforeVal = oldObj[k] ?? '';
-    const afterVal = newObj[k] ?? '';
+    if (k === 'id' || k === 'type' || k === 'article' || k === 'clause' || k === 'email') continue;
+    const beforeVal = k === 'teacher_email' ? extractStaffCode(oldObj[k]) : (oldObj[k] ?? '');
+    const afterVal = k === 'teacher_email' ? extractStaffCode(newObj[k]) : (newObj[k] ?? '');
     if (String(beforeVal) !== String(afterVal)) {
       diffs.push(`${fieldLabels[k] || k}「${beforeVal || '-'}」→「${afterVal || '-'}」`);
     }
@@ -7787,10 +7484,10 @@ function bindAdminFormEvent() {
       } else if (currentAdminDataTab === 'staffs') {
         const { staff_no, email } = normalizeStaffIdentity(
           document.getElementById('field_staff_no')?.value,
-          document.getElementById('field_email')?.value
+          oldItem?.staff_no ? oldItem.email : ''
         );
         const name = document.getElementById('field_name')?.value.trim();
-        if (!staff_no) return alert('請輸入「教職員編號」或「電子郵件」（擇一即可）！');
+        if (!staff_no) return alert('請輸入教職員編號！');
         if (!name) return alert('請輸入教職員姓名！');
         savedPayload = {
           staff_no,
@@ -7980,16 +7677,16 @@ function exportCurrentAdminTab() {
     rows = getSelectableRules().map(r => ({ '代碼': r.code, '巨耀代碼': r.legacy_code || '', '獎懲類別': r.level, '額度': r.points, '事由': r.description }));
     sheetName = '獎懲法規';
   } else if (currentAdminDataTab === 'staffs') {
-    rows = allStaffs.map(st => ({ '教職員編號': st.staff_no || '', '姓名': st.name || '', 'Email': st.email || (st.staff_no ? `${st.staff_no}@sshs.tc.edu.tw` : '') }));
+    rows = allStaffs.map(st => ({ '教職員編號': st.staff_no || '', '姓名': st.name || '' }));
     sheetName = '教師名冊';
   } else if (currentAdminDataTab === 'classes') {
     rows = allClasses.map(c => ({ '班級名稱': c.class_name, '巨耀班級代碼': c.juyao_code }));
     sheetName = '班級清單';
   } else if (currentAdminDataTab === 'cadre_roles') {
-    rows = allCadreRoles.map(cr => ({ '角色代碼': cr.role_code, '幹部職稱': cr.role_name, '類別': cr.category }));
+    rows = allCadreRoles.map(cr => ({ '幹部代碼': cr.role_code, '幹部職稱': cr.role_name, '類別': cr.category }));
     sheetName = '幹部職稱';
   } else if (currentAdminDataTab === 'tutors') {
-    rows = getTutorAssignments().map(ca => ({ '班級': ca.class_name, '導師姓名': ca.teacher_name, '導師Email': ca.teacher_email || '' }));
+    rows = getTutorAssignments().map(ca => ({ '班級': ca.class_name, '導師姓名': ca.teacher_name, '教職員編號': resolveCourseStaffCode(ca) }));
     sheetName = '導師名單';
   } else if (currentAdminDataTab === 'course_assignments') {
     rows = getSubjectCourseAssignments().map(ca => ({ '班級': ca.class_name, '學科名稱': ca.subject_name, '任課教師': ca.teacher_name }));
@@ -8063,8 +7760,10 @@ async function handleAdminTabImport(event) {
   try {
     const buffer = await file.arrayBuffer();
     const wb = XLSX.read(buffer, { type: 'array' });
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-    if (!rows.length) return alert('Excel 檔案內無有效資料！');
+    const rows = wb.SheetNames.length ? XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]) : [];
+    if (!['staffs', 'tutors'].includes(currentAdminDataTab) && !rows.length) {
+      return alert('Excel 檔案內無有效資料！');
+    }
     if (currentAdminDataTab === 'students') {
       const list = rows.map(r => ({
         student_no: String(r['學號'] || r['student_no'] || '').trim(),
@@ -8136,7 +7835,7 @@ async function handleAdminTabImport(event) {
     } else if (currentAdminDataTab === 'cadre_roles') {
       const list = rows.map(r => ({
         semester_code: String(r['適用學期'] || r['學期代碼'] || acad.semesterCode).trim(),
-        role_code: String(r['角色代碼'] || r['幹部代碼'] || r['代碼'] || '').trim(),
+        role_code: String(r['幹部代碼'] || r['角色代碼'] || r['代碼'] || '').trim(),
         role_name: String(r['幹部職稱'] || r['幹部小老師職稱'] || r['職稱'] || '').trim(),
         category: String(r['類別'] || '班級幹部').trim()
       })).filter(x => x.role_code && x.role_name);
@@ -8210,22 +7909,22 @@ function downloadFullMasterExcel() {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentRows), '學生名冊');
   const tutorsList = getTutorAssignments();
   const tutorRows = tutorsList.length
-    ? tutorsList.map(ca => ({ '班級': ca.class_name, '導師姓名': ca.teacher_name, '導師Email': ca.teacher_email || '' }))
-    : DEFAULT_1151_TUTORS.map(([cls, name, email]) => ({ '班級': cls, '導師姓名': name, '導師Email': email || '' }));
+    ? tutorsList.map(ca => ({ '班級': ca.class_name, '導師姓名': ca.teacher_name, '教職員編號': resolveCourseStaffCode(ca) }))
+    : DEFAULT_1151_TUTORS.map(([cls, name, email]) => ({ '班級': cls, '導師姓名': name, '教職員編號': extractStaffCode(email) }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tutorRows), '導師名單');
   const subjectCourses = getSubjectCourseAssignments();
   const courseRows = subjectCourses.length ? subjectCourses.map(ca => ({ '班級': ca.class_name, '學科名稱': ca.subject_name, '任課教師': ca.teacher_name })) : [{ '班級': '101', '學科名稱': '公民與社會', '任課教師': '王薈喬' }];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(courseRows), '配課名冊');
   const staffRows = allStaffs.length
-    ? allStaffs.map(st => ({ '教職員編號': st.staff_no || '', '姓名': st.name || '', 'Email': st.email || (st.staff_no ? `${st.staff_no}@sshs.tc.edu.tw` : '') }))
-    : DEFAULT_1151_STAFFS.map(([staffNo, name, email]) => ({ '教職員編號': staffNo, '姓名': name, 'Email': email }));
+    ? allStaffs.map(st => ({ '教職員編號': st.staff_no || '', '姓名': st.name || '' }))
+    : DEFAULT_1151_STAFFS.map(([staffNo, name]) => ({ '教職員編號': staffNo, '姓名': name }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(staffRows), '教師名冊');
   const rules = getSelectableRules();
   const ruleRows = rules.length ? rules.map(r => ({ '代碼': r.code, '巨耀代碼': r.legacy_code || '', '獎懲類別': r.level, '額度': r.points, '事由': r.description })) : [{ '代碼': '6-1', '巨耀代碼': '1001', '獎懲類別': '嘉獎', '額度': 1, '事由': '服裝儀容整潔' }];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ruleRows), '獎懲法規');
   const classRows = allClasses.length ? allClasses.map(c => ({ '班級名稱': c.class_name, '巨耀班級代碼': c.juyao_code })) : [{ '班級名稱': '高一1', '巨耀班級代碼': '101401' }];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(classRows), '班級清單');
-  const cadreRows = allCadreRoles.length ? allCadreRoles.map(cr => ({ '角色代碼': cr.role_code, '幹部職稱': cr.role_name, '類別': cr.category })) : [{ '角色代碼': 'A01', '幹部職稱': '班長', '類別': '班級幹部' }];
+  const cadreRows = allCadreRoles.length ? allCadreRoles.map(cr => ({ '幹部代碼': cr.role_code, '幹部職稱': cr.role_name, '類別': cr.category })) : [{ '幹部代碼': 'A01', '幹部職稱': '班長', '類別': '班級幹部' }];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cadreRows), '幹部職稱');
   const outFile = `新社高中獎懲系統_基礎資料_${acad.schoolYear}-${acad.semester}.xlsx`;
   XLSX.writeFile(wb, outFile);
@@ -8314,7 +8013,7 @@ async function importMasterExcel() {
       const rows = XLSX.utils.sheet_to_json(workbook.Sheets[cadreSheetName]);
       const cadresData = rows.map(r => ({
         semester_code: String(r['適用學期'] || acad.semesterCode).trim(),
-        role_code: String(r['角色代碼'] || r['代碼'] || r['幹部代碼'] || '').trim(),
+        role_code: String(r['幹部代碼'] || r['角色代碼'] || r['代碼'] || '').trim(),
         role_name: String(r['幹部職稱'] || r['幹部小老師職稱'] || r['職稱'] || '').trim(),
         category: String(r['類別'] || '班級幹部').trim()
       })).filter(x => x.role_code && x.role_name);
@@ -8404,9 +8103,6 @@ async function importMasterExcel() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 稽核日誌檢視、篩選與 CSV 匯出
-// ----------------------------------------------------------------------------
 async function loadAdminOperationLogs() {
   const tbody = document.getElementById('adminOperationLogsBody');
   if (!tbody) return;
@@ -8476,8 +8172,16 @@ function resolveAuditActorMeta(l, text = '') {
   if (!account && l?.actor_name === '系統管理員') {
     account = 'admin';
   }
-  if ((!account || !email) && l?.actor_name && Array.isArray(allStaffs) && allStaffs.length) {
-    const matched = allStaffs.find(st => st.name === l.actor_name);
+  if (!account && l?.application_no && groupedApplications?.[l.application_no]) {
+    const grp = groupedApplications[l.application_no];
+    if (grp.proposer_staff_no && (!l.actor_name || grp.proposer_name === l.actor_name)) {
+      account = String(grp.proposer_staff_no).trim();
+    }
+  }
+  if ((!account || !email) && Array.isArray(allStaffs) && allStaffs.length) {
+    const matched = account
+      ? allStaffs.find(st => String(st.staff_no || '').trim().toLowerCase() === account.toLowerCase())
+      : findStaffByEmailOrUniqueName(email, l?.actor_name);
     if (matched) {
       if (!account && matched.staff_no) account = matched.staff_no;
       if (!email && matched.email) email = matched.email;
@@ -8530,7 +8234,6 @@ function formatAuditDetailsHtml(comment, l) {
       </button>`);
   }
 
-  // 1. 基礎資料編輯前後對照（含 →）
   if ((action === 'EDIT_DATA' || !['IMPORT_TAB', 'CLEAR_TABLE', 'EDIT', 'ADMIN_CONFIG'].includes(action)) && text.includes('→')) {
     const colonIdx = text.indexOf('：');
     const rawHeader = colonIdx !== -1 ? text.slice(0, colonIdx) : '';
@@ -8580,7 +8283,6 @@ function formatAuditDetailsHtml(comment, l) {
     return `<div class="space-y-2">${capsules.length ? `<div class="flex flex-wrap items-center gap-1.5">${capsules.join('')}</div>` : ''}<div class="space-y-1.5">${diffCards}</div></div>`;
   }
 
-  // 2. 整批匯入基礎資料 Excel
   if (action === 'IMPORT_EXCEL' && text.includes('：')) {
     const splitIdx = text.lastIndexOf('）：');
     const titlePart = splitIdx !== -1 ? text.slice(0, splitIdx + 1) : text.split('：')[0];
@@ -8599,7 +8301,6 @@ function formatAuditDetailsHtml(comment, l) {
     }
     capsules.push(...renderCountCapsules(countsPart));
   }
-  // 3. 匯入單張資料表 / 清空資料表
   else if (action === 'IMPORT_TAB') {
     const tblMatch = text.match(/「([^」]+)」/);
     const diffMatch = text.match(/原\s*(\d+)\s*筆\s*→\s*(\d+)\s*筆/);
@@ -8621,7 +8322,6 @@ function formatAuditDetailsHtml(comment, l) {
       capsules.push(tagPill('fa-solid fa-database', '筆數', `<span class="font-mono">${escapeHtml(clrMatch[1])}</span> → <b class="font-mono">0</b> 筆`, 'bg-slate-50 border-slate-200 text-slate-700'));
     }
   }
-  // 4. 單筆新增 / 刪除 / 修改資料
   else if (action === 'CREATE_DATA' || action === 'DELETE_DATA' || action === 'EDIT_DATA') {
     const m = text.match(/^(新增|刪除|編輯)「([^」]+)」(?:\[([^\]]+)\])?(?:：(.*))?$/);
     if (m) {
@@ -8648,7 +8348,6 @@ function formatAuditDetailsHtml(comment, l) {
       }
     }
   }
-  // 5. 登入 / 登出（一般用語＋帳號／信箱數據）
   else if (action === 'LOGIN' || action === 'ADMIN_LOGIN' || action === 'LOGOUT') {
     if (action === 'LOGOUT') {
       capsules.push(tagPill('fa-solid fa-door-open', '', '登出成功', 'bg-slate-100 border-slate-200 text-slate-600'));
@@ -8664,7 +8363,6 @@ function formatAuditDetailsHtml(comment, l) {
       capsules.push(tagPill('fa-solid fa-envelope', '信箱', `<span class="font-mono">${escapeHtml(actorMeta.email)}</span>`, 'bg-slate-50 border-slate-200 text-slate-600'));
     }
   }
-  // 6. 權限與密碼設定
   else if (action === 'ADMIN_CONFIG') {
     const roleDiffMatch = text.match(/變更人員權限[：:]?\s*「([^」]+)」由「([^」]+)」改為「([^」]+)」/);
     const roleLegacyMatch = text.match(/變更人員權限[：:]?\s*「([^」]+)」設為「([^」]+)」/);
@@ -8707,7 +8405,6 @@ function formatAuditDetailsHtml(comment, l) {
       capsules.push(tagPill('fa-solid fa-user-shield', '', escapeHtml(text), 'bg-purple-50 border-purple-200 text-purple-800', true));
     }
   }
-  // 7. 無權限與登入失敗
   else if (action === 'ACCESS_DENIED') {
     const targetMatch = text.match(/「([^」]+)」/);
     if (targetMatch) {
@@ -8742,7 +8439,6 @@ function formatAuditDetailsHtml(comment, l) {
       capsules.push(tagPill('fa-solid fa-triangle-exclamation', '', escapeHtml(text), 'bg-rose-50 border-rose-200 text-rose-700', true));
     }
   }
-  // 8. 獎懲提報與修改申請單（含日期、條款、人數、事由、學生、修改變更）
   else if (action === 'SUBMIT' || action === 'EDIT') {
     let cleanText = text.replace(/^修改原申請單【[^】]+】[：:]\s*/, '');
     let editChanges = '';
@@ -8805,7 +8501,6 @@ function formatAuditDetailsHtml(comment, l) {
       capsules.push(tagPill('fa-solid fa-code-compare', '異動', escapeHtml(editChanges), 'bg-amber-50 border-amber-300 text-amber-900', true));
     }
   }
-  // 9. 收件匯出 / 解除鎖定 / 刪除申請單 / 列印建議表
   else if (action === 'EXPORT') {
     const trackMatch = text.match(/【([^】]+)】/);
     const trackLabel = trackMatch ? `匯出${escapeHtml(trackMatch[1])}` : '匯出 Excel';
@@ -8860,7 +8555,6 @@ function formatAuditDetailsHtml(comment, l) {
       }
     }
   }
-  // 10. Excel 下載與匯出（保留學期、筆數、檔名）
   else if (action === 'DOWNLOAD_EXCEL') {
     capsules.push(tagPill('fa-solid fa-file-arrow-down', '', '下載基礎資料 Excel', 'bg-teal-50 border-teal-200 text-teal-800'));
     const splitIdx = text.lastIndexOf('）：');
