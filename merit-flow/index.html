@@ -532,6 +532,20 @@ html, body {
             <form id="vbaRewardForm" class="flex flex-col justify-between flex-1 gap-3.5 text-xs sm:text-sm">
               <div class="space-y-3">
                 <div id="mode1RecentBar" class="hidden flex flex-wrap items-center gap-1.5"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-8 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <label class="text-xs font-bold text-slate-700">事由 <span class="text-rose-500">*</span></label>
+                      <button type="button" onclick="applyLastMode1Draft()" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-md text-[11px] font-bold transition cursor-pointer">帶入上次</button>
+                    </div>
+                    <input type="text" id="formReason" required placeholder="輸入事由" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-medium text-xs">
+                  </div>
+                  <div class="sm:col-span-4 space-y-1">
+                    <label class="block text-xs font-bold text-slate-700">地點</label>
+                    <input type="text" id="formLocation" placeholder="選填" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-xs">
+                  </div>
+                </div>
+
                 <div class="space-y-2">
                   <div class="grid grid-cols-12 gap-2">
                     <div class="col-span-7">
@@ -561,20 +575,6 @@ html, body {
                   <select id="formRuleSelect" onchange="onFormRuleChanged()" required class="w-full border border-slate-300 bg-white px-3 py-2 rounded-xl outline-none text-xs">
                     <option value="">請選擇條款</option>
                   </select>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                  <div class="sm:col-span-8 space-y-1">
-                    <div class="flex items-center justify-between">
-                      <label class="text-xs font-bold text-slate-700">事由 <span class="text-rose-500">*</span></label>
-                      <button type="button" onclick="applyLastMode1Draft()" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-md text-[11px] font-bold transition cursor-pointer">帶入上次</button>
-                    </div>
-                    <input type="text" id="formReason" required placeholder="輸入事由" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-medium text-xs">
-                  </div>
-                  <div class="sm:col-span-4 space-y-1">
-                    <label class="block text-xs font-bold text-slate-700">地點</label>
-                    <input type="text" id="formLocation" placeholder="選填" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-xs">
-                  </div>
                 </div>
 
                 <div class="space-y-1.5">
@@ -613,6 +613,7 @@ html, body {
             <h3 class="text-base font-black text-slate-900">模式 2：同一事件，但獎懲種類不同</h3>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">發生日期：<input type="date" id="mode2EventDate" class="border border-slate-300 rounded px-1.5 py-0.5 text-xs bg-white font-mono"></label>
             <span class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-purple-200">已選 <span id="mode2StudentCount" class="text-purple-600 font-black">0</span> 人</span>
             <div class="flex items-center gap-1">
               <input type="text" id="mode2QuickAddInput" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddMode2Students();}" placeholder="班座或學號 (如 10105)" class="w-44 border border-slate-300 bg-white px-2.5 py-1.5 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-purple-400">
@@ -630,33 +631,6 @@ html, body {
         </div>
 
         <div class="p-4 sm:p-5 space-y-3">
-          <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-3 text-xs">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
-              <div class="lg:col-span-2">
-                <select id="mode2BatchLevel" onchange="onMode2BatchLevelChanged()" class="w-full border border-purple-200 rounded-lg p-1.5 bg-white font-bold">
-                  <option value="" selected>請選擇獎懲種類</option>
-                  <option value="嘉獎">嘉獎</option><option value="小功">小功</option><option value="大功">大功</option>
-                  <option value="警告">警告</option><option value="小過">小過</option><option value="大過">大過</option>
-                </select>
-              </div>
-              <div class="lg:col-span-4">
-                <select id="mode2BatchRule" onchange="onMode2BatchRuleChanged()" class="w-full border border-purple-200 rounded-lg p-1.5 bg-white"></select>
-              </div>
-              <div class="lg:col-span-1">
-                <select id="mode2BatchPoints" class="w-full border border-purple-200 rounded-lg p-1.5 bg-white font-bold"></select>
-              </div>
-              <div class="lg:col-span-1">
-                <button type="button" onclick="batchApplyMode2Rule()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-1.5 rounded-lg cursor-pointer">套用條款</button>
-              </div>
-              <div class="lg:col-span-3">
-                <input type="text" id="mode2BatchReason" onkeydown="if(event.key==='Enter'){event.preventDefault();batchApplyMode2Reason(false);}" placeholder="輸入共同事由..." class="w-full border border-purple-200 rounded-lg p-1.5 bg-white">
-              </div>
-              <div class="lg:col-span-1">
-                <button type="button" onclick="batchApplyMode2Reason(false)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 rounded-lg cursor-pointer">套用事由</button>
-              </div>
-            </div>
-          </div>
-
           <div id="mode2StudentListContainer" class="space-y-2.5"></div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
@@ -684,9 +658,6 @@ html, body {
             <h3 class="text-base font-bold text-amber-950">🎖️ 模式 3：期末 幹部／小老師 獎懲</h3>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="setMode3AllRewards('6-17|1', 'ALL')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">嘉獎 1次</button>
-            <button type="button" onclick="setMode3AllRewards('6-17|2', 'ALL')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">嘉獎 2次</button>
-            <button type="button" onclick="setMode3AllRewards('SERVICE', 'ASSISTANT')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">小老師服務時數</button>
             <button type="button" onclick="clearMode3AllStudents()" class="text-xs bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">清空</button>
           </div>
         </div>
@@ -707,7 +678,11 @@ html, body {
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-3.5 bg-slate-100/70 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
-          <span class="text-sm font-bold text-slate-900">班級幹部</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-slate-900">班級幹部</span>
+            <button type="button" onclick="setMode3AllRewards('6-17|1', 'CADRE')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">嘉獎 1次</button>
+            <button type="button" onclick="setMode3AllRewards('6-17|2', 'CADRE')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">嘉獎 2次</button>
+          </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="addMode3DeputyRow()" class="text-xs bg-slate-700 hover:bg-slate-800 text-white px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer">➕ 新增副幹部</button>
             <button type="button" onclick="addMode3CadreRow()" class="text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer">➕ 新增其他幹部</button>
@@ -735,7 +710,12 @@ html, body {
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-3.5 bg-slate-100/70 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
-          <span class="text-sm font-bold text-slate-900">學科小老師</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-slate-900">學科小老師</span>
+            <button type="button" onclick="setMode3AllRewards('6-17|1', 'ASSISTANT')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">嘉獎 1次</button>
+            <button type="button" onclick="setMode3AllRewards('6-17|2', 'ASSISTANT')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">嘉獎 2次</button>
+            <button type="button" onclick="setMode3AllRewards('SERVICE', 'ASSISTANT')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">服務時數</button>
+          </div>
           <button type="button" onclick="addMode3AssistantRow()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer">➕ 新增其他小老師</button>
         </div>
         <div class="overflow-x-auto">
@@ -1206,6 +1186,7 @@ let editingApplicationNo = null;
 let isSubmittingApplication = false;
 let selectedExportAppSet = new Set();
 let mode3ExistingClassRoleMap = {};
+let mode3ExistingRolesReqSeq = 0;
 
 const ADMIN_ROLES = ['ADMIN', 'CLERK', 'CHIEF'];
 
@@ -1456,6 +1437,37 @@ async function acquireUniqueApplicationNo() {
     }
   } catch (e) {}
   return generateUniqueApplicationNo();
+}
+
+function deriveTaipeiIsoFromAppNo(appNo) {
+  const s = String(appNo || '').trim();
+  if (!/^\d{10}$/.test(s)) return null;
+  const mm = s.slice(0, 2);
+  const dd = s.slice(2, 4);
+  const hh = s.slice(4, 6);
+  const mi = s.slice(6, 8);
+  const ss = s.slice(8, 10);
+  const mNum = parseInt(mm, 10);
+  const dNum = parseInt(dd, 10);
+  const hNum = parseInt(hh, 10);
+  const miNum = parseInt(mi, 10);
+  const sNum = parseInt(ss, 10);
+  if (mNum < 1 || mNum > 12 || dNum < 1 || dNum > 31 || hNum > 23 || miNum > 59 || sNum > 59) return null;
+  const nowMs = Date.now();
+  const curYear = new Date(nowMs + 8 * 3600 * 1000).getUTCFullYear();
+  let bestIso = null;
+  let bestDiff = Infinity;
+  for (const yr of [curYear - 1, curYear, curYear + 1]) {
+    const check = new Date(Date.UTC(yr, mNum - 1, dNum, hNum, miNum, sNum));
+    if (check.getUTCFullYear() !== yr || check.getUTCMonth() !== mNum - 1 || check.getUTCDate() !== dNum) continue;
+    const iso = `${yr}-${mm}-${dd}T${hh}:${mi}:${ss}+08:00`;
+    const diff = Math.abs(Date.parse(iso) - nowMs);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIso = iso;
+    }
+  }
+  return bestIso;
 }
 
 const DEFAULT_SENIOR_CLASSES_MAP = {
@@ -2474,7 +2486,7 @@ function renderDashboard() {
   document.getElementById('navTabs')?.classList.remove('hidden');
 
   const userNameEl = document.getElementById('userName');
-  if (userNameEl) userNameEl.innerText = `${currentStaff.name} (${currentStaff.staff_no})`;
+  if (userNameEl) userNameEl.innerText = currentStaff.name || '';
 
   updateProposerDisplay();
 
@@ -2562,7 +2574,7 @@ function renderDashboard() {
 function updateProposerDisplay() {
   const displayPropEl = document.getElementById('displayProposer');
   if (!displayPropEl || !currentStaff) return;
-  displayPropEl.innerText = `${currentStaff.name} (${currentStaff.staff_no})`;
+  displayPropEl.innerText = currentStaff.name || '';
 }
 
 function switchTab(tabKey, updateHash = true) {
@@ -2975,6 +2987,7 @@ async function initApp() {
 }
 
 window.addEventListener('hashchange', resolveAndApplyRoute);
+window.addEventListener('popstate', resolveAndApplyRoute);
 
 let studentModalGradeFilter = 'all';
 let selectedPickerClass = '';
@@ -3002,7 +3015,7 @@ function clickMode(modeNumber) {
   updateEditingBannersUI();
   selectedStudentSet.clear();
   mode2StudentMap = {};
-  const resetIds = ['formLevel', 'formPoints', 'formRuleSearch', 'formRuleSelect', 'formReason', 'formLocation', 'mode2ProposedNote', 'mode2BatchLevel', 'mode2BatchReason'];
+  const resetIds = ['formLevel', 'formPoints', 'formRuleSearch', 'formRuleSelect', 'formReason', 'formLocation', 'mode2ProposedNote'];
   resetIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
@@ -3055,23 +3068,29 @@ async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows
     const ok = confirm(`目前為「管理員預覽視角」模式（${effectiveProposer} ${effectiveStaffNo}）。\n\n提醒：繼續送出會將此筆測試案件真實寫入資料庫（測試完可於後台刪除）。\n確定要繼續送出嗎？`);
     if (!ok) return { ok: false, cancelled: true };
   }
+  const resolvedAppNo = (!isEditing && !appNo) ? await acquireUniqueApplicationNo() : appNo;
+  const syncedCreatedAt = isEditing
+    ? (existingGroup?.created_at || deriveTaipeiIsoFromAppNo(resolvedAppNo) || null)
+    : (deriveTaipeiIsoFromAppNo(resolvedAppNo) || new Date().toISOString());
   const effectiveStatus = isApplicationLocked(existingGroup) ? 'LOCKED' : 'SUBMITTED';
 
   const enrichedRows = recordRows.map(r => {
     const stu = resolveRecordStudentInfo(r);
-    return {
+    const row = {
       ...r,
-      application_no: appNo,
+      application_no: resolvedAppNo,
       proposer_name: effectiveProposer,
       status: effectiveStatus,
       student_name: stu.name || null,
       student_class: stu.class_name || null,
       student_seat: parseInt(stu.seat_no, 10) || null
     };
+    if (syncedCreatedAt) row.created_at = syncedCreatedAt;
+    return row;
   });
 
   if (isEditing) {
-    const { error: delErr } = await sb.from('merit_records').delete().eq('application_no', appNo);
+    const { error: delErr } = await sb.from('merit_records').delete().eq('application_no', resolvedAppNo);
     if (delErr) return { ok: false, error: delErr };
   }
 
@@ -3085,7 +3104,7 @@ async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows
 
   try {
     const appPayload = {
-      application_no: appNo,
+      application_no: resolvedAppNo,
       school_year: appMeta.schoolYear,
       semester: appMeta.semester,
       semester_code: appMeta.semesterCode,
@@ -3102,16 +3121,18 @@ async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows
       const { data: updRows, error: updErr } = await sb
         .from('merit_applications')
         .update(appPayload)
-        .eq('application_no', appNo)
+        .eq('application_no', resolvedAppNo)
         .select('application_no');
       if (updErr) {
         console.warn('merit_applications update warning:', updErr);
       } else if (!updRows || updRows.length === 0) {
-        const { error: insAppErr } = await sb.from('merit_applications').insert(appPayload);
+        const insertPayload = syncedCreatedAt ? { ...appPayload, created_at: syncedCreatedAt } : appPayload;
+        const { error: insAppErr } = await sb.from('merit_applications').insert(insertPayload);
         if (insAppErr) console.warn('merit_applications insert fallback warning:', insAppErr);
       }
     } else {
-      const { error: insAppErr } = await sb.from('merit_applications').insert(appPayload);
+      const insertPayload = syncedCreatedAt ? { ...appPayload, created_at: syncedCreatedAt } : appPayload;
+      const { error: insAppErr } = await sb.from('merit_applications').insert(insertPayload);
       if (insAppErr) console.warn('merit_applications insert warning:', insAppErr);
     }
   } catch (err) {
@@ -3135,13 +3156,13 @@ async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows
     }
   }
   const finalLogText = isEditing
-    ? `修改原申請單【${appNo}】：${logActionText}${editDiffParts.length ? `｜變更：${editDiffParts.join('、')}` : ''}`
+    ? `修改原申請單【${resolvedAppNo}】：${logActionText}${editDiffParts.length ? `｜變更：${editDiffParts.join('、')}` : ''}`
     : logActionText;
 
   await logSystemEvent(isEditing ? 'EDIT' : 'SUBMIT', finalLogText, {
-    applicationNo: appNo
+    applicationNo: resolvedAppNo
   });
-  return { ok: true };
+  return { ok: true, appNo: resolvedAppNo };
 }
 
 function activateModeSubpage(paneId, hashTag, updateHash = true) {
@@ -3162,7 +3183,7 @@ function activateModeSubpage(paneId, hashTag, updateHash = true) {
   if (btnMenu) btnMenu.className = 'px-3.5 py-1.5 rounded-xl transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5 font-bold';
 
   if (updateHash && !isHandlingHashChange && window.location.hash !== hashTag) {
-    window.location.hash = hashTag;
+    history.pushState(null, '', window.location.pathname + hashTag);
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -3694,7 +3715,7 @@ function bindMode1FormEvent() {
     }
     try {
       const isEditing = Boolean(editingApplicationNo);
-      const targetAppNo = isEditing ? editingApplicationNo : await acquireUniqueApplicationNo();
+      const targetAppNo = isEditing ? editingApplicationNo : '';
       const eventDateInput = document.getElementById('mode1EventDate')?.value || document.getElementById('eventDate')?.value || getLocalDateString();
       const acad = getAcademicInfo(eventDateInput);
       const rule = getSelectableRules().find(r => r.code === ruleCode);
@@ -3751,7 +3772,8 @@ function bindMode1FormEvent() {
       clearSelectedStudents();
       if (typeof loadRecords === 'function') await loadRecords();
       switchTab('records');
-      if (typeof printPdfAdvice === 'function') printPdfAdvice(targetAppNo);
+      const finalAppNo = res.appNo || targetAppNo;
+      if (typeof printPdfAdvice === 'function') printPdfAdvice(finalAppNo);
     } finally {
       isSubmittingApplication = false;
       if (btn) {
@@ -3775,12 +3797,14 @@ function buildMode2LevelRuleOptions(selectedRuleCode) {
   };
 }
 
-function openMode2FormModal(updateHash = true) {
+function openMode2FormModal(updateHash = true, preferredDate = '') {
   currentMode = 2;
   if (selectedStudentSet.size > 100) return alert('模式 2 單次上限為 100 筆，請先減少選取人數！');
 
-  const batchLvlSel = document.getElementById('mode2BatchLevel');
-  if (batchLvlSel) onMode2BatchLevelChanged();
+  const dateInp = document.getElementById('mode2EventDate');
+  if (dateInp) {
+    dateInp.value = preferredDate || document.getElementById('eventDate')?.value || getLocalDateString();
+  }
 
   mountStudentPicker('mode2PickerHost');
   initStudentPickerDefaultClass();
@@ -3813,7 +3837,6 @@ function renderMode2StudentRows() {
     return;
   }
 
-  const defaultDate = document.getElementById('eventDate')?.value || getLocalDateString();
   const selectedList = allStudents
     .filter(s => selectedStudentSet.has(s.student_no))
     .sort((a, b) => String(a.class_name || '').localeCompare(String(b.class_name || ''), 'zh-Hant', { numeric: true }) || (Number(a.seat_no) || 0) - (Number(b.seat_no) || 0));
@@ -3821,52 +3844,61 @@ function renderMode2StudentRows() {
   const rules = getSelectableRules();
   const levels = ['嘉獎', '小功', '大功', '警告', '小過', '大過', '輔導與安置'];
 
-  container.innerHTML = selectedList.map(s => {
+  container.innerHTML = selectedList.map((s, idx) => {
+    const isFirst = idx === 0;
     const cached = mode2StudentMap[s.student_no] || {};
     const defRule = cached.rule_code || (rules[0]?.code || '6-1');
     const defReason = cached.custom_reason || '';
-    const defDate = cached.event_date || defaultDate;
     const { level, ruleOptionsHtml } = buildMode2LevelRuleOptions(defRule);
     const maxPts = getMaxPointsForLevel(level);
     const defPts = Math.min(maxPts, Math.max(1, parseInt(cached.points || 1, 10) || 1));
+    const safeNo = escapeHtml(s.student_no);
+    const reasonApplyBtn = isFirst
+      ? `<button type="button" onclick="applyMode2ReasonFromStudent('${safeNo}')" class="px-1.5 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold leading-none transition cursor-pointer" title="將此學生的事由套用到全部學生">套用事由↓</button>`
+      : '';
+    const ruleApplyBtn = isFirst
+      ? `<button type="button" onclick="applyMode2RuleFromStudent('${safeNo}')" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold leading-none transition cursor-pointer" title="將此學生的種類、次數、條款套用到全部學生">套用條款↓</button>`
+      : '';
 
     return `
-      <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-col lg:flex-row gap-2.5 items-start lg:items-center justify-between text-xs">
+      <div class="p-3 ${isFirst ? 'bg-purple-50/40 border-purple-200' : 'bg-slate-50 border-slate-200'} border rounded-xl flex flex-col lg:flex-row gap-2.5 items-start lg:items-center justify-between text-xs">
         <div class="w-40 shrink-0">
           <span class="font-bold text-slate-900 text-sm">${escapeHtml(s.name)}</span>
           <span class="text-slate-500 ml-1 font-mono">(${escapeHtml(s.class_name || '')} ${s.seat_no ? `${s.seat_no}號` : ''})</span>
-          <div class="text-slate-400 font-mono text-[11px]">${escapeHtml(s.student_no)}</div>
+          <div class="text-slate-400 font-mono text-[11px]">${safeNo}</div>
         </div>
         <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2 w-full">
-          <div class="sm:col-span-2">
-            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">日期</label>
-            <input type="date" id="mode2_date_${escapeHtml(s.student_no)}" value="${escapeHtml(defDate)}" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none text-[11px] font-mono">
+          <div class="sm:col-span-4">
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="block text-[10px] font-bold text-slate-500">事由 <span class="text-rose-500">*</span></label>
+              ${reasonApplyBtn}
+            </div>
+            <input type="text" id="mode2_reason_${safeNo}" value="${escapeHtml(defReason)}" placeholder="輸入事由" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none">
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">種類</label>
-            <select id="mode2_level_${escapeHtml(s.student_no)}" onchange="onMode2LevelChanged('${escapeHtml(s.student_no)}')" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none font-bold">
+            <select id="mode2_level_${safeNo}" onchange="onMode2LevelChanged('${safeNo}')" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none font-bold">
               ${levels.map(lv => `<option value="${lv}" ${lv === level ? 'selected' : ''}>${lv}</option>`).join('')}
             </select>
           </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">條款</label>
-            <select id="mode2_rule_${escapeHtml(s.student_no)}" onchange="onMode2RuleChanged('${escapeHtml(s.student_no)}')" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none">
-              ${ruleOptionsHtml}
-            </select>
-          </div>
           <div class="sm:col-span-1">
-            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">次數<span id="mode2_max_${escapeHtml(s.student_no)}" class="hidden">${maxPts}</span></label>
-            <select id="mode2_points_${escapeHtml(s.student_no)}" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none text-center font-bold">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">次數<span id="mode2_max_${safeNo}" class="hidden">${maxPts}</span></label>
+            <select id="mode2_points_${safeNo}" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none text-center font-bold">
               <option value="1" ${defPts === 1 ? 'selected' : ''}>1</option>
               ${maxPts >= 2 ? `<option value="2" ${defPts === 2 ? 'selected' : ''}>2</option>` : ''}
             </select>
           </div>
-          <div class="sm:col-span-3 flex items-end gap-1.5">
-            <div class="flex-1">
-              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">事由 <span class="text-rose-500">*</span></label>
-              <input type="text" id="mode2_reason_${escapeHtml(s.student_no)}" value="${escapeHtml(defReason)}" placeholder="輸入事由" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none">
+          <div class="sm:col-span-5 flex items-end gap-1.5">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-0.5">
+                <label class="block text-[10px] font-bold text-slate-500">條款</label>
+                ${ruleApplyBtn}
+              </div>
+              <select id="mode2_rule_${safeNo}" onchange="onMode2RuleChanged('${safeNo}')" class="w-full border border-slate-300 rounded p-1.5 bg-white outline-none">
+                ${ruleOptionsHtml}
+              </select>
             </div>
-            <button type="button" onclick="removeMode2Student('${escapeHtml(s.student_no)}')" class="shrink-0 text-xs text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1.5 rounded-lg transition cursor-pointer" title="移除此學生">✕</button>
+            <button type="button" onclick="removeMode2Student('${safeNo}')" class="shrink-0 text-xs text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1.5 rounded-lg transition cursor-pointer" title="移除此學生">✕</button>
           </div>
         </div>
       </div>
@@ -3875,11 +3907,12 @@ function renderMode2StudentRows() {
 }
 
 function saveMode2DraftToMap() {
+  const sharedDate = document.getElementById('mode2EventDate')?.value || document.getElementById('eventDate')?.value || '';
   selectedStudentSet.forEach(no => {
     const rEl = document.getElementById(`mode2_rule_${no}`);
     if (!rEl) return;
     mode2StudentMap[no] = {
-      event_date: document.getElementById(`mode2_date_${no}`)?.value || '',
+      event_date: sharedDate,
       rule_code: rEl.value || '6-1',
       points: document.getElementById(`mode2_points_${no}`)?.value || 1,
       custom_reason: document.getElementById(`mode2_reason_${no}`)?.value || ''
@@ -3971,43 +4004,27 @@ function syncMode2RowPoints(studentNo, level, preferredPts = 1) {
   }
 }
 
-function onMode2BatchLevelChanged() {
-  const lvl = document.getElementById('mode2BatchLevel')?.value || '';
-  const allRules = getSelectableRules();
-  const rules = lvl ? allRules.filter(r => r.level === lvl) : allRules;
-  const ruleSel = document.getElementById('mode2BatchRule');
-  const ptSel = document.getElementById('mode2BatchPoints');
-  const maxPts = lvl ? getMaxPointsForLevel(lvl) : 2;
-  if (ruleSel) {
-    ruleSel.innerHTML = '<option value="">請選擇條款</option>' + rules.map(r =>
-      `<option value="${escapeHtml(r.code)}">[${escapeHtml(r.code)}${lvl ? '' : ' ' + escapeHtml(r.level)}] ${escapeHtml(r.description)}</option>`
-    ).join('');
-    ruleSel.value = '';
+function applyMode2ReasonFromStudent(sourceNo) {
+  const srcEl = document.getElementById(`mode2_reason_${sourceNo}`);
+  const reason = srcEl?.value.trim() || '';
+  if (!reason) {
+    srcEl?.focus();
+    return alert('請先輸入第 1 位學生的事由！');
   }
-  if (ptSel) {
-    ptSel.innerHTML = '<option value="">次數</option><option value="1">1 次</option>' + (maxPts >= 2 ? '<option value="2">2 次</option>' : '');
-    ptSel.value = '';
-  }
-}
-
-function onMode2BatchRuleChanged() {
-  const code = document.getElementById('mode2BatchRule')?.value;
-  const rule = getSelectableRules().find(r => r.code === code);
-  const lvlSel = document.getElementById('mode2BatchLevel');
-  if (!rule || !lvlSel || lvlSel.value === rule.level) return;
-  lvlSel.value = rule.level;
-  onMode2BatchLevelChanged();
-  const ruleSel = document.getElementById('mode2BatchRule');
-  if (ruleSel) ruleSel.value = code;
-}
-
-function batchApplyMode2Rule() {
-  const ruleCode = document.getElementById('mode2BatchRule')?.value;
-  if (!ruleCode) return alert('請選擇條款！');
-  const pts = document.getElementById('mode2BatchPoints')?.value;
-  if (!pts) return alert('請選擇次數！');
-  const lvl = getSelectableRules().find(r => r.code === ruleCode)?.level || document.getElementById('mode2BatchLevel')?.value || '嘉獎';
   selectedStudentSet.forEach(no => {
+    const inp = document.getElementById(`mode2_reason_${no}`);
+    if (inp) inp.value = reason;
+  });
+  saveMode2DraftToMap();
+}
+
+function applyMode2RuleFromStudent(sourceNo) {
+  const ruleCode = document.getElementById(`mode2_rule_${sourceNo}`)?.value;
+  if (!ruleCode) return alert('請先選擇條款！');
+  const lvl = getSelectableRules().find(r => r.code === ruleCode)?.level || document.getElementById(`mode2_level_${sourceNo}`)?.value || '嘉獎';
+  const pts = document.getElementById(`mode2_points_${sourceNo}`)?.value || 1;
+  selectedStudentSet.forEach(no => {
+    if (no === sourceNo) return;
     const lvlEl = document.getElementById(`mode2_level_${no}`);
     if (lvlEl) {
       lvlEl.value = lvl;
@@ -4017,18 +4034,7 @@ function batchApplyMode2Rule() {
     if (ruleEl) ruleEl.value = ruleCode;
     syncMode2RowPoints(no, lvl, pts);
   });
-}
-
-function batchApplyMode2Reason(onlyEmpty = false) {
-  const reason = document.getElementById('mode2BatchReason')?.value.trim() || '';
-  if (!reason) return alert('請先輸入要批次套用的事由文字！');
-  selectedStudentSet.forEach(no => {
-    const inp = document.getElementById(`mode2_reason_${no}`);
-    if (!inp) return;
-    if (!onlyEmpty || !inp.value.trim()) {
-      inp.value = reason;
-    }
-  });
+  saveMode2DraftToMap();
 }
 
 async function submitMode2Application() {
@@ -4054,9 +4060,9 @@ async function submitMode2Application() {
   }
   try {
     const isEditing = Boolean(editingApplicationNo);
-    const targetAppNo = isEditing ? editingApplicationNo : await acquireUniqueApplicationNo();
-    const defaultDate = document.getElementById('eventDate')?.value || getLocalDateString();
-    const acad = getAcademicInfo(defaultDate);
+    const targetAppNo = isEditing ? editingApplicationNo : '';
+    const eventDateVal = document.getElementById('mode2EventDate')?.value || document.getElementById('eventDate')?.value || getLocalDateString();
+    const acad = getAcademicInfo(eventDateVal);
     const proposedNote = document.getElementById('mode2ProposedNote')?.value.trim() || '';
 
     const recordRows = selectedList.map(s => {
@@ -4065,8 +4071,6 @@ async function submitMode2Application() {
       const maxPts = getMaxPointsForLevel(rule?.level || '嘉獎');
       const pointsVal = Math.min(maxPts, Math.max(1, parseInt(document.getElementById(`mode2_points_${s.student_no}`)?.value, 10) || 1));
       const reason = document.getElementById(`mode2_reason_${s.student_no}`)?.value.trim() || '';
-      const stuDate = document.getElementById(`mode2_date_${s.student_no}`)?.value || defaultDate;
-      const stuAcad = getAcademicInfo(stuDate);
       const articleNum = parseInt(ruleCode.split('-')[0], 10) || 6;
       return {
         student_no: s.student_no,
@@ -4075,8 +4079,8 @@ async function submitMode2Application() {
         points: pointsVal,
         category: 'INDIVIDUAL',
         custom_reason: reason,
-        event_date: stuDate,
-        semester_code: stuAcad.semesterCode
+        event_date: eventDateVal,
+        semester_code: acad.semesterCode
       };
     });
 
@@ -4093,13 +4097,13 @@ async function submitMode2Application() {
         schoolYear: acad.schoolYear,
         semester: acad.semester,
         semesterCode: acad.semesterCode,
-        eventDate: defaultDate,
+        eventDate: eventDateVal,
         category: 'INDIVIDUAL',
         ruleCode: 'MULTI',
         customReason: proposedNote ? `擬辦：${proposedNote}` : '模式 2：個別自訂事由與法規條款'
       },
       recordRows,
-      logActionText: `個別獎懲（日期：${defaultDate}｜共 ${selectedList.length} 人${proposedNote ? `｜擬辦：${proposedNote}` : ''}｜學生：${mode2DetailPreview}）`
+      logActionText: `個別獎懲（日期：${eventDateVal}｜共 ${selectedList.length} 人${proposedNote ? `｜擬辦：${proposedNote}` : ''}｜學生：${mode2DetailPreview}）`
     });
     if (!res.ok) {
       if (res.cancelled) return;
@@ -4113,7 +4117,8 @@ async function submitMode2Application() {
     clearSelectedStudents();
     if (typeof loadRecords === 'function') await loadRecords();
     switchTab('records');
-    if (typeof printPdfAdvice === 'function') printPdfAdvice(targetAppNo);
+    const finalAppNo = res.appNo || targetAppNo;
+    if (typeof printPdfAdvice === 'function') printPdfAdvice(finalAppNo);
   } finally {
     isSubmittingApplication = false;
     if (btn) {
@@ -4123,7 +4128,7 @@ async function submitMode2Application() {
   }
 }
 
-async function openMode3WizardModal(updateHash = true) {
+async function openMode3WizardModal(updateHash = true, preferredClass = '') {
   currentMode = 3;
   activateModeSubpage('mode3WizardModal', '#mode3', updateHash);
 
@@ -4149,7 +4154,9 @@ async function openMode3WizardModal(updateHash = true) {
       sortedClassCodes.map(code => `<option value="${escapeHtml(code)}">${escapeHtml(code)}</option>`).join('');
   }
 
-  if (currentStaff) {
+  if (preferredClass && sortedClassCodes.includes(preferredClass) && select) {
+    select.value = preferredClass;
+  } else if (currentStaff) {
     const mine = getTeacherAssignedClasses().filter(x => x.isTutor && sortedClassCodes.includes(x.className));
     if (mine.length && select) {
       select.value = mine[0].className;
@@ -4196,6 +4203,7 @@ function onMode3ClassChange() {
 }
 
 async function loadMode3ExistingClassRoles(className) {
+  const reqSeq = ++mode3ExistingRolesReqSeq;
   mode3ExistingClassRoleMap = {};
   const badge = document.getElementById('mode3ExistingSummaryBadge');
   if (badge) {
@@ -4207,6 +4215,7 @@ async function loadMode3ExistingClassRoles(className) {
 
   const acad = getAcademicInfo(document.getElementById('eventDate')?.value || new Date());
   const classStuNos = new Set((allStudents || []).filter(s => s.class_name === className).map(s => s.student_no));
+  const nextRoleMap = {};
   try {
     const { data, error } = await sb
       .from('merit_records')
@@ -4221,8 +4230,8 @@ async function loadMode3ExistingClassRoles(className) {
       const belongsToClass = info.class_name === className || classStuNos.has(r.student_no);
       if (!belongsToClass) return;
       const title = extractRoleTitleFromReason(r.custom_reason, r.category);
-      if (title && !mode3ExistingClassRoleMap[title]) {
-        mode3ExistingClassRoleMap[title] = {
+      if (title && !nextRoleMap[title]) {
+        nextRoleMap[title] = {
           studentName: info.name || r.student_no,
           seatNo: info.seat_no || '',
           appNo: r.application_no || ''
@@ -4230,6 +4239,12 @@ async function loadMode3ExistingClassRoles(className) {
       }
     });
   } catch (e) {}
+
+  if (reqSeq !== mode3ExistingRolesReqSeq) return;
+  if ((document.getElementById('mode3ClassSelect')?.value || '') !== className) return;
+
+  mode3ExistingClassRoleMap = nextRoleMap;
+  document.querySelectorAll('#mode3WizardModal .mode3-existing-badge').forEach(el => el.remove());
 
   const count = Object.keys(mode3ExistingClassRoleMap).length;
   if (badge && count > 0) {
@@ -4669,7 +4684,9 @@ function onMode3RowHoursChange(hrsSel) {
 function setMode3AllRewards(rewardType, scope = 'ALL') {
   const selector = scope === 'ASSISTANT'
     ? '#mode3AssistantTableBody .mode3-reward-select'
-    : '#mode3WizardModal .mode3-reward-select';
+    : (scope === 'CADRE'
+      ? '#mode3CadreTableBody .mode3-reward-select'
+      : '#mode3WizardModal .mode3-reward-select');
   document.querySelectorAll(selector).forEach(sel => {
     sel.value = rewardType;
     const isAssistant = !!sel.closest('#mode3AssistantTableBody');
@@ -4804,7 +4821,7 @@ async function submitMode3Application() {
     }
 
     const isEditing = Boolean(editingApplicationNo);
-    const targetAppNo = isEditing ? editingApplicationNo : await acquireUniqueApplicationNo();
+    const targetAppNo = isEditing ? editingApplicationNo : '';
     const todayIso = document.getElementById('eventDate')?.value || getLocalDateString();
     const acad = getAcademicInfo(todayIso);
     const rules = getSelectableRules();
@@ -4857,7 +4874,8 @@ async function submitMode3Application() {
     closeMode3WizardModal(false);
     if (typeof loadRecords === 'function') await loadRecords();
     switchTab('records');
-    if (typeof printPdfAdvice === 'function') printPdfAdvice(targetAppNo);
+    const finalAppNo = res.appNo || targetAppNo;
+    if (typeof printPdfAdvice === 'function') printPdfAdvice(finalAppNo);
   } finally {
     isSubmittingApplication = false;
     if (btn) {
@@ -4890,6 +4908,13 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
   if (!group || !group.records?.length) return alert('找不到該申請單明細！');
   if (typeof closeAppDetailModal === 'function') closeAppDetailModal(false);
 
+  if (!allStudents.length || !allRules.length) {
+    await Promise.all([
+      allStudents.length ? Promise.resolve() : loadStudents(),
+      allRules.length ? Promise.resolve() : loadRules()
+    ]);
+  }
+
   editingApplicationNo = isEditInPlace ? appNo : null;
   updateEditingBannersUI();
 
@@ -4911,11 +4936,11 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
   const isMulti = !isCadre && (group.category === 'INDIVIDUAL' || new Set(group.records.map(r => `${r.rule_code}|${r.points}|${r.event_date || ''}`)).size > 1);
 
   if (isCadre) {
-    await openMode3WizardModal();
     const firstStu = resolveRecordStudentInfo(group.records[0]);
-    const clsName = firstStu?.class_name || '';
+    const clsName = String(firstStu?.class_name || '').trim();
+    await openMode3WizardModal(true, clsName);
     const clsSel = document.getElementById('mode3ClassSelect');
-    if (clsName && clsSel) {
+    if (clsName && clsSel && clsSel.value !== clsName) {
       clsSel.value = clsName;
       onMode3ClassChange();
     }
@@ -4959,7 +4984,10 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
             const rows = document.querySelectorAll('#mode3CadreTableBody tr.mode3-cadre-row');
             targetTr = rows[rows.length - 1];
             const customInp = targetTr?.querySelector('.mode3-custom-role-input');
-            if (customInp) customInp.value = title;
+            if (customInp) {
+              customInp.value = title;
+              if (typeof onMode3CustomRoleInput === 'function') onMode3CustomRoleInput(customInp);
+            }
           }
         }
       }
@@ -4969,7 +4997,7 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
         const hrSel = targetTr.querySelector('.mode3-hours-select');
         const rsnInp = targetTr.querySelector('.mode3-reason-input');
         if (stuSel) {
-          stuSel.value = r.student_no;
+          stuSel.value = String(r.student_no || '');
           onMode3StudentSelectChange(stuSel);
         }
         if (rwSel) {
@@ -4989,27 +5017,29 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
 
   if (isMulti) {
     currentMode = 2;
+    const mode2Date = group.event_date || group.records[0]?.event_date || getLocalDateString();
     mode2StudentMap = {};
     group.records.forEach(r => {
       mode2StudentMap[r.student_no] = {
         rule_code: r.rule_code || '6-1',
         points: r.points || 1,
         custom_reason: r.custom_reason || '',
-        event_date: r.event_date || group.event_date || getLocalDateString()
+        event_date: mode2Date
       };
     });
     const noteEl = document.getElementById('mode2ProposedNote');
     const rawNote = String(group.custom_reason || '');
     if (noteEl) noteEl.value = rawNote.startsWith('擬辦：') ? rawNote.slice(3).trim() : '';
-    openMode2FormModal();
+    openMode2FormModal(true, mode2Date);
     return;
   }
 
   currentMode = 1;
-  openRewardFormModal();
+  openRewardFormModal(true);
   const evtEl = document.getElementById('mode1EventDate');
-  if (evtEl && group.event_date) evtEl.value = group.event_date;
-  const rawReason = String(group.custom_reason || '');
+  const eventDateVal = group.event_date || group.records[0]?.event_date || '';
+  if (evtEl && eventDateVal) evtEl.value = eventDateVal;
+  const rawReason = String(group.custom_reason || group.records[0]?.custom_reason || '');
   const locMatch = rawReason.match(/^\[地點:([^\]]+)\]\s*(.*)$/);
   const locEl = document.getElementById('formLocation');
   const rsnEl = document.getElementById('formReason');
@@ -5020,6 +5050,8 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
     if (locEl) locEl.value = '';
     if (rsnEl) rsnEl.value = rawReason;
   }
+  const searchEl = document.getElementById('formRuleSearch');
+  if (searchEl) searchEl.value = '';
   const ruleCode = group.rule_code || group.records[0]?.rule_code || '6-1';
   const rule = getSelectableRules().find(r => r.code === ruleCode);
   const pts = group.records[0]?.points || group.points || rule?.points || 1;
@@ -5030,8 +5062,9 @@ async function cloneApplicationToDraft(appNo, isEditInPlace = false) {
     const ruleSel = document.getElementById('formRuleSelect');
     if (ruleSel) ruleSel.value = rule.code;
     syncFormPointsLimit(rule.level, pts);
-    highlightMode1QuickPill();
   }
+  renderFormSelectedChips();
+  renderStudentGrid();
 }
 
 function getMode3Weight(ruleCode) {
@@ -5391,14 +5424,14 @@ function printPdfAdvice(appNo) {
               <td rowspan="2">${escapeHtml(toShortMonthDay(s.event_date))}</td>
               <td class="bdr-dot-bottom bdr-dot-right" style="font-size:12pt;">${art ? `${escapeHtml(art)}條` : ''}</td>
               <td class="bdr-dot-bottom bdr-dot-left" style="font-size:12pt;">${cls ? `${escapeHtml(cls)}款` : ''}</td>
-              <td class="bdr-dot-bottom" style="font-family:'DFKai-SB','標楷體',serif; font-size:12pt;">${escapeHtml(s.name)}</td>
+              <td class="bdr-dot-bottom" style="font-family:'DFKai-SB','標楷體',serif; font-size:12pt; color:#DA9694; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${escapeHtml(s.name)}</td>
               <td rowspan="2"></td>
             </tr>
             <tr>
               <td class="bdr-dot-top" style="font-size:12pt;">${escapeHtml(s.seat_no)}</td>
               <td class="bdr-dot-top" style="font-size:12pt;">${escapeHtml(s.student_no)}</td>
               <td colspan="2" class="bdr-dot-top" style="font-size:12pt;">${escapeHtml(`${s.level}${s.points}次`)}</td>
-              <td class="bdr-dot-top" style="font-family:'DFKai-SB','標楷體',serif; font-size:12pt;">導師</td>
+              <td class="bdr-dot-top" style="font-family:'DFKai-SB','標楷體',serif; font-size:12pt; color:#DA9694; -webkit-print-color-adjust:exact; print-color-adjust:exact;">導師</td>
             </tr>
           `;
         } else {
@@ -5606,6 +5639,16 @@ function executeAssistantBatchPrint() {
   printAssistantRewardSheets(targetClasses);
 }
 
+function formatTeacherNameForPrintHtml(rawName) {
+  const s = String(rawName || '').trim();
+  if (!s) return '';
+  const m = s.match(/^(.+?)(組長|主任|校長|秘書|老師)$/u);
+  if (m && m[1].trim()) {
+    return `${escapeHtml(m[1].trim())}<br>${escapeHtml(m[2])}`;
+  }
+  return escapeHtml(s);
+}
+
 function printAssistantRewardSheets(classList, prefilledMap = {}) {
   if (!classList || !classList.length) return alert('無可列印之班級！');
   const printContainer = document.getElementById('printContainer');
@@ -5657,7 +5700,7 @@ function printAssistantRewardSheets(classList, prefilledMap = {}) {
               <td>${seq}</td>
               <td>${escapeHtml(classLabel)}</td>
               <td style="text-align:left; padding-left:4px;">${escapeHtml(item.subject)}</td>
-              <td>${escapeHtml(item.teacher)}</td>
+              <td style="line-height:1.15;">${formatTeacherNameForPrintHtml(item.teacher)}</td>
               <td>${escapeHtml(item.seat_no)}</td>
               <td>${escapeHtml(item.student_name)}</td>
               <td>${col7}</td>
@@ -6228,6 +6271,19 @@ async function loadRecords() {
   updateAdminStats();
 }
 
+function compareApplicationGroupsNewestFirst(a, b) {
+  const timeA = a?.created_at ? Date.parse(a.created_at) : 0;
+  const timeB = b?.created_at ? Date.parse(b.created_at) : 0;
+  const validA = Number.isFinite(timeA) ? timeA : 0;
+  const validB = Number.isFinite(timeB) ? timeB : 0;
+  if (validB !== validA) return validB - validA;
+  return String(b?.appNo || '').localeCompare(String(a?.appNo || ''), 'en', { numeric: true });
+}
+
+function getSortedApplicationGroups() {
+  return Object.values(groupedApplications || {}).sort(compareApplicationGroupsNewestFirst);
+}
+
 function populateRecordsFilters() {
   const officeStaff = isOfficeStaff();
   const semSel = document.getElementById('recordsSemesterFilter');
@@ -6296,7 +6352,7 @@ function jumpToRecordsWithStatus(statusKey = 'all') {
 }
 
 function renderHomeRecentDashboard() {
-  const groups = Object.values(groupedApplications || {});
+  const groups = getSortedApplicationGroups();
   const officeStaff = isOfficeStaff();
   const statsGrid = document.getElementById('homeStatsGrid');
 
@@ -6454,7 +6510,7 @@ function renderStatusBadge(groupOrStatus) {
 }
 
 function getFilteredApplicationGroups() {
-  const allGroups = Object.values(groupedApplications || {});
+  const allGroups = getSortedApplicationGroups();
   const semFilter = document.getElementById('recordsSemesterFilter')?.value || 'all';
   const statusFilter = document.getElementById('recordsStatusFilter')?.value || 'all';
   const categoryFilter = document.getElementById('recordsCategoryFilter')?.value || 'all';
