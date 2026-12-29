@@ -5785,6 +5785,31 @@ function printAssistantRewardSheets(classList, prefilledMap = {}) {
   triggerPrintHtml(printContainer, pagesHtml, `小老師獎勵表_${classList.length === 1 ? classList[0] : `${classList[0]}-${classList[classList.length - 1]}`}`);
 }
 
+function sortRecordsForExcelExport(records) {
+  return [...(records || [])].map(r => {
+    const info = resolveRecordStudentInfo(r);
+    const isCadre = r?.category === 'CADRE' || r?.category === 'ASSISTANT';
+    const cadreCode = isCadre
+      ? resolvePortfolioCadreCode(extractRoleTitleFromReason(r.custom_reason, r.category), r.category, r.semester_code || '1151', 1, info.class_name)
+      : '';
+    return { r, info, isCadre, cadreCode };
+  }).sort((a, b) => {
+    const clsCmp = String(a.info.class_name || '').localeCompare(String(b.info.class_name || ''), 'zh-Hant', { numeric: true });
+    if (clsCmp !== 0) return clsCmp;
+    const seatCmp = (Number(a.info.seat_no) || 0) - (Number(b.info.seat_no) || 0);
+    if (seatCmp !== 0) return seatCmp;
+    const stuCmp = String(a.info.student_no || a.r?.student_no || '').localeCompare(String(b.info.student_no || b.r?.student_no || ''), 'en', { numeric: true });
+    if (stuCmp !== 0) return stuCmp;
+    if (a.isCadre || b.isCadre) {
+      const codeCmp = compareCadreRoleCodes(a.cadreCode, b.cadreCode);
+      if (codeCmp !== 0) return codeCmp;
+    }
+    const appCmp = String(a.r?.application_no || '').localeCompare(String(b.r?.application_no || ''), 'en', { numeric: true });
+    if (appCmp !== 0) return appCmp;
+    return String(a.r?.rule_code || '').localeCompare(String(b.r?.rule_code || ''), 'en', { numeric: true });
+  }).map(x => x.r);
+}
+
 function buildJuyaoRows(records, appMetaMap = {}) {
   const todayRoc = toRocYmd7(new Date());
   const rules = getSelectableRules();
@@ -5828,7 +5853,7 @@ function buildJuyaoRows(records, appMetaMap = {}) {
 function exportJuyaoExcel(appNo) {
   const group = groupedApplications[appNo];
   if (!group) return alert('找不到該單號資料');
-  const sorted = sortRecordsFor21(group.records, group.category === 'CADRE' || group.category === 'ASSISTANT').map(x => x.r);
+  const sorted = sortRecordsForExcelExport(group.records);
   const rows = buildJuyaoRows(sorted, { [appNo]: group });
   if (!rows.length) return alert('此單號無「高中部獎懲」資料可匯出巨耀格式！');
 
@@ -5881,7 +5906,7 @@ function buildJuniorRows(records, appMetaMap = {}) {
 function exportJuniorExcel(appNo) {
   const group = groupedApplications[appNo];
   if (!group) return alert('找不到該單號資料');
-  const sorted = sortRecordsFor21(group.records, group.category === 'CADRE' || group.category === 'ASSISTANT').map(x => x.r);
+  const sorted = sortRecordsForExcelExport(group.records);
   const rows = buildJuniorRows(sorted, { [appNo]: group });
   if (!rows.length) return alert('此單號無「國中部獎懲」資料可匯出國中格式！');
 
@@ -5908,7 +5933,8 @@ function buildServiceHoursRows(records) {
 function exportServiceHoursExcel(appNo) {
   const group = groupedApplications[appNo];
   if (!group) return alert('找不到該單號資料');
-  const rows = buildServiceHoursRows(group.records);
+  const sorted = sortRecordsForExcelExport(group.records);
+  const rows = buildServiceHoursRows(sorted);
   if (!rows.length) return alert('此單號無「服務時數」紀錄！');
 
   const firstStu = resolveRecordStudentInfo(group.records[0]);
@@ -5968,7 +5994,7 @@ function buildPortfolioCadreRows(records, appMetaMap = {}) {
 function exportPortfolioExcelForApp(appNo) {
   const group = groupedApplications[appNo];
   if (!group) return alert('找不到該單號資料');
-  const sorted = sortRecordsFor21(group.records, true).map(x => x.r);
+  const sorted = sortRecordsForExcelExport(group.records);
   const rows = buildPortfolioCadreRows(sorted, { [appNo]: group });
   if (!rows.length) return alert('此單號無「高中部」幹部／小老師紀錄可供學習歷程檔案匯入！');
 
@@ -6072,7 +6098,7 @@ async function exportSelectedOrUnexported(trackKey) {
 
   const targetNos = targetGroups.map(g => g.appNo);
   const allTargetRecords = targetGroups.flatMap(g => g.records || []);
-  const sortedRecords = sortRecordsFor21(allTargetRecords, false).map(x => x.r);
+  const sortedRecords = sortRecordsForExcelExport(allTargetRecords);
   const wb = XLSX.utils.book_new();
   let exportedCount = 0;
   let outFileName = '';
@@ -6116,7 +6142,7 @@ async function exportSelectedOrUnexported(trackKey) {
     outFileName = `國中服務時數匯出_${getLocalDateString()}.xlsx`;
     XLSX.writeFile(wb, outFileName);
   } else if (trackKey === 'PORTFOLIO') {
-    const cadreSorted = sortRecordsFor21(allTargetRecords, true).map(x => x.r);
+    const cadreSorted = sortRecordsForExcelExport(allTargetRecords);
     const portfolioRows = buildPortfolioCadreRows(cadreSorted, groupedApplications);
     if (!portfolioRows.length) return alert('所選申請單內無「高中部幹部／小老師」紀錄可匯出學習歷程檔案！');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(portfolioRows), '學檔班級幹部');
@@ -6429,7 +6455,7 @@ function renderHomeRecentDashboard() {
     const canEdit = officeStaff || (!locked && isCurrentStaffAppOwner(g));
     const editOrCloneBtn = canEdit
       ? `<button type="button" onclick="editExistingApplication('${escapeHtml(g.appNo)}')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="修改原單">✏️ 修改</button>`
-      : `<button type="button" onclick="cloneApplicationToDraft('${escapeHtml(g.appNo)}', false)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="複製開新單">📋</button>`;
+      : `<button type="button" onclick="cloneApplicationToDraft('${escapeHtml(g.appNo)}', false)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="複製開新單">📋 複製</button>`;
 
     return `
       <div class="p-2.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 transition text-xs">
@@ -6443,7 +6469,7 @@ function renderHomeRecentDashboard() {
           <div class="text-[11px] text-slate-500 truncate">${escapeHtml(g.custom_reason || '-')}</div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" onclick="printPdfAdvice('${escapeHtml(g.appNo)}')" class="text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="列印">🖨️</button>
+          <button type="button" onclick="printPdfAdvice('${escapeHtml(g.appNo)}')" class="text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="列印">🖨️ 列印</button>
           ${editOrCloneBtn}
         </div>
       </div>
