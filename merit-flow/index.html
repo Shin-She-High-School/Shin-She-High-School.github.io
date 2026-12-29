@@ -308,6 +308,9 @@ html, body {
         <div id="userSection" class="hidden flex items-center gap-2">
           <span id="roleBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full hidden"></span>
           <span id="userName" class="text-xs font-bold text-slate-200 hidden md:inline px-2.5 py-1 bg-slate-800 rounded-xl border border-slate-700"></span>
+          <button id="btnRolePreview" onclick="openRolePreviewModal()" class="hidden text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 px-2.5 py-1.5 rounded-xl transition font-bold flex items-center gap-1 cursor-pointer" title="切換檢視教職員畫面">
+            <i class="fa-solid fa-eye text-[11px]"></i> <span>切換視角</span>
+          </button>
           <button id="btnChangeMyPassword" onclick="openUserPasswordModal()" class="hidden text-xs bg-slate-800 hover:bg-indigo-500/20 hover:text-indigo-200 hover:border-indigo-400/30 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-xl transition font-bold flex items-center gap-1 cursor-pointer" title="修改管理員密碼">
             <i class="fa-solid fa-key text-[11px]"></i> <span>修改密碼</span>
           </button>
@@ -318,6 +321,19 @@ html, body {
       </div>
     </div>
   </header>
+
+  <div id="rolePreviewBanner" class="hidden print:hidden bg-amber-50 border-b-2 border-amber-300 text-amber-950 px-4 py-2 shadow-sm">
+    <div class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-bold min-w-0">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[11px] font-black shrink-0"><i class="fa-solid fa-eye"></i> 預覽視角</span>
+        <span id="rolePreviewBannerText" class="truncate"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openRolePreviewModal()" class="px-3 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold transition cursor-pointer">切換其他人員</button>
+        <button type="button" onclick="exitRolePreview()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition cursor-pointer">返回管理員</button>
+      </div>
+    </div>
+  </div>
 
   <main class="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-6 flex-1 print:hidden">
     <div id="authCard" class="max-w-md mx-auto my-8 bg-white p-7 sm:p-9 rounded-3xl shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden">
@@ -1064,6 +1080,42 @@ html, body {
     </div>
   </div>
 
+  <div id="rolePreviewModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 print:hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 border border-slate-100">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-eye text-amber-500"></i>
+          <span>切換檢視身分</span>
+        </h3>
+        <button type="button" onclick="closeRolePreviewModal()" class="text-slate-400 hover:text-slate-600 text-sm cursor-pointer px-1.5 py-0.5 rounded-lg hover:bg-slate-100">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="rolePreviewSearch" oninput="renderRolePreviewList()" placeholder="搜尋姓名、教職員編號、班級（如 101、安德魯、王心怡）..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none bg-white">
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="rolePreviewFilterBar" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-filter="all" onclick="setRolePreviewFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white">全部</button>
+            <button type="button" data-filter="tutor" onclick="setRolePreviewFilter('tutor')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">班級導師</button>
+            <button type="button" data-filter="course" onclick="setRolePreviewFilter('course')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">有配課教師</button>
+            <button type="button" data-filter="clerk" onclick="setRolePreviewFilter('clerk')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">學務幹事</button>
+            <button type="button" data-filter="teacher" onclick="setRolePreviewFilter('teacher')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">一般教師</button>
+          </div>
+          <span id="rolePreviewCount" class="text-[11px] font-bold text-slate-500"></span>
+        </div>
+      </div>
+      <div id="rolePreviewList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-white"></div>
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+        <span class="text-[11px] text-slate-500 font-medium">僅於本分頁預覽，重新整理後自動回復管理員身分</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnRolePreviewModalExit" onclick="exitRolePreview()" class="hidden px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer">返回管理員</button>
+          <button type="button" onclick="closeRolePreviewModal()" class="px-3.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-bold transition cursor-pointer">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="userPasswordModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 print:hidden">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 border border-slate-100">
       <div class="flex justify-between items-center">
@@ -1130,6 +1182,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 });
 
 let currentStaff = null;
+let realAdminStaff = null;
+let rolePreviewFilter = 'all';
 let currentMode = 1;
 let allRules = [];
 let allStudents = [];
@@ -1165,6 +1219,15 @@ const ROLE_META_MAP = {
 function isSysAdmin(role = currentStaff?.role, staffNo = currentStaff?.staff_no) {
   if (String(staffNo || '').trim().toLowerCase() === 'admin') return true;
   return String(role || '').trim().toUpperCase() === 'ADMIN';
+}
+
+function isPreviewingRole() {
+  return Boolean(realAdminStaff);
+}
+
+function isRealSysAdmin() {
+  const actor = realAdminStaff || currentStaff;
+  return Boolean(actor && isSysAdmin(actor.role, actor.staff_no));
 }
 
 function isOfficeStaff(role = currentStaff?.role, staffNo = currentStaff?.staff_no) {
@@ -1922,11 +1985,15 @@ async function getClientIp() {
 async function logSystemEvent(action, comment, options = {}) {
   try {
     const ip = await getClientIp();
-    const commentWithIp = `${comment} [IP:${ip}]`;
+    const previewing = isPreviewingRole() && !options.actorName;
+    const effectiveComment = previewing
+      ? `${comment}（管理員預覽：${currentStaff?.name || ''}/${currentStaff?.staff_no || ''}）`
+      : comment;
+    const commentWithIp = `${effectiveComment} [IP:${ip}]`;
     await sb.from('approval_logs').insert([{
       application_no: options.applicationNo || 'SYSTEM_ADMIN',
-      actor_name: options.actorName || currentStaff?.name || '系統管理員',
-      actor_role: options.actorRole || currentStaff?.role || 'ADMIN',
+      actor_name: options.actorName || (previewing ? realAdminStaff?.name : currentStaff?.name) || '系統管理員',
+      actor_role: options.actorRole || (previewing ? 'ADMIN' : currentStaff?.role) || 'ADMIN',
       action,
       comment: commentWithIp
     }]);
@@ -2018,8 +2085,9 @@ async function handleGoogleLogin() {
 }
 
 async function handleLogout() {
-  const logoutAcc = currentStaff?.staff_no || '-';
-  const logoutEmail = currentStaff?.email ? `｜信箱：${currentStaff.email}` : '';
+  const realActor = realAdminStaff || currentStaff;
+  const logoutAcc = realActor?.staff_no || '-';
+  const logoutEmail = realActor?.email ? `｜信箱：${realActor.email}` : '';
   await logAdminAction('LOGOUT', `登出成功（帳號：${logoutAcc}${logoutEmail}）`);
   const token = getSessionToken();
   if (token) {
@@ -2028,6 +2096,7 @@ async function handleLogout() {
   try { await sb.auth.signOut(); } catch (e) {}
   setSessionToken('');
   localStorage.removeItem('meritflow_staff');
+  realAdminStaff = null;
   currentStaff = null;
   if (window.location.hash) {
     history.replaceState(null, '', window.location.pathname);
@@ -2138,6 +2207,10 @@ function bindAdminLoginEvents() {
 }
 
 function showAuth() {
+  realAdminStaff = null;
+  document.getElementById('rolePreviewBanner')?.classList.add('hidden');
+  document.getElementById('btnRolePreview')?.classList.add('hidden');
+  document.getElementById('rolePreviewModal')?.classList.add('hidden');
   const showAdmin = isAdminLoginHash();
   document.getElementById('authCard')?.classList.toggle('hidden', showAdmin);
   document.getElementById('adminAuthCard')?.classList.toggle('hidden', !showAdmin);
@@ -2153,6 +2226,245 @@ function showAuth() {
       else pwdEl?.focus();
     }, 40);
   }
+}
+
+function getStaffTeachingSummary(st) {
+  if (!st || !allCourseAssignments.length) return { tutorClasses: [], subjectClasses: [] };
+  const staffNo = String(st.staff_no || '').trim().toLowerCase();
+  const staffEmail = String(st.email || '').trim().toLowerCase();
+  const staffName = String(st.name || '').trim();
+  const tutorSet = new Set();
+  const subjectSet = new Set();
+  allCourseAssignments.forEach(ca => {
+    const cls = String(ca.class_name || '').trim();
+    if (!cls) return;
+    const tName = String(ca.teacher_name || '').trim();
+    const tEmail = String(ca.teacher_email || '').trim().toLowerCase();
+    const emailCode = extractStaffCode(tEmail);
+    const isMatch = emailCode
+      ? Boolean((staffNo && emailCode === staffNo) || (staffEmail && tEmail === staffEmail))
+      : Boolean(staffName && areTeacherNamesEquivalent(tName, staffName));
+    if (!isMatch) return;
+    if (String(ca.subject_name || '').trim() === '導師') {
+      tutorSet.add(cls);
+    } else {
+      subjectSet.add(cls);
+    }
+  });
+  const cmp = (a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true });
+  return {
+    tutorClasses: [...tutorSet].sort(cmp),
+    subjectClasses: [...subjectSet].sort(cmp)
+  };
+}
+
+function updateRolePreviewBanner() {
+  const banner = document.getElementById('rolePreviewBanner');
+  const textEl = document.getElementById('rolePreviewBannerText');
+  if (!banner) return;
+  if (!isPreviewingRole() || !currentStaff) {
+    banner.classList.add('hidden');
+    return;
+  }
+  const roleLabel = ROLE_META_MAP[currentStaff.role]?.label || '一般教師';
+  const summary = getStaffTeachingSummary(currentStaff);
+  const parts = [];
+  if (summary.tutorClasses.length) parts.push(`導師 ${summary.tutorClasses.join('、')}`);
+  if (summary.subjectClasses.length) parts.push(`配課 ${summary.subjectClasses.length} 班`);
+  const extra = parts.length ? `｜${parts.join('・')}` : '';
+  if (textEl) {
+    textEl.innerText = `${currentStaff.name} (${currentStaff.staff_no})｜${roleLabel}${extra}`;
+  }
+  banner.classList.remove('hidden');
+}
+
+function updateRolePreviewFilterButtons() {
+  const bar = document.getElementById('rolePreviewFilterBar');
+  if (!bar) return;
+  bar.querySelectorAll('button[data-filter]').forEach(btn => {
+    const active = btn.dataset.filter === rolePreviewFilter;
+    btn.className = active
+      ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white'
+      : 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+  });
+}
+
+function setRolePreviewFilter(filterKey) {
+  rolePreviewFilter = filterKey || 'all';
+  updateRolePreviewFilterButtons();
+  renderRolePreviewList();
+}
+
+async function openRolePreviewModal() {
+  if (!isRealSysAdmin()) return;
+  const modal = document.getElementById('rolePreviewModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  document.getElementById('btnRolePreviewModalExit')?.classList.toggle('hidden', !isPreviewingRole());
+  const searchEl = document.getElementById('rolePreviewSearch');
+  if (searchEl) searchEl.value = '';
+  rolePreviewFilter = 'all';
+  updateRolePreviewFilterButtons();
+  const listEl = document.getElementById('rolePreviewList');
+  if (!allStaffs.length || !allCourseAssignments.length) {
+    if (listEl) {
+      listEl.innerHTML = '<div class="py-10 text-center text-xs text-slate-500 font-bold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> 載入教職員與配課名單中...</div>';
+    }
+    const tasks = [];
+    if (!allStaffs.length) tasks.push(loadStaffs());
+    if (!allCourseAssignments.length) tasks.push(loadCourseAssignments());
+    await Promise.all(tasks);
+  }
+  renderRolePreviewList();
+  setTimeout(() => searchEl?.focus(), 40);
+}
+
+function closeRolePreviewModal() {
+  document.getElementById('rolePreviewModal')?.classList.add('hidden');
+}
+
+function renderRolePreviewList() {
+  const listEl = document.getElementById('rolePreviewList');
+  const countEl = document.getElementById('rolePreviewCount');
+  if (!listEl) return;
+  const kwRaw = String(document.getElementById('rolePreviewSearch')?.value || '').trim();
+  const kw = kwRaw.toLowerCase();
+
+  const items = (allStaffs || []).map(st => {
+    const stRole = normalizeStaffRole(st.role, st.staff_no);
+    const summary = getStaffTeachingSummary(st);
+    return { st, stRole, summary };
+  }).filter(({ st, stRole, summary }) => {
+    if (rolePreviewFilter === 'tutor' && !summary.tutorClasses.length) return false;
+    if (rolePreviewFilter === 'course' && !summary.subjectClasses.length) return false;
+    if (rolePreviewFilter === 'clerk' && stRole !== 'CLERK') return false;
+    if (rolePreviewFilter === 'teacher' && stRole !== 'TEACHER') return false;
+    if (!kw) return true;
+    const staffNo = String(st.staff_no || '').toLowerCase();
+    const email = String(st.email || '').toLowerCase();
+    const nameMatch = matchesTeacherSearch(st.name, kw);
+    const clsMatch = summary.tutorClasses.some(c => c.toLowerCase().includes(kw)) ||
+      summary.subjectClasses.some(c => c.toLowerCase().includes(kw));
+    return staffNo.includes(kw) || email.includes(kw) || nameMatch || clsMatch;
+  }).sort((a, b) => {
+    const aHasTutor = a.summary.tutorClasses.length > 0;
+    const bHasTutor = b.summary.tutorClasses.length > 0;
+    if (aHasTutor !== bHasTutor) return aHasTutor ? -1 : 1;
+    if (aHasTutor && bHasTutor) {
+      const c = a.summary.tutorClasses[0].localeCompare(b.summary.tutorClasses[0], 'zh-Hant', { numeric: true });
+      if (c !== 0) return c;
+    }
+    const rank = r => (r === 'CLERK' ? 0 : (r === 'ADMIN' ? 2 : 1));
+    const aIsClerk = a.stRole === 'CLERK';
+    const bIsClerk = b.stRole === 'CLERK';
+    if (aIsClerk !== bIsClerk) return aIsClerk ? -1 : 1;
+    const aHasCourse = a.summary.subjectClasses.length > 0;
+    const bHasCourse = b.summary.subjectClasses.length > 0;
+    if (aHasCourse !== bHasCourse) return aHasCourse ? -1 : 1;
+    const rk = rank(a.stRole) - rank(b.stRole);
+    if (rk !== 0) return rk;
+    return String(a.st.staff_no || '').localeCompare(String(b.st.staff_no || ''), 'en', { numeric: true });
+  });
+
+  if (countEl) countEl.innerText = `共 ${items.length} 位`;
+
+  if (!items.length) {
+    listEl.innerHTML = '<div class="py-10 text-center text-xs text-slate-400 font-bold">找不到符合條件的教職員</div>';
+    return;
+  }
+
+  listEl.innerHTML = items.map(({ st, stRole, summary }) => {
+    const safeNo = escapeHtml(st.staff_no || '');
+    const jsNo = escapeHtml(JSON.stringify(String(st.staff_no || '')));
+    const roleLabel = ROLE_META_MAP[stRole]?.label || '一般教師';
+    const roleBadgeCls = stRole === 'ADMIN'
+      ? 'bg-purple-100 text-purple-800 border-purple-200'
+      : (stRole === 'CLERK'
+        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        : 'bg-slate-100 text-slate-700 border-slate-200');
+    const isCurrentPreview = isPreviewingRole() && String(currentStaff?.staff_no || '').toLowerCase() === String(st.staff_no || '').toLowerCase();
+    const tutorBadge = summary.tutorClasses.length
+      ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">導師 ${escapeHtml(summary.tutorClasses.join('、'))}</span>`
+      : '';
+    const courseBadge = summary.subjectClasses.length
+      ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">配課 ${summary.subjectClasses.length} 班</span>`
+      : '';
+    const currentBadge = isCurrentPreview
+      ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black">檢視中</span>'
+      : '';
+    const buttonsHtml = stRole === 'TEACHER'
+      ? `<button type="button" onclick="startRolePreview(${jsNo}, 'TEACHER')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition cursor-pointer whitespace-nowrap">切換檢視</button>`
+      : `<button type="button" onclick="startRolePreview(${jsNo}, '${stRole}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition cursor-pointer whitespace-nowrap">依原身分檢視</button>
+         <button type="button" onclick="startRolePreview(${jsNo}, 'TEACHER')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap">以教師身分</button>`;
+    return `
+      <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-amber-50/40 transition">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-black text-slate-900">${escapeHtml(st.name || '')}</span>
+            <span class="text-[11px] font-mono font-bold text-slate-500">${safeNo}</span>
+            <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${roleBadgeCls}">${escapeHtml(roleLabel)}</span>
+            ${tutorBadge}${courseBadge}${currentBadge}
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">${buttonsHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function closeAllOverlayModalsForPreview() {
+  closeRolePreviewModal();
+  if (typeof closeRewardFormModal === 'function') closeRewardFormModal(false);
+  if (typeof closeMode2FormModal === 'function') closeMode2FormModal(false);
+  if (typeof closeMode3WizardModal === 'function') closeMode3WizardModal(false);
+  if (typeof closeAppDetailModal === 'function') closeAppDetailModal(false);
+  if (typeof closeAssistantSheetPrintModal === 'function') closeAssistantSheetPrintModal();
+}
+
+function resetPreviewTransientState() {
+  pickerInitializedForStaff = '';
+  selectedPickerClass = '';
+  studentModalGradeFilter = 'all';
+  editingApplicationNo = null;
+  if (typeof updateEditingBannersUI === 'function') updateEditingBannersUI();
+}
+
+function startRolePreview(staffNo, overrideRole = '') {
+  if (!isRealSysAdmin()) return;
+  const code = String(staffNo || '').trim().toLowerCase();
+  const target = (allStaffs || []).find(st => String(st.staff_no || '').trim().toLowerCase() === code);
+  if (!target) {
+    alert('找不到該教職員資料！');
+    return;
+  }
+  if (!realAdminStaff) {
+    realAdminStaff = { ...currentStaff };
+  }
+  const previewRole = overrideRole
+    ? normalizeStaffRole(overrideRole, '')
+    : normalizeStaffRole(target.role, target.staff_no);
+  closeAllOverlayModalsForPreview();
+  resetPreviewTransientState();
+  currentStaff = {
+    staff_no: target.staff_no,
+    name: target.name,
+    email: target.email || `${target.staff_no}@sshs.tc.edu.tw`,
+    role: previewRole,
+    auth_method: 'preview'
+  };
+  history.replaceState(null, '', window.location.pathname + '#menu');
+  renderDashboard();
+  switchTab('menu', false);
+}
+
+function exitRolePreview() {
+  if (!realAdminStaff) return;
+  closeAllOverlayModalsForPreview();
+  resetPreviewTransientState();
+  currentStaff = { ...realAdminStaff };
+  realAdminStaff = null;
+  renderDashboard();
+  switchTab('admin', true);
 }
 
 function renderDashboard() {
@@ -2186,7 +2498,9 @@ function renderDashboard() {
   const sysAdmin = isSysAdmin();
   const officeStaff = isOfficeStaff();
   const isPasswordSuperAdmin = String(currentStaff.staff_no || '').toLowerCase() === 'admin' && currentStaff.auth_method !== 'google';
-  document.getElementById('btnChangeMyPassword')?.classList.toggle('hidden', !isPasswordSuperAdmin);
+  document.getElementById('btnRolePreview')?.classList.toggle('hidden', !isRealSysAdmin());
+  document.getElementById('btnChangeMyPassword')?.classList.toggle('hidden', !isPasswordSuperAdmin || isPreviewingRole());
+  updateRolePreviewBanner();
 
   const statusBadge = document.getElementById('systemStatusBadge');
   if (statusBadge && systemConnectionOk === true) {
@@ -2235,8 +2549,12 @@ function renderDashboard() {
   loadCourseAssignments();
   loadRules();
   loadStudents();
-  if (sysAdmin) loadStaffs();
-  else allStaffs = [];
+  if (isRealSysAdmin()) {
+    if (sysAdmin || !allStaffs.length) loadStaffs();
+  } else {
+    allStaffs = [];
+  }
+  if (typeof refreshStudentPickerAfterLoad === 'function') refreshStudentPickerAfterLoad();
   if (typeof renderHomeRecentDashboard === 'function') renderHomeRecentDashboard();
   if (typeof loadRecords === 'function') loadRecords();
 }
@@ -2250,13 +2568,13 @@ function updateProposerDisplay() {
 function switchTab(tabKey, updateHash = true) {
   const sysAdmin = isSysAdmin();
   if (tabKey === 'logs' && !sysAdmin) {
-    logSystemEvent('ACCESS_DENIED', '嘗試存取受限分頁「操作紀錄」遭阻擋');
+    if (!isPreviewingRole()) logSystemEvent('ACCESS_DENIED', '嘗試存取受限分頁「操作紀錄」遭阻擋');
     alert('權限不足：操作紀錄僅限系統管理員存取！');
     if (updateHash && !isHandlingHashChange) window.location.hash = '#menu';
     return;
   }
   if (tabKey === 'admin' && !sysAdmin) {
-    logSystemEvent('ACCESS_DENIED', `嘗試存取受限分頁「${tabKey}」遭阻擋`);
+    if (!isPreviewingRole()) logSystemEvent('ACCESS_DENIED', `嘗試存取受限分頁「${tabKey}」遭阻擋`);
     alert('權限不足：系統資料管理僅限系統管理員存取！');
     if (updateHash && !isHandlingHashChange) window.location.hash = '#menu';
     return;
@@ -2334,7 +2652,7 @@ async function resolveAndApplyRoute() {
       switchTab('records', false);
     } else if (mainRoute === 'logs') {
       if (!isSysAdmin()) {
-        logSystemEvent('ACCESS_DENIED', '嘗試透過網址存取「操作紀錄 (#logs)」遭阻擋');
+        if (!isPreviewingRole()) logSystemEvent('ACCESS_DENIED', '嘗試透過網址存取「操作紀錄 (#logs)」遭阻擋');
         alert('權限不足：操作紀錄僅限系統管理員存取！');
         window.location.hash = '#menu';
         switchTab('menu', false);
@@ -2349,7 +2667,7 @@ async function resolveAndApplyRoute() {
       }
     } else if (mainRoute === 'admins') {
       if (!isSysAdmin()) {
-        logSystemEvent('ACCESS_DENIED', '嘗試透過網址存取「教職員與權限管理 (#admins)」遭阻擋');
+        if (!isPreviewingRole()) logSystemEvent('ACCESS_DENIED', '嘗試透過網址存取「教職員與權限管理 (#admins)」遭阻擋');
         alert('權限不足：教職員與權限管理僅限系統管理員存取！');
         window.location.hash = '#menu';
         switchTab('menu', false);
@@ -2359,7 +2677,7 @@ async function resolveAndApplyRoute() {
       if (typeof switchAdminDataTab === 'function') switchAdminDataTab('staffs', false);
     } else if (mainRoute === 'admin') {
       if (!isSysAdmin()) {
-        logSystemEvent('ACCESS_DENIED', '嘗試透過網址存取「系統資料管理 (#admin)」遭阻擋');
+        if (!isPreviewingRole()) logSystemEvent('ACCESS_DENIED', '嘗試透過網址存取「系統資料管理 (#admin)」遭阻擋');
         alert('權限不足：系統資料管理僅限系統管理員存取！');
         window.location.hash = '#menu';
         switchTab('menu', false);
@@ -2733,6 +3051,10 @@ async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows
   const existingGroup = isEditing ? groupedApplications[appNo] : null;
   const effectiveProposer = existingGroup?.proposer_name || getEffectiveProposerName();
   const effectiveStaffNo = existingGroup?.proposer_staff_no || currentStaff?.staff_no || '';
+  if (isPreviewingRole()) {
+    const ok = confirm(`目前為「管理員預覽視角」模式（${effectiveProposer} ${effectiveStaffNo}）。\n\n提醒：繼續送出會將此筆測試案件真實寫入資料庫（測試完可於後台刪除）。\n確定要繼續送出嗎？`);
+    if (!ok) return { ok: false, cancelled: true };
+  }
   const effectiveStatus = isApplicationLocked(existingGroup) ? 'LOCKED' : 'SUBMITTED';
 
   const enrichedRows = recordRows.map(r => {
@@ -3410,6 +3732,7 @@ function bindMode1FormEvent() {
         logActionText: `一般獎懲（日期：${eventDateInput}｜條款：${rule ? `[${rule.code}] ${rule.level}${pointsVal}次` : ruleCode}｜共 ${selectedStudents.length} 人｜事由：${customReasonText}｜學生：${studentPreview}）`
       });
       if (!res.ok) {
+        if (res.cancelled) return;
         alert(`提報失敗：${res.error?.message || '寫入失敗'}`);
         return;
       }
@@ -3779,6 +4102,7 @@ async function submitMode2Application() {
       logActionText: `個別獎懲（日期：${defaultDate}｜共 ${selectedList.length} 人${proposedNote ? `｜擬辦：${proposedNote}` : ''}｜學生：${mode2DetailPreview}）`
     });
     if (!res.ok) {
+      if (res.cancelled) return;
       alert(`模式 2 送出失敗：${res.error?.message || '寫入失敗'}`);
       return;
     }
@@ -4524,6 +4848,7 @@ async function submitMode3Application() {
       logActionText: `幹部與小老師（班級：${className}班｜共 ${items.length} 筆｜幹部 ${cadreCnt} 人、小老師 ${asstCnt} 人｜敘獎 ${meritCnt} 筆、服務時數 ${svcCnt} 筆${noMeritCnt ? `、不獎懲 ${noMeritCnt} 筆` : ''}）`
     });
     if (!res.ok) {
+      if (res.cancelled) return;
       return alert('送出模式 3 失敗：' + (res.error?.message || '寫入失敗'));
     }
 
