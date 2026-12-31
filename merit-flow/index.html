@@ -1184,6 +1184,8 @@ let currentEditingItem = null;
 let isForcePasswordSetup = false;
 let editingApplicationNo = null;
 let isSubmittingApplication = false;
+let isSavingApplication = false;
+const activeActionLocks = new Set();
 let selectedExportAppSet = new Set();
 let mode3ExistingClassRoleMap = {};
 let mode3ExistingRolesReqSeq = 0;
@@ -2153,10 +2155,6 @@ function bindAdminLoginEvents() {
       return;
     }
     if (cleanAccount !== 'admin') {
-      await logSystemEvent('LOGIN_FAILED', `嘗試以非最高管理員帳號「${cleanAccount}」登入管理員專屬入口`, {
-        actorName: cleanAccount,
-        actorRole: 'GUEST'
-      });
       alert('此專屬入口僅限最高管理員帳號（admin）登入！一般教職員請使用學校 Google 帳號登入。');
       resetBtn();
       return;
@@ -2959,10 +2957,14 @@ async function initApp() {
         try { await sb.auth.signOut(); } catch (e) {}
         history.replaceState(null, '', window.location.pathname);
         if (gRes?.reason === 'INVALID_DOMAIN') {
-          await logSystemEvent('LOGIN_FAILED', `登入失敗（信箱：${gRes.email || '-'}｜非學校網域帳號）`, { actorName: gRes.email || '訪客', actorRole: 'GUEST' });
+          if (!gRes?.logged_by_server) {
+            try { await logSystemEvent('LOGIN_FAILED', `登入失敗（信箱：${gRes.email || '-'}｜非學校網域帳號）`, { actorName: gRes.email || '訪客', actorRole: 'GUEST' }); } catch (e) {}
+          }
           alert(`請使用學校帳號（@sshs.tc.edu.tw）登入！目前登入信箱為：${gRes.email || ''}`);
         } else if (gRes?.reason === 'NOT_IN_WHITELIST') {
-          await logSystemEvent('LOGIN_FAILED', `登入失敗（信箱：${gRes.email || '-'}｜未建檔於教職員名冊）`, { actorName: gRes.email || '訪客', actorRole: 'GUEST' });
+          if (!gRes?.logged_by_server) {
+            try { await logSystemEvent('LOGIN_FAILED', `登入失敗（信箱：${gRes.email || '-'}｜未建檔於教職員名冊）`, { actorName: gRes.email || '訪客', actorRole: 'GUEST' }); } catch (e) {}
+          }
           alert(`您的信箱（${gRes.email || ''}）尚未建檔於系統「教職員名冊」中，請聯繫學務處／系統管理員建檔後再登入。`);
         } else if (gErr) {
           alert(`Google 白名單驗證失敗：${gErr.message}`);
@@ -3060,109 +3062,250 @@ function cancelEditingApplication() {
   }
 }
 
+function sanitizeSpreadsheetCell(val) {
+  if (typeof val === 'string' && /^[\t\r\n]*[=+\-@]/.test(val)) {
+    return `'${val}`;
+  }
+  return val;
+}
+
+function createSafeJsonSheet(rows) {
+  const safeRows = (rows || []).map(row => {
+    if (!row || typeof row !== 'object') return row;
+    const out = {};
+    for (const key of Object.keys(row)) {
+      out[key] = sanitizeSpreadsheetCell(row[key]);
+    }
+    return out;
+  });
+  return XLSX.utils.json_to_sheet(safeRows);
+}
+
 async function saveApplicationAndRecords({ appNo, isEditing, appMeta, recordRows, logActionText }) {
-  const existingGroup = isEditing ? groupedApplications[appNo] : null;
-  const effectiveProposer = existingGroup?.proposer_name || getEffectiveProposerName();
-  const effectiveStaffNo = existingGroup?.proposer_staff_no || currentStaff?.staff_no || '';
-  if (isPreviewingRole()) {
-    const ok = confirm(`目前為「管理員預覽視角」模式（${effectiveProposer} ${effectiveStaffNo}）。\n\n提醒：繼續送出會將此筆測試案件真實寫入資料庫（測試完可於後台刪除）。\n確定要繼續送出嗎？`);
-    if (!ok) return { ok: false, cancelled: true };
+  if (isSavingApplication) {
+    return { ok: false, busy: true, error: { message: '資料正在送出處理中，請勿重複點擊！' } };
   }
-  const resolvedAppNo = (!isEditing && !appNo) ? await acquireUniqueApplicationNo() : appNo;
-  const syncedCreatedAt = isEditing
-    ? (existingGroup?.created_at || deriveTaipeiIsoFromAppNo(resolvedAppNo) || null)
-    : (deriveTaipeiIsoFromAppNo(resolvedAppNo) || new Date().toISOString());
-  const effectiveStatus = isApplicationLocked(existingGroup) ? 'LOCKED' : 'SUBMITTED';
-
-  const enrichedRows = recordRows.map(r => {
-    const stu = resolveRecordStudentInfo(r);
-    const row = {
-      ...r,
-      application_no: resolvedAppNo,
-      proposer_name: effectiveProposer,
-      status: effectiveStatus,
-      student_name: stu.name || null,
-      student_class: stu.class_name || null,
-      student_seat: parseInt(stu.seat_no, 10) || null
-    };
-    if (syncedCreatedAt) row.created_at = syncedCreatedAt;
-    return row;
-  });
-
-  if (isEditing) {
-    const { error: delErr } = await sb.from('merit_records').delete().eq('application_no', resolvedAppNo);
-    if (delErr) return { ok: false, error: delErr };
-  }
-
-  let { error: insErr } = await sb.from('merit_records').insert(enrichedRows);
-  if (insErr && /student_name|student_class|student_seat|column/i.test(insErr.message || '')) {
-    const legacyRows = enrichedRows.map(({ student_name, student_class, student_seat, ...rest }) => rest);
-    const retry = await sb.from('merit_records').insert(legacyRows);
-    insErr = retry.error;
-  }
-  if (insErr) return { ok: false, error: insErr };
-
+  isSavingApplication = true;
   try {
-    const appPayload = {
-      application_no: resolvedAppNo,
-      school_year: appMeta.schoolYear,
-      semester: appMeta.semester,
-      semester_code: appMeta.semesterCode,
-      event_date: appMeta.eventDate,
-      category: appMeta.category,
-      rule_code: appMeta.ruleCode,
-      custom_reason: appMeta.customReason,
-      proposer_name: effectiveProposer,
-      proposer_staff_no: effectiveStaffNo,
-      status: effectiveStatus,
-      student_count: enrichedRows.length
-    };
-    if (isEditing) {
-      const { data: updRows, error: updErr } = await sb
-        .from('merit_applications')
-        .update(appPayload)
-        .eq('application_no', resolvedAppNo)
-        .select('application_no');
-      if (updErr) {
-        console.warn('merit_applications update warning:', updErr);
-      } else if (!updRows || updRows.length === 0) {
-        const insertPayload = syncedCreatedAt ? { ...appPayload, created_at: syncedCreatedAt } : appPayload;
-        const { error: insAppErr } = await sb.from('merit_applications').insert(insertPayload);
-        if (insAppErr) console.warn('merit_applications insert fallback warning:', insAppErr);
+    const existingGroup = isEditing ? groupedApplications[appNo] : null;
+    const effectiveProposer = existingGroup?.proposer_name || getEffectiveProposerName();
+    const effectiveStaffNo = existingGroup?.proposer_staff_no || currentStaff?.staff_no || '';
+    if (isPreviewingRole()) {
+      const ok = confirm(`目前為「管理員預覽視角」模式（${effectiveProposer} ${effectiveStaffNo}）。\n\n提醒：繼續送出會將此筆測試案件真實寫入資料庫（測試完可於後台刪除）。\n確定要繼續送出嗎？`);
+      if (!ok) return { ok: false, cancelled: true };
+    }
+    let resolvedAppNo = (!isEditing && !appNo) ? await acquireUniqueApplicationNo() : appNo;
+    let syncedCreatedAt = isEditing
+      ? (existingGroup?.created_at || deriveTaipeiIsoFromAppNo(resolvedAppNo) || null)
+      : (deriveTaipeiIsoFromAppNo(resolvedAppNo) || new Date().toISOString());
+    const effectiveStatus = isApplicationLocked(existingGroup) ? 'LOCKED' : 'SUBMITTED';
+
+    const enrichedRows = (recordRows || []).map(r => {
+      const stu = resolveRecordStudentInfo(r);
+      const isNoMerit = r.rule_code === 'NO_MERIT';
+      const safePoints = isNoMerit ? 0 : Math.min(8, Math.max(1, parseInt(r.points, 10) || 1));
+      const row = {
+        ...r,
+        points: safePoints,
+        application_no: resolvedAppNo,
+        proposer_name: effectiveProposer,
+        status: effectiveStatus,
+        student_name: stu.name || null,
+        student_class: stu.class_name || null,
+        student_seat: parseInt(stu.seat_no, 10) || null
+      };
+      if (syncedCreatedAt) row.created_at = syncedCreatedAt;
+      return row;
+    });
+
+    let usedAtomicRpc = false;
+    try {
+      const { data: rpcRes, error: rpcErr } = await sb.rpc('meritflow_save_application', {
+        p_is_editing: Boolean(isEditing),
+        p_app_no: isEditing ? resolvedAppNo : (resolvedAppNo || ''),
+        p_app_meta: {
+          ...appMeta,
+          proposerName: effectiveProposer,
+          proposerStaffNo: effectiveStaffNo
+        },
+        p_records: enrichedRows,
+        p_synced_created_at: syncedCreatedAt
+      });
+      if (!rpcErr && rpcRes) {
+        if (!rpcRes.ok) {
+          return { ok: false, error: { message: rpcRes.message || rpcRes.reason || '資料庫儲存驗證未通過' } };
+        }
+        if (rpcRes.app_no) resolvedAppNo = rpcRes.app_no;
+        usedAtomicRpc = true;
+      } else if (rpcErr) {
+        const errCode = String(rpcErr.code || '');
+        const errMsg = String(rpcErr.message || '');
+        const rpcMissing = errCode === 'PGRST202' || errCode === '42883' || /Could not find the function|does not exist/i.test(errMsg);
+        if (!rpcMissing) {
+          return { ok: false, error: rpcErr };
+        }
       }
-    } else {
-      const insertPayload = syncedCreatedAt ? { ...appPayload, created_at: syncedCreatedAt } : appPayload;
-      const { error: insAppErr } = await sb.from('merit_applications').insert(insertPayload);
-      if (insAppErr) console.warn('merit_applications insert warning:', insAppErr);
+    } catch (rpcCatchErr) {
+      const catchMsg = String(rpcCatchErr?.message || '');
+      const rpcMissing = /Could not find the function|does not exist|PGRST202|42883/i.test(catchMsg);
+      if (!rpcMissing) {
+        return { ok: false, error: rpcCatchErr };
+      }
     }
-  } catch (err) {
-    console.warn('merit_applications upsert skipped:', err);
-  }
 
-  const editDiffParts = [];
-  if (isEditing && existingGroup) {
-    const oldCnt = (existingGroup.records || []).length;
-    if (oldCnt !== enrichedRows.length) editDiffParts.push(`筆數 ${oldCnt} → ${enrichedRows.length} 筆`);
-    const oldDate = existingGroup.event_date || '';
-    if (oldDate && appMeta.eventDate && oldDate !== appMeta.eventDate) editDiffParts.push(`日期 ${oldDate} → ${appMeta.eventDate}`);
-    const oldRule = existingGroup.rule_code || '';
-    if (oldRule && appMeta.ruleCode && oldRule !== appMeta.ruleCode && oldRule !== 'MULTI' && appMeta.ruleCode !== 'MULTI') {
-      editDiffParts.push(`條款 ${oldRule} → ${appMeta.ruleCode}`);
-    }
-    const oldReason = String(existingGroup.custom_reason || '').trim();
-    const newReason = String(appMeta.customReason || '').trim();
-    if (oldReason && newReason && oldReason !== newReason && appMeta.category === 'GENERAL') {
-      editDiffParts.push(`事由「${oldReason.slice(0, 20)}」→「${newReason.slice(0, 20)}」`);
-    }
-  }
-  const finalLogText = isEditing
-    ? `修改原申請單【${resolvedAppNo}】：${logActionText}${editDiffParts.length ? `｜變更：${editDiffParts.join('、')}` : ''}`
-    : logActionText;
+    if (!usedAtomicRpc) {
+      if (isEditing) {
+        let backupRows = [];
+        try {
+          const { data: oldRows } = await sb
+            .from('merit_records')
+            .select('student_no,rule_code,article_num,category,custom_reason,proposer_name,status,created_at,application_no,event_date,semester_code,points,student_name,student_class,student_seat')
+            .eq('application_no', resolvedAppNo);
+          if (Array.isArray(oldRows)) backupRows = oldRows;
+        } catch (snapErr) {}
 
-  await logSystemEvent(isEditing ? 'EDIT' : 'SUBMIT', finalLogText, {
-    applicationNo: resolvedAppNo
-  });
-  return { ok: true, appNo: resolvedAppNo };
+        const { error: delErr } = await sb.from('merit_records').delete().eq('application_no', resolvedAppNo);
+        if (delErr) return { ok: false, error: delErr };
+
+        let { error: insErr } = await sb.from('merit_records').insert(enrichedRows);
+        if (insErr && /student_name|student_class|student_seat|column/i.test(insErr.message || '')) {
+          const legacyRows = enrichedRows.map(({ student_name, student_class, student_seat, ...rest }) => rest);
+          const retry = await sb.from('merit_records').insert(legacyRows);
+          insErr = retry.error;
+        }
+        if (insErr) {
+          if (backupRows.length) {
+            try {
+              const restoreRes = await sb.from('merit_records').insert(backupRows);
+              if (restoreRes?.error && /student_name|student_class|student_seat|column/i.test(restoreRes.error.message || '')) {
+                const legacyBackup = backupRows.map(({ student_name, student_class, student_seat, ...rest }) => rest);
+                await sb.from('merit_records').insert(legacyBackup);
+              }
+            } catch (restoreErr) {
+              console.warn('merit_records rollback restore warning:', restoreErr);
+            }
+          }
+          return { ok: false, error: insErr };
+        }
+
+        try {
+          const appPayload = {
+            application_no: resolvedAppNo,
+            school_year: appMeta.schoolYear,
+            semester: appMeta.semester,
+            semester_code: appMeta.semesterCode,
+            event_date: appMeta.eventDate,
+            category: appMeta.category,
+            rule_code: appMeta.ruleCode,
+            custom_reason: appMeta.customReason,
+            proposer_name: effectiveProposer,
+            proposer_staff_no: effectiveStaffNo,
+            status: effectiveStatus,
+            student_count: enrichedRows.length
+          };
+          const { data: updRows, error: updErr } = await sb
+            .from('merit_applications')
+            .update(appPayload)
+            .eq('application_no', resolvedAppNo)
+            .select('application_no');
+          if (updErr) {
+            console.warn('merit_applications update warning:', updErr);
+          } else if (!updRows || updRows.length === 0) {
+            const insertPayload = syncedCreatedAt ? { ...appPayload, created_at: syncedCreatedAt } : appPayload;
+            const { error: insAppErr } = await sb.from('merit_applications').insert(insertPayload);
+            if (insAppErr) console.warn('merit_applications insert fallback warning:', insAppErr);
+          }
+        } catch (err) {
+          console.warn('merit_applications upsert skipped:', err);
+        }
+      } else {
+        let appInserted = false;
+        let lastAppErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          if (attempt > 0) {
+            const baseNo = await acquireUniqueApplicationNo();
+            const bumped = new Date(Date.now() + 8 * 3600000 + attempt * 1000);
+            const bumpedNo = `${String(bumped.getUTCMonth() + 1).padStart(2, '0')}${String(bumped.getUTCDate()).padStart(2, '0')}${String(bumped.getUTCHours()).padStart(2, '0')}${String(bumped.getUTCMinutes()).padStart(2, '0')}${String(bumped.getUTCSeconds()).padStart(2, '0')}`;
+            resolvedAppNo = (baseNo && baseNo !== resolvedAppNo) ? baseNo : bumpedNo;
+            syncedCreatedAt = deriveTaipeiIsoFromAppNo(resolvedAppNo) || new Date().toISOString();
+          }
+          const appPayload = {
+            application_no: resolvedAppNo,
+            school_year: appMeta.schoolYear,
+            semester: appMeta.semester,
+            semester_code: appMeta.semesterCode,
+            event_date: appMeta.eventDate,
+            category: appMeta.category,
+            rule_code: appMeta.ruleCode,
+            custom_reason: appMeta.customReason,
+            proposer_name: effectiveProposer,
+            proposer_staff_no: effectiveStaffNo,
+            status: effectiveStatus,
+            student_count: enrichedRows.length
+          };
+          const insertPayload = syncedCreatedAt ? { ...appPayload, created_at: syncedCreatedAt } : appPayload;
+          const { error: insAppErr } = await sb.from('merit_applications').insert(insertPayload);
+          if (!insAppErr) {
+            appInserted = true;
+            break;
+          }
+          lastAppErr = insAppErr;
+          if (String(insAppErr.code || '') === '23505' || /duplicate key/i.test(insAppErr.message || '')) {
+            continue;
+          }
+          break;
+        }
+        if (!appInserted && lastAppErr && (String(lastAppErr.code || '') === '23505' || /duplicate key/i.test(lastAppErr.message || ''))) {
+          return { ok: false, error: { message: '申請單號併發衝突，請再試一次！' } };
+        }
+
+        const finalRows = enrichedRows.map(r => ({
+          ...r,
+          application_no: resolvedAppNo,
+          ...(syncedCreatedAt ? { created_at: syncedCreatedAt } : {})
+        }));
+        let { error: insErr } = await sb.from('merit_records').insert(finalRows);
+        if (insErr && /student_name|student_class|student_seat|column/i.test(insErr.message || '')) {
+          const legacyRows = finalRows.map(({ student_name, student_class, student_seat, ...rest }) => rest);
+          const retry = await sb.from('merit_records').insert(legacyRows);
+          insErr = retry.error;
+        }
+        if (insErr) {
+          if (appInserted) {
+            try { await sb.from('merit_applications').delete().eq('application_no', resolvedAppNo); } catch (cleanErr) {}
+          }
+          return { ok: false, error: insErr };
+        }
+      }
+    }
+
+    const editDiffParts = [];
+    if (isEditing && existingGroup) {
+      const oldCnt = (existingGroup.records || []).length;
+      if (oldCnt !== enrichedRows.length) editDiffParts.push(`筆數 ${oldCnt} → ${enrichedRows.length} 筆`);
+      const oldDate = existingGroup.event_date || '';
+      if (oldDate && appMeta.eventDate && oldDate !== appMeta.eventDate) editDiffParts.push(`日期 ${oldDate} → ${appMeta.eventDate}`);
+      const oldRule = existingGroup.rule_code || '';
+      if (oldRule && appMeta.ruleCode && oldRule !== appMeta.ruleCode && oldRule !== 'MULTI' && appMeta.ruleCode !== 'MULTI') {
+        editDiffParts.push(`條款 ${oldRule} → ${appMeta.ruleCode}`);
+      }
+      const oldReason = String(existingGroup.custom_reason || '').trim();
+      const newReason = String(appMeta.customReason || '').trim();
+      if (oldReason && newReason && oldReason !== newReason && appMeta.category === 'GENERAL') {
+        editDiffParts.push(`事由「${oldReason.slice(0, 20)}」→「${newReason.slice(0, 20)}」`);
+      }
+    }
+    const finalLogText = isEditing
+      ? `修改原申請單【${resolvedAppNo}】：${logActionText}${editDiffParts.length ? `｜變更：${editDiffParts.join('、')}` : ''}`
+      : logActionText;
+
+    await logSystemEvent(isEditing ? 'EDIT' : 'SUBMIT', finalLogText, {
+      applicationNo: resolvedAppNo
+    });
+    return { ok: true, appNo: resolvedAppNo };
+  } finally {
+    isSavingApplication = false;
+  }
 }
 
 function activateModeSubpage(paneId, hashTag, updateHash = true) {
@@ -5858,7 +6001,7 @@ function exportJuyaoExcel(appNo) {
   if (!rows.length) return alert('此單號無「高中部獎懲」資料可匯出巨耀格式！');
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '匯入巨耀');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(rows), '匯入巨耀');
   const outFile = `${appNo}s.xlsx`;
   XLSX.writeFile(wb, outFile);
   logSystemEvent('EXPORT_EXCEL', `匯出巨耀檔 ${outFile}（共 ${rows.length} 筆）`, { applicationNo: appNo });
@@ -5911,7 +6054,7 @@ function exportJuniorExcel(appNo) {
   if (!rows.length) return alert('此單號無「國中部獎懲」資料可匯出國中格式！');
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '匯入國中');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(rows), '匯入國中');
   const outFile = `${appNo}j.xlsx`;
   XLSX.writeFile(wb, outFile);
   logSystemEvent('EXPORT_EXCEL', `匯出國中檔 ${outFile}（共 ${rows.length} 筆）`, { applicationNo: appNo });
@@ -5942,7 +6085,7 @@ function exportServiceHoursExcel(appNo) {
   const acad = getAcademicInfo(group.event_date || group.created_at);
   const termTag = `${acad.schoolYear}(${acad.semester === 1 ? '上' : '下'}) ${clsName}`;
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '服務時數');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(rows), '服務時數');
   const outFile = `${termTag}服務時數${appNo}.xlsx`;
   XLSX.writeFile(wb, outFile);
   logSystemEvent('EXPORT_EXCEL', `匯出服務時數 ${outFile}（共 ${rows.length} 筆）`, { applicationNo: appNo });
@@ -6003,7 +6146,7 @@ function exportPortfolioExcelForApp(appNo) {
   const acad = getAcademicInfo(group.event_date || group.created_at);
   const fileName = `${acad.schoolYear}(${acad.semester === 1 ? '上' : '下'}) ${clsName}班幹部.xlsx`;
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '學檔幹部名單');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(rows), '學檔幹部名單');
   XLSX.writeFile(wb, fileName);
   logSystemEvent('EXPORT_EXCEL', `匯出學檔幹部名單 ${fileName}（共 ${rows.length} 筆）`, { applicationNo: appNo });
   markApplicationsExported([appNo], 'PORTFOLIO', { fileName });
@@ -6070,6 +6213,10 @@ async function markApplicationsExported(appNos, trackKey, extraMeta = {}) {
 
 async function exportSelectedOrUnexported(trackKey) {
   if (!isOfficeStaff()) return alert('權限不足！');
+  const lockKey = `export_${trackKey}`;
+  if (activeActionLocks.has(lockKey)) return;
+  activeActionLocks.add(lockKey);
+  try {
 
   const trackLabel = trackKey === 'MERIT' ? '獎懲清冊（高中巨耀＋國中）' : (trackKey === 'SERVICE' ? '服務時數（3欄）' : '高中學檔幹部（12欄）');
   const colMap = { MERIT: 'exported_merit_at', SERVICE: 'exported_service_at', PORTFOLIO: 'exported_portfolio_at' };
@@ -6127,9 +6274,9 @@ async function exportSelectedOrUnexported(trackKey) {
     if (!juyaoRows.length && !juniorRows.length) {
       return alert('所選申請單內無「高中巨耀」或「國中獎懲」紀錄可匯出！');
     }
-    if (juyaoRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(juyaoRows), '匯入巨耀');
-    if (juniorRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(juniorRows), '匯入國中');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), '總覽核對清冊');
+    if (juyaoRows.length) XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(juyaoRows), '匯入巨耀');
+    if (juniorRows.length) XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(juniorRows), '匯入國中');
+    XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(detailRows), '總覽核對清冊');
     exportedCount = juyaoRows.length + juniorRows.length;
     outFileName = `學務處獎懲匯出_${getLocalDateString()}.xlsx`;
     detailBreakdown = `高中巨耀 ${juyaoRows.length} 筆、國中 ${juniorRows.length} 筆`;
@@ -6137,7 +6284,7 @@ async function exportSelectedOrUnexported(trackKey) {
   } else if (trackKey === 'SERVICE') {
     const serviceRows = buildServiceHoursRows(sortedRecords);
     if (!serviceRows.length) return alert('所選申請單內無「服務時數」紀錄可匯出！');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(serviceRows), '服務時數');
+    XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(serviceRows), '服務時數');
     exportedCount = serviceRows.length;
     outFileName = `國中服務時數匯出_${getLocalDateString()}.xlsx`;
     XLSX.writeFile(wb, outFileName);
@@ -6145,7 +6292,7 @@ async function exportSelectedOrUnexported(trackKey) {
     const cadreSorted = sortRecordsForExcelExport(allTargetRecords);
     const portfolioRows = buildPortfolioCadreRows(cadreSorted, groupedApplications);
     if (!portfolioRows.length) return alert('所選申請單內無「高中部幹部／小老師」紀錄可匯出學習歷程檔案！');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(portfolioRows), '學檔班級幹部');
+    XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(portfolioRows), '學檔班級幹部');
     exportedCount = portfolioRows.length;
     outFileName = `高中學檔幹部名單_${getLocalDateString()}.xlsx`;
     XLSX.writeFile(wb, outFileName);
@@ -6156,6 +6303,9 @@ async function exportSelectedOrUnexported(trackKey) {
   await markApplicationsExported(targetNos, trackKey, { fileName: outFileName });
   selectedExportAppSet.clear();
   if (typeof updateClerkSelectedCountUI === 'function') updateClerkSelectedCountUI();
+  } finally {
+    activeActionLocks.delete(lockKey);
+  }
 }
 
 function getLocalExportFallbackMap() {
@@ -6956,6 +7106,8 @@ async function unlockApplication(appNo) {
 async function deleteApplication(targetAppNo) {
   const appNo = targetAppNo || currentViewingAppNo;
   if (!appNo) return;
+  const lockKey = `del_app_${appNo}`;
+  if (activeActionLocks.has(lockKey)) return;
   const group = groupedApplications[appNo];
   if (!group) return;
 
@@ -6968,25 +7120,30 @@ async function deleteApplication(targetAppNo) {
 
   if (!confirm(`⚠️ 確定要作廢並刪除申請單【${appNo}】嗎？\n\n此操作將一併移除該案下所有 ${group.records.length} 筆紀錄，且無法復原！`)) return;
 
-  const ids = group.records.map(r => r.id);
-  const { error } = await sb.from('merit_records').delete().in('id', ids);
-  if (error) return alert(`刪除失敗：${error.message}`);
-
+  activeActionLocks.add(lockKey);
   try {
-    await sb.from('merit_applications').delete().eq('application_no', appNo);
-  } catch (e) {}
+    const ids = group.records.map(r => r.id);
+    const { error } = await sb.from('merit_records').delete().in('id', ids);
+    if (error) return alert(`刪除失敗：${error.message}`);
 
-  clearLocalExportFallback(appNo);
-  selectedExportAppSet.delete(appNo);
+    try {
+      await sb.from('merit_applications').delete().eq('application_no', appNo);
+    } catch (e) {}
 
-  const delStuNames = group.records.slice(0, 3).map(r => {
-    const stu = resolveRecordStudentInfo(r);
-    return stu.name ? `${stu.class_name || ''}${stu.name}` : r.student_no;
-  }).join('、') + (group.records.length > 3 ? ` 等共 ${group.records.length} 位` : '');
+    clearLocalExportFallback(appNo);
+    selectedExportAppSet.delete(appNo);
 
-  await logSystemEvent('DELETE_APP', `刪除申請單（提報人：${group.proposer_name || '-'}｜共 ${group.records.length} 筆｜學生：${delStuNames}）`, { applicationNo: appNo });
-  if (currentViewingAppNo === appNo) closeAppDetailModal();
-  await loadRecords();
+    const delStuNames = group.records.slice(0, 3).map(r => {
+      const stu = resolveRecordStudentInfo(r);
+      return stu.name ? `${stu.class_name || ''}${stu.name}` : r.student_no;
+    }).join('、') + (group.records.length > 3 ? ` 等共 ${group.records.length} 位` : '');
+
+    await logSystemEvent('DELETE_APP', `刪除申請單（提報人：${group.proposer_name || '-'}｜共 ${group.records.length} 筆｜學生：${delStuNames}）`, { applicationNo: appNo });
+    if (currentViewingAppNo === appNo) closeAppDetailModal();
+    await loadRecords();
+  } finally {
+    activeActionLocks.delete(lockKey);
+  }
 }
 
 const ADMIN_TAB_NAMES = {
@@ -7093,15 +7250,26 @@ function resolveCourseStaffCode(ca) {
   return matched?.staff_no || extractStaffCode(matched?.email) || '';
 }
 
+function normalizeFullWidthAscii(str) {
+  return String(str || '').replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+}
+
 function normalizeStaffEmailInput(raw) {
-  const val = String(raw || '').trim().toLowerCase();
+  const val = normalizeFullWidthAscii(raw).replace(/\s+/g, '').toLowerCase();
   if (!val) return '';
-  return val.includes('@') ? val : `${val}@sshs.tc.edu.tw`;
+  if (val.includes('@')) {
+    const parts = val.split('@');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return '';
+    if (!/^[a-z0-9._-]+$/i.test(parts[0]) || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(parts[1])) return '';
+    return `${parts[0]}@${parts[1]}`;
+  }
+  if (!/^[a-z0-9._-]+$/i.test(val)) return '';
+  return `${val}@sshs.tc.edu.tw`;
 }
 
 function normalizeStaffIdentity(rawStaffNo, rawEmail) {
-  let idRaw = String(rawStaffNo || '').trim();
-  let mailRaw = String(rawEmail || '').trim().toLowerCase();
+  let idRaw = normalizeFullWidthAscii(rawStaffNo).replace(/\s+/g, '');
+  let mailRaw = normalizeFullWidthAscii(rawEmail).replace(/\s+/g, '').toLowerCase();
   if (idRaw.includes('@')) {
     if (!mailRaw) mailRaw = idRaw.toLowerCase();
     idRaw = idRaw.split('@')[0].trim();
@@ -7110,15 +7278,23 @@ function normalizeStaffIdentity(rawStaffNo, rawEmail) {
     idRaw = (mailRaw.includes('@') ? mailRaw.split('@')[0] : mailRaw).trim();
   }
   const staffNo = idRaw.toLowerCase();
+  if (staffNo && !/^[a-z0-9][a-z0-9._-]*$/i.test(staffNo)) {
+    return { staff_no: '', email: '' };
+  }
   const email = mailRaw ? normalizeStaffEmailInput(mailRaw) : (staffNo ? `${staffNo}@sshs.tc.edu.tw` : '');
+  if (!email) {
+    return { staff_no: '', email: '' };
+  }
   return { staff_no: staffNo, email };
 }
 
 function onAdminStaffNoChange(el) {
   if (!el || el.readOnly) return;
-  const raw = String(el.value || '').trim();
+  const raw = normalizeFullWidthAscii(el.value).replace(/\s+/g, '');
   if (raw.includes('@')) {
     el.value = raw.split('@')[0].trim().toLowerCase();
+  } else {
+    el.value = raw;
   }
 }
 
@@ -8027,7 +8203,10 @@ async function overwriteTableData(tableName, rows, keyCol, onConflictKey) {
 
 async function deleteAdminItem(type, keyId) {
   if (!isSysAdmin()) return alert('權限不足！');
+  const lockKey = `del_admin_${type}_${keyId}`;
+  if (activeActionLocks.has(lockKey)) return;
   if (!confirm(`⚠️ 確定要徹底刪除此筆資料【${keyId}】嗎？此操作無法復原！`)) return;
+  activeActionLocks.add(lockKey);
   let deletedTarget = null;
   if (type === 'students') deletedTarget = allStudents.find(s => s.student_no === keyId);
   else if (type === 'rules') deletedTarget = allRules.find(r => r.code === keyId);
@@ -8069,6 +8248,8 @@ async function deleteAdminItem(type, keyId) {
     renderAdminTable();
   } catch (err) {
     alert(`刪除失敗：${err.message}`);
+  } finally {
+    activeActionLocks.delete(lockKey);
   }
 }
 
@@ -8101,7 +8282,7 @@ function exportCurrentAdminTab() {
   }
   if (!rows.length) return alert('目前分頁無資料可匯出！');
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), sheetName);
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(rows), sheetName);
   XLSX.writeFile(wb, fileName);
   logAdminAction('EXPORT_TAB', `匯出「${normalizeAdminTableLabel(sheetName)}」Excel（共 ${rows.length} 筆｜檔名：${fileName}）`);
 }
@@ -8163,6 +8344,9 @@ async function handleAdminTabImport(event) {
   const file = event.target?.files?.[0];
   if (!file) return;
   if (!isSysAdmin()) return alert('權限不足！');
+  const lockKey = 'admin_tab_import';
+  if (activeActionLocks.has(lockKey)) return;
+  activeActionLocks.add(lockKey);
   const acad = getAdminTargetAcademic();
   try {
     const buffer = await file.arrayBuffer();
@@ -8306,6 +8490,7 @@ async function handleAdminTabImport(event) {
     alert(`匯入失敗：${err.message}`);
   } finally {
     event.target.value = '';
+    activeActionLocks.delete(lockKey);
   }
 }
 
@@ -8313,35 +8498,38 @@ function downloadFullMasterExcel() {
   const acad = getAdminTargetAcademic();
   const wb = XLSX.utils.book_new();
   const studentRows = allStudents.length ? allStudents.map(s => ({ '班級': s.class_name || '', '座號': s.seat_no || '', '姓名': s.name || '', '學號': s.student_no || '' })) : [{ '班級': '401', '座號': 1, '姓名': '王小明', '學號': '115001' }];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentRows), '學生名冊');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(studentRows), '學生名冊');
   const tutorsList = getTutorAssignments();
   const tutorRows = tutorsList.length
     ? tutorsList.map(ca => ({ '班級': ca.class_name, '導師姓名': ca.teacher_name, '教職員編號': resolveCourseStaffCode(ca) }))
     : DEFAULT_1151_TUTORS.map(([cls, name, email]) => ({ '班級': cls, '導師姓名': name, '教職員編號': extractStaffCode(email) }));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tutorRows), '導師名單');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(tutorRows), '導師名單');
   const subjectCourses = getSubjectCourseAssignments();
   const courseRows = subjectCourses.length ? subjectCourses.map(ca => ({ '班級': ca.class_name, '學科名稱': ca.subject_name, '任課教師': ca.teacher_name })) : [{ '班級': '101', '學科名稱': '公民與社會', '任課教師': '王薈喬' }];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(courseRows), '配課名冊');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(courseRows), '配課名冊');
   const staffRows = allStaffs.length
     ? allStaffs.map(st => ({ '教職員編號': st.staff_no || '', '姓名': st.name || '' }))
     : DEFAULT_1151_STAFFS.map(([staffNo, name]) => ({ '教職員編號': staffNo, '姓名': name }));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(staffRows), '教師名冊');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(staffRows), '教師名冊');
   const rules = getSelectableRules();
   const ruleRows = rules.length ? rules.map(r => ({ '代碼': r.code, '巨耀代碼': r.legacy_code || '', '獎懲類別': r.level, '額度': r.points, '事由': r.description })) : [{ '代碼': '6-1', '巨耀代碼': '1001', '獎懲類別': '嘉獎', '額度': 1, '事由': '服裝儀容整潔' }];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ruleRows), '獎懲法規');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(ruleRows), '獎懲法規');
   const classRows = allClasses.length ? allClasses.map(c => ({ '班級名稱': c.class_name, '巨耀班級代碼': c.juyao_code })) : [{ '班級名稱': '高一1', '巨耀班級代碼': '101401' }];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(classRows), '班級清單');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(classRows), '班級清單');
   const cadreRows = allCadreRoles.length ? allCadreRoles.map(cr => ({ '幹部代碼': cr.role_code, '幹部職稱': cr.role_name, '類別': cr.category })) : [{ '幹部代碼': 'A01', '幹部職稱': '班長', '類別': '班級幹部' }];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cadreRows), '幹部職稱');
+  XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(cadreRows), '幹部職稱');
   const outFile = `新社高中獎懲系統_基礎資料_${acad.schoolYear}-${acad.semester}.xlsx`;
   XLSX.writeFile(wb, outFile);
   logAdminAction('DOWNLOAD_EXCEL', `下載基礎資料 Excel（${acad.schoolYear}-${acad.semester}｜檔名：${outFile}）：學生 ${allStudents.length}、導師 ${tutorsList.length}、配課 ${subjectCourses.length}、教師 ${allStaffs.length}、法規 ${rules.length}、班級 ${allClasses.length}、幹部 ${allCadreRoles.length}`);
 }
 
 async function importMasterExcel() {
+  const lockKey = 'master_excel_import';
+  if (activeActionLocks.has(lockKey)) return;
   const fileInput = document.getElementById('masterExcelFileInput');
   const file = fileInput?.files?.[0];
   if (!file) return alert('請先選取修改完成後的整合 Excel (.xlsx) 檔案！');
+  activeActionLocks.add(lockKey);
   const acad = getAdminTargetAcademic();
   const btn = document.getElementById('btnMasterImport');
   const progressEl = document.getElementById('masterImportProgress');
@@ -8507,6 +8695,7 @@ async function importMasterExcel() {
     if (btn) { btn.disabled = false; btn.innerText = '🚀 步驟 2：上傳修改後 Excel 並同步'; }
     if (progressEl) progressEl.classList.add('hidden');
     if (fileInput) fileInput.value = '';
+    activeActionLocks.delete(lockKey);
   }
 }
 
@@ -9111,7 +9300,7 @@ function exportAuditLogsToCsv() {
   const logs = getAuditFilteredLogs();
   if (!logs.length) return alert('目前沒有可匯出的操作紀錄！');
   const headers = ['異動時間', '操作人員', '身分', '目標對象', '異動項目', '詳細變更紀錄'];
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const esc = (v) => `"${String(sanitizeSpreadsheetCell(String(v ?? ''))).replace(/"/g, '""')}"`;
   const lines = [headers.join(',')].concat(logs.map(l => [
     esc(l.created_at ? new Date(l.created_at).toLocaleString('zh-TW', { hour12: false }) : ''),
     esc(l.actor_name),
