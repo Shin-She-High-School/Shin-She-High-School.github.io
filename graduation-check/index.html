@@ -3,25 +3,25 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-	<title>新社高中畢業自我檢核系統</title>
+	<title>畢業自我檢核系統 ｜ 臺中市立新社高中</title>
 	<link rel="icon" type="image/png" href="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script>
 		tailwind.config = {
 			theme: {
 				extend: {
 					fontFamily: {
-						sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif'],
+						sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif'],
 					}
 				}
 			}
 		}
 	</script>
-	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 		<style>
 *, *::before, *::after {
 	box-sizing: border-box;
@@ -60,85 +60,6 @@ html, body {
 .custom-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
-#authWorkspace {
-	position: fixed;
-	inset: 0;
-	background: linear-gradient(135deg, #052e16 0%, #022c22 40%, #091a14 100%);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
-	z-index: 9999;
-	overflow: hidden;
-}
-.auth-glow-1 { position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0) 70%); top: -150px; right: -150px; pointer-events: none; }
-.auth-glow-2 { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(56, 189, 248, 0.05) 0%, rgba(56, 189, 248, 0) 70%); bottom: -200px; left: -200px; pointer-events: none; }
-.auth-card {
-	background: rgba(255, 255, 255, 0.98);
-	backdrop-filter: blur(12px);
-	width: 100%;
-	max-width: 400px;
-	max-height: calc(100vh - 40px);
-	max-height: calc(100dvh - 40px);
-	overflow-y: auto;
-	border-radius: 24px;
-	padding: 30px 25px;
-	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(16, 185, 129, 0.05);
-	border: 1px solid rgba(255, 255, 255, 0.5);
-	position: relative;
-	z-index: 2;
-	animation: cardSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.auth-card::-webkit-scrollbar { width: 6px; }
-.auth-card::-webkit-scrollbar-track { background: transparent; margin: 16px 0; }
-.auth-card::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
-.auth-card::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
-@keyframes cardSlideUp {
-	from { opacity: 0; transform: translateY(30px); }
-	to { opacity: 1; transform: translateY(0); }
-}
-.auth-title { font-size: 1.45rem; font-weight: 800; color: #0f291e; margin: 0; letter-spacing: 0.5px; text-align: center; }
-.auth-subtitle { font-size: 0.85rem; color: #334155; margin-top: 6px; margin-bottom: 25px; text-align: center; font-weight: 600; }
-.auth-form-group { margin-bottom: 16px; text-align: left; }
-.auth-form-group label { display: block; font-size: 0.85rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; letter-spacing: 0.5px; }
-.auth-form-group input, .auth-form-group select {
-	width: 100%;
-	padding: 11px 14px;
-	border: 1.5px solid #94a3b8;
-	border-radius: 10px;
-	font-size: 0.95rem;
-	color: #0f172a;
-	background-color: #fff;
-	outline: none;
-	transition: all 0.2s ease;
-	font-weight: 600;
-}
-.auth-form-group input:focus, .auth-form-group select:focus {
-	border-color: #10b981;
-	box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
-}
-.auth-btn-primary {
-	background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-	width: 100%;
-	color: white;
-	border: none;
-	padding: 12.5px;
-	border-radius: 12px;
-	font-size: 0.98rem;
-	font-weight: 800;
-	cursor: pointer;
-	box-shadow: 0 6px 15px rgba(5, 150, 105, 0.2);
-	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-	margin-top: 10px;
-	letter-spacing: 1px;
-}
-.auth-btn-primary:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 10px 20px rgba(5, 150, 105, 0.3);
-	filter: brightness(1.05);
-}
-.auth-switch-link { text-align: center; margin-top: 20px; font-size: 0.88rem; color: #334155; cursor: pointer; font-weight: 700; transition: color 0.2s; }
-.auth-switch-link:hover { color: #059669; text-decoration: underline; }
 #statusHeader {
 	background: linear-gradient(135deg, #0f172a, #020617);
 	color: #f8fafc;
@@ -720,77 +641,130 @@ html, body {
 }
 	</style>
 </head>
-<body class="bg-[#f4f6f9] text-slate-800 h-[100dvh] overflow-hidden flex flex-col">
+<body class="bg-slate-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col">
 	<div id="msgBox"></div>
-	<div id="authWorkspace">
-		<div class="auth-glow-1"></div>
-		<div class="auth-glow-2"></div>
-		<div class="auth-card">
-			<div class="flex justify-center mb-3">
-				<div class="p-2.5 bg-white rounded-full shadow-md">
-					<img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-14 w-auto object-contain">
+	<div id="authWorkspace" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-y-auto" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);">
+		<div id="googleAuthCard" class="w-full max-w-[390px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5">
+			<div>
+				<div class="flex justify-center mb-4">
+					<div class="p-3 bg-white rounded-2xl shadow-md border border-slate-100">
+						<img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-16 w-16 object-contain">
+					</div>
+				</div>
+				<h2 class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">系統登入</h2>
+				<p class="text-xs text-center text-slate-500 font-bold">畢業自我檢核系統</p>
+			</div>
+			<div class="space-y-3">
+				<button type="button" id="googleStudentLoginBtn" onclick="handleGoogleLogin('student')" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-400 font-black py-3.5 px-4 rounded-2xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-between gap-2 cursor-pointer">
+					<span class="flex items-center gap-2.5"><i class="fa-brands fa-google text-base text-rose-500"></i><span>學生 Google 登入</span></span>
+					<span class="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">@st.tc.edu.tw</span>
+				</button>
+				<button type="button" id="googleTeacherLoginBtn" onclick="handleGoogleLogin('teacher')" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-400 font-black py-3.5 px-4 rounded-2xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-between gap-2 cursor-pointer">
+					<span class="flex items-center gap-2.5"><i class="fa-brands fa-google text-base text-rose-500"></i><span>教職員 Google 登入</span></span>
+					<span class="text-[11px] font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-lg">@sshs.tc.edu.tw</span>
+				</button>
+				<div id="googleLoginRetryWrap" class="hidden text-center">
+					<button type="button" onclick="retryGoogleLogin()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+						<i class="fa-solid fa-rotate-right text-[11px]"></i>
+						<span>重新嘗試</span>
+					</button>
 				</div>
 			</div>
-			<h2 id="authTitle" class="auth-title">帳號登入</h2>
-			<p class="auth-subtitle">新社高中畢業自我檢核系統</p>
-			<div class="auth-form-group">
-				<div class="flex items-center justify-between mb-1.5">
-					<label class="!mb-0">帳號</label>
-					<span id="authRoleHint" class="text-xs font-black text-emerald-600"></span>
-				</div>
-				<input type="text" id="authID" placeholder="請輸入帳號(學號/教職員編號)" oninput="checkAuthIdRoleHint()" onkeydown="handleAuthInputKeyDown(event, 'authID')">
+			<div class="mt-6 border-t border-slate-100 pt-4 text-center space-y-1.5">
+				<div class="text-[11px] text-slate-400 font-semibold tracking-wide">© 臺中市立新社高級中學 教務處 ＆ 開發團隊 版權所有</div>
+				<div class="text-[11px] text-slate-400">登入即表示同意 <a href="../terms/" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-bold">服務條款與隱私安全政策</a></div>
 			</div>
-			<div id="regFields" style="display:none">
-				<div class="auth-form-group">
-					<label>姓名</label>
-					<input type="text" id="authName" placeholder="請輸入真實姓名" onkeydown="handleAuthInputKeyDown(event, 'authName')">
+		</div>
+		<div id="googleOnboardingCard" class="w-full max-w-[390px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5" style="display:none">
+			<div>
+				<div class="flex justify-center mb-4">
+					<div class="p-3 bg-white rounded-2xl shadow-md border border-slate-100">
+						<img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-16 w-16 object-contain">
+					</div>
 				</div>
-				<div class="auth-form-group" id="regEmailGroup">
-					<label>學習帳號 (@st.tc.edu.tw)</label>
-					<input type="text" id="authEmail" placeholder="請輸入學習帳號 (有無 @st.tc.edu.tw 皆可)" onkeydown="handleAuthInputKeyDown(event, 'authEmail')">
+				<h2 class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">首次登入建檔</h2>
+				<p id="onboardSubtitle" class="text-xs text-center text-slate-500 font-bold">請補填基本資料以完成帳號建立</p>
+			</div>
+			<div class="space-y-4">
+				<div>
+					<label class="block text-xs font-black text-slate-700 mb-1.5">已驗證 Google 信箱</label>
+					<input type="text" id="onboardEmail" readonly class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 outline-none font-bold bg-slate-100 text-slate-600 font-mono">
 				</div>
-				<div class="auth-form-group" id="regTeacherRoleGroup" style="display:none">
-					<label>請選擇身份</label>
-					<select id="authTeacherType" class="bg-white" onchange="handleTeacherTypeChange()">
+				<div>
+					<label id="onboardSidLabel" class="block text-xs font-black text-slate-700 mb-1.5">學號</label>
+					<input type="text" id="onboardSid" placeholder="請輸入學號" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white">
+				</div>
+				<div>
+					<label class="block text-xs font-black text-slate-700 mb-1.5">真實姓名</label>
+					<input type="text" id="onboardName" placeholder="請輸入真實姓名" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white">
+				</div>
+				<div id="onboardTeacherRoleGroup" style="display:none">
+					<label class="block text-xs font-black text-slate-700 mb-1.5">請選擇身份</label>
+					<select id="onboardTeacherType" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white" onchange="handleOnboardTeacherTypeChange()">
 						<option value="">請選擇身份</option>
 						<option value="tutor">導師</option>
 						<option value="teacher">教師</option>
 					</select>
 				</div>
-				<div class="auth-form-group" id="regYearGroup">
-					<label>入學年 (高三113、高二114、高一115)</label>
-					<select id="authEntryYear" class="bg-white"></select>
+				<div id="onboardYearGroup">
+					<label id="onboardYearLabel" class="block text-xs font-black text-slate-700 mb-1.5">入學年 (高三113、高二114、高一115)</label>
+					<select id="onboardEntryYear" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white"></select>
 				</div>
-				<div class="auth-form-group" id="regDeptGroup">
-					<label>科別-班級 (數字代表目前班級)</label>
-					<select id="authEntryDept" class="bg-white"></select>
+				<div id="onboardDeptGroup">
+					<label id="onboardDeptLabel" class="block text-xs font-black text-slate-700 mb-1.5">科別-班級 (數字代表目前班級)</label>
+					<select id="onboardEntryDept" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white"></select>
 				</div>
+				<button type="button" id="btnSubmitOnboard" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" onclick="submitGoogleOnboarding()">完成建檔並進入系統</button>
 			</div>
-			<div id="forgotVerifiedBanner" style="display:none" class="mb-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold flex items-center gap-2">
-				<i class="fa-solid fa-circle-check text-emerald-600"></i>
-				<span id="forgotVerifiedText">身份驗證通過，請設定新密碼</span>
+			<div class="text-center">
+				<button type="button" onclick="cancelGoogleOnboarding()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">← 取消並切換其他 Google 帳號</button>
 			</div>
-			<div class="auth-form-group" id="authPasswordGroup">
-				<div class="flex items-center justify-between mb-1.5">
-					<label id="authPasswordLabel" class="!mb-0">密碼</label>
-					<button type="button" id="forgotPasswordBtn" onclick="switchAuthMode('forgot')" class="text-xs font-extrabold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer">忘記密碼？</button>
-				</div>
-				<div class="relative">
-					<input type="password" id="authPassword" placeholder="請輸入密碼" class="w-full pr-10" onkeydown="handleAuthInputKeyDown(event, 'authPassword')">
-					<button type="button" onclick="togglePasswordVisibility('authPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" aria-label="切換密碼顯示">
-						<i class="fa-solid fa-eye text-sm"></i>
-					</button>
-				</div>
+			<div class="border-t border-slate-100 pt-4 text-center space-y-1.5">
+				<div class="text-[11px] text-slate-400 font-semibold tracking-wide">© 臺中市立新社高級中學 教務處 ＆ 開發團隊 版權所有</div>
+				<div class="text-[11px] text-slate-400">登入即表示同意 <a href="../terms/" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-bold">服務條款與隱私安全政策</a></div>
 			</div>
-			<button type="button" class="auth-btn-primary !mt-4" onclick="handleAuth()">確認登入</button>
-			<div id="authSwitchLink" class="auth-switch-link" onclick="switchAuthMode()">尚未有帳號？點此註冊</div>
-			<div class="mt-4 border-t border-slate-100 pt-3">
-				<a href="https://lin.ee/8lAX4cB5" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition-all w-full text-center">
-					<span>💬 聯絡管理員</span>
-				</a>
-				<div class="mt-3 text-center text-[11px] text-slate-400 font-semibold tracking-wide">
-					© <span class="copyright-year"></span> 臺中市立新社高級中學 ． 教務處 ＆ 系統開發團隊 版權所有
+		</div>
+		<div id="adminAuthCard" class="w-full max-w-[390px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5" style="display:none">
+			<div>
+				<div class="flex justify-center mb-4">
+					<div class="p-3 bg-white rounded-2xl shadow-md border border-slate-100">
+						<img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-16 w-16 object-contain">
+					</div>
 				</div>
+				<h2 id="authTitle" class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">系統登入</h2>
+				<p class="text-xs text-center text-slate-500 font-bold">畢業自我檢核系統</p>
+			</div>
+			<form id="adminLoginForm" onsubmit="event.preventDefault(); handleAuth();" class="space-y-4">
+				<div>
+					<label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">管理員帳號</label>
+					<div class="flex rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 overflow-hidden shadow-sm bg-white">
+						<span class="bg-slate-50 text-slate-400 text-xs flex items-center px-3 border-r border-slate-200"><i class="fa-solid fa-user-gear"></i></span>
+						<input type="text" id="authID" placeholder="請輸入管理員帳號" required autocomplete="username" onkeydown="handleAuthInputKeyDown(event, 'authID')" class="w-full px-3 py-2.5 text-sm outline-none font-mono font-bold text-slate-800">
+					</div>
+				</div>
+				<div id="authPasswordGroup">
+					<label id="authPasswordLabel" class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">管理員密碼</label>
+					<div class="relative flex rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 overflow-hidden shadow-sm bg-white">
+						<span class="bg-slate-50 text-slate-400 text-xs flex items-center px-3 border-r border-slate-200"><i class="fa-solid fa-lock"></i></span>
+						<input type="password" id="authPassword" placeholder="請輸入管理員密碼" autocomplete="current-password" onkeydown="handleAuthInputKeyDown(event, 'authPassword')" class="w-full px-3 py-2.5 text-sm outline-none font-mono text-slate-800">
+						<button type="button" onclick="togglePasswordVisibility('authPassword', this)" class="px-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" title="切換顯示密碼" aria-label="切換密碼顯示">
+							<i class="fa-solid fa-eye text-xs"></i>
+						</button>
+					</div>
+				</div>
+				<button type="submit" id="adminLoginSubmitBtn" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+					<span>登入管理後台</span>
+					<i class="fa-solid fa-arrow-right text-xs"></i>
+				</button>
+			</form>
+			<div class="text-center">
+				<button type="button" onclick="exitAdminLoginView()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">
+					← 返回學校 Google 登入
+				</button>
+			</div>
+			<div class="border-t border-slate-100 pt-4 text-center space-y-1.5">
+				<div class="text-[11px] text-slate-400 font-semibold tracking-wide">© 臺中市立新社高級中學 教務處 ＆ 開發團隊 版權所有</div>
+				<div class="text-[11px] text-slate-400">登入即表示同意 <a href="../terms/" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-bold">服務條款與隱私安全政策</a></div>
 			</div>
 		</div>
 	</div>
@@ -1248,9 +1222,14 @@ html, body {
 					</div>
 				</div>
 			</div>
-			<footer class="mt-12 mb-6 text-center text-xs text-slate-400 font-semibold border-t border-slate-200/80 pt-6 space-y-1">
-				<div>© <span class="copyright-year"></span> 臺中市立新社高級中學 ． 教務處 ＆ 系統開發團隊 版權所有</div>
-				<div class="text-[11px] text-slate-400/80">本系統資料僅供學分試算與檢核參考，正式資格依學校教務處成績審查公告為準</div>
+			<footer class="bg-slate-900 text-slate-400 py-4 px-4 text-center text-xs border-t border-slate-800 space-y-1 print:hidden mt-12">
+				<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium">
+					<img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-4 h-4 object-contain opacity-80">
+					<span>© 臺中市立新社高級中學 教務處 ＆ 開發團隊 版權所有</span>
+					<span class="text-slate-600 hidden sm:inline">｜</span>
+					<a href="../terms/" target="_blank" rel="noopener" class="text-slate-300 hover:text-white underline underline-offset-2 transition">服務條款與隱私安全政策</a>
+				</div>
+				<div class="text-[11px] text-slate-500">本系統資料僅供學分試算與檢核參考，正式資格依學校教務處成績審查公告為準</div>
 			</footer>
 		</div>
 		<button id="backToTopBtn" class="fixed bottom-[calc(88px+env(safe-area-inset-bottom,16px))] md:bottom-[calc(24px+env(safe-area-inset-bottom,16px))] right-6 z-40 p-3 rounded-full bg-emerald-500 text-white shadow-xl hover:scale-110 active:scale-95 transition-all duration-300 opacity-0 translate-y-10 pointer-events-none flex items-center justify-center border border-emerald-400" onclick="scrollToTop()">
@@ -1327,7 +1306,6 @@ html, body {
 				</button>
 			</div>
 			<div class="modal-body space-y-3 hidden" id="pdfModalPreviewView">
-				<!-- Dynamically generated preview -->
 				<div id="pdfParsedPreviewContainer"></div>
 				<div class="flex items-center gap-2 pt-2">
 					<button type="button" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs transition" onclick="resetPdfModalView()">
@@ -1736,7 +1714,7 @@ html, body {
 			</div>
 		</div>
 	</div>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 	<script>
 		pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 	</script>
@@ -1771,7 +1749,7 @@ const AUDIT_ACTION_OPTIONS = [
 	{ group: "📘 學分與課綱類", items: ["變更學分紀錄", "切換版本", "批次全部及格", "批次學分歸零", "單學期全選及格", "單學期學分歸零"] },
 	{ group: "📝 帳號與個人資料", items: ["更改帳號資料", "重設帳號密碼", "更新個人資料", "更新輔導教師授權", "送出系統回饋"] },
 	{ group: "📢 系統公告", items: ["發布系統公告", "編輯系統公告", "更新公告排序"] },
-	{ group: "🔑 系統登入與安全", items: ["使用者登入", "登入失敗", "使用者登出", "使用者註冊", "註冊失敗", "忘記密碼"] },
+	{ group: "🔑 系統登入與安全", items: ["使用者登入", "登入失敗", "使用者登出", "使用者註冊", "註冊失敗", "Google 帳號綁定", "忘記密碼"] },
 	{ group: "⚠️ 刪除與警示", items: ["系統錯誤", "刪除帳號", "刪除學生帳號"] }
 ];
 let dbClient = null;
@@ -1854,7 +1832,7 @@ window.showMsg = function(txt, type = 'info', opts = {}) {
 	setTimeout(() => { b.style.display = 'none'; }, 2500);
 	if (type === 'error' && !opts?.skipAudit && typeof window.logAuditRecord === 'function') {
 		const curSid = (userDBRecord?.student_id || currentUser?.email?.split('@')[0] || document.getElementById('authID')?.value.trim().split('@')[0] || '系統').toLowerCase().trim();
-		const curName = userDBRecord?.full_name || currentUser?.user_metadata?.full_name || document.getElementById('authName')?.value.trim() || '未登入使用者';
+		const curName = userDBRecord?.full_name || currentUser?.user_metadata?.full_name || '未登入使用者';
 		window.logAuditRecord("系統錯誤", curSid || '系統', curName, { message: String(txt || '') });
 	}
 };
@@ -2624,115 +2602,10 @@ window.checkIsTeacherAccount = async function(cleanSid) {
 		return false;
 	}
 };
-window.handleTeacherTypeChange = function() {
-	const teacherType = document.getElementById('authTeacherType')?.value;
-	const regYearGroup = document.getElementById('regYearGroup');
-	const regDeptGroup = document.getElementById('regDeptGroup');
-	const hideYearDept = (teacherType === 'teacher');
-	if (regYearGroup) regYearGroup.style.display = hideYearDept ? 'none' : 'block';
-	if (regDeptGroup) regDeptGroup.style.display = hideYearDept ? 'none' : 'block';
-};
-let checkHintDebounceTimer = null;
-window.checkAuthIdRoleHint = function() {
-	clearTimeout(checkHintDebounceTimer);
-	checkHintDebounceTimer = setTimeout(async () => {
-		const isReg = document.getElementById('regFields')?.style.display === 'block';
-		const hintEl = document.getElementById('authRoleHint');
-		const regTeacherRoleGroup = document.getElementById('regTeacherRoleGroup');
-		const regEmailGroup = document.getElementById('regEmailGroup');
-		const regYearGroup = document.getElementById('regYearGroup');
-		const regDeptGroup = document.getElementById('regDeptGroup');
-		if (authMode !== 'register' && authMode !== 'forgot') {
-			if (hintEl) hintEl.textContent = '';
-			return;
-		}
-		const sidInput = document.getElementById('authID')?.value.trim();
-		if (!sidInput) {
-			if (hintEl) hintEl.textContent = '';
-			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-			if (regEmailGroup) regEmailGroup.style.display = 'none';
-			const showStudentRegGroups = (authMode === 'register');
-			if (regYearGroup) regYearGroup.style.display = showStudentRegGroups ? 'block' : 'none';
-			if (regDeptGroup) regDeptGroup.style.display = showStudentRegGroups ? 'block' : 'none';
-			return;
-		}
-		const cleanSid = sidInput.split('@')[0].toLowerCase().trim();
-		if (authMode === 'forgot') {
-			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-			if (regYearGroup) regYearGroup.style.display = 'none';
-			if (regDeptGroup) regDeptGroup.style.display = 'none';
-			let exists = false;
-			let isRegTeacher = false;
-			try {
-				const client = ensureDbClient();
-				if (client) {
-					const [exRes, trRes] = await Promise.all([
-						client.rpc('grad_check_account_exists', { p_student_id: cleanSid }),
-						client.rpc('grad_is_registered_teacher', { p_teacher_id: cleanSid })
-					]);
-					exists = !!(!exRes.error && exRes.data);
-					isRegTeacher = !!(!trRes.error && trRes.data);
-				}
-			} catch (e) {}
-			const currentCleanSid = document.getElementById('authID')?.value.trim().split('@')[0].toLowerCase().trim();
-			if (currentCleanSid !== cleanSid) return;
-			if (hintEl) {
-				if (!exists) {
-					hintEl.className = 'text-xs font-black text-rose-600';
-					hintEl.textContent = '⚠️ 查無此帳號';
-					if (regEmailGroup) regEmailGroup.style.display = 'none';
-				} else if (isRegTeacher) {
-					hintEl.className = 'text-xs font-black text-amber-600';
-					hintEl.textContent = '👨‍🏫 教師帳號請洽管理員重設密碼';
-					if (regEmailGroup) regEmailGroup.style.display = 'none';
-				} else {
-					hintEl.className = 'text-xs font-black text-emerald-600';
-					hintEl.textContent = '';
-					if (regEmailGroup) regEmailGroup.style.display = 'block';
-				}
-			}
-			return;
-		}
-		const client = ensureDbClient();
-		const [isTeacher, existsRes] = await Promise.all([
-			checkIsTeacherAccount(cleanSid),
-			(async () => {
-				try {
-					return client ? await client.rpc('grad_check_account_exists', { p_student_id: cleanSid }) : { data: false };
-				} catch (e) {
-					return { data: false };
-				}
-			})()
-		]);
-		const currentCleanSid = document.getElementById('authID')?.value.trim().split('@')[0].toLowerCase().trim();
-		if (currentCleanSid !== cleanSid) return;
-		const alreadyRegistered = !!(!existsRes?.error && existsRes?.data);
-		if (isTeacher) {
-			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'block';
-			handleTeacherTypeChange();
-		} else {
-			if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-			if (regYearGroup) regYearGroup.style.display = 'block';
-			if (regDeptGroup) regDeptGroup.style.display = 'block';
-		}
-		if (hintEl) {
-			if (alreadyRegistered) {
-				hintEl.className = 'text-xs font-black text-rose-600';
-				hintEl.textContent = '⚠️ 此帳號已註冊';
-			} else if (isTeacher) {
-				hintEl.className = 'text-xs font-black text-emerald-600';
-				hintEl.textContent = '👨‍🏫 教師帳號';
-			} else {
-				hintEl.className = 'text-xs font-black text-emerald-600';
-				hintEl.textContent = '';
-			}
-		}
-	}, 200);
-};
 window.handleAuthInputKeyDown = function(event, field) {
 	if (event.key === 'Enter' || event.keyCode === 13) {
 		event.preventDefault();
-		if (field === 'authID' || field === 'authName') {
+		if (field === 'authID') {
 			const pwdInput = document.getElementById('authPassword');
 			if (pwdInput && !pwdInput.value) {
 				pwdInput.focus();
@@ -2748,317 +2621,293 @@ window.togglePasswordVisibility = function(id, btn) {
 	const icon = btn.querySelector('i');
 	if (inp.type === 'password') {
 		inp.type = 'text';
-		if (icon) icon.className = 'fa-solid fa-eye-slash text-sm';
+		if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
 	} else {
 		inp.type = 'password';
-		if (icon) icon.className = 'fa-solid fa-eye text-sm';
+		if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
 	}
 };
-let authMode = 'login';
-let forgotVerified = false;
-window.switchAuthMode = function(targetMode) {
-	const regFields = document.getElementById('regFields');
-	const authTitle = document.getElementById('authTitle');
-	const authSwitchLink = document.getElementById('authSwitchLink');
-	const authBtn = document.querySelector('#authWorkspace .auth-btn-primary');
-	const pwdGroup = document.getElementById('authPasswordGroup');
-	const regTeacherRoleGroup = document.getElementById('regTeacherRoleGroup');
-	const regEmailGroup = document.getElementById('regEmailGroup');
-	const regYearGroup = document.getElementById('regYearGroup');
-	const regDeptGroup = document.getElementById('regDeptGroup');
-
-	const pwdLabel = document.getElementById('authPasswordLabel');
-	const pwdInput = document.getElementById('authPassword');
-	const forgotBtn = document.getElementById('forgotPasswordBtn');
-	const idInput = document.getElementById('authID');
-	const verifiedBanner = document.getElementById('forgotVerifiedBanner');
-
-	if (targetMode === 'login' || targetMode === 'register' || targetMode === 'forgot') {
-		authMode = targetMode;
-	} else {
-		authMode = (authMode === 'login') ? 'register' : 'login';
+let isProcessingGoogleAuth = false;
+let isProcessingAdminAuth = false;
+let onboardIsTeacher = false;
+let verifiedGoogleUsers = new Set();
+let verifiedAdminUsers = new Set();
+window.isGoogleOAuthUser = function(user) {
+	if (!user) return false;
+	if (user.app_metadata?.provider === 'google') return true;
+	if (Array.isArray(user.identities) && user.identities.some(i => i && i.provider === 'google')) return true;
+	return false;
+};
+window.isAdminLoginHash = function(hashStr = window.location.hash) {
+	const raw = String(hashStr || '').replace(/^#\/?/, '').trim().toLowerCase();
+	const main = raw.split('/')[0];
+	return main === 'admin' || main === 'admin-login';
+};
+window.syncAuthCardVisibility = function(modeOverride = '') {
+	const googleCard = document.getElementById('googleAuthCard');
+	const onboardCard = document.getElementById('googleOnboardingCard');
+	const adminCard = document.getElementById('adminAuthCard');
+	const showOnboard = modeOverride === 'onboard';
+	const showAdmin = !showOnboard && (modeOverride === 'admin' || (modeOverride !== 'google' && isAdminLoginHash()));
+	if (googleCard) googleCard.style.display = (!showOnboard && !showAdmin) ? 'block' : 'none';
+	if (onboardCard) onboardCard.style.display = showOnboard ? 'block' : 'none';
+	if (adminCard) adminCard.style.display = showAdmin ? 'block' : 'none';
+};
+const GOOGLE_LOGIN_ROLES = {
+	student: {
+		btnId: 'googleStudentLoginBtn',
+		hd: 'st.tc.edu.tw',
+		label: '學生 Google 登入',
+		loadingLabel: '正在前往學生 Google 驗證...',
+		iconClass: 'text-rose-500',
+		badgeClass: 'text-emerald-700 bg-emerald-50 border-emerald-200'
+	},
+	teacher: {
+		btnId: 'googleTeacherLoginBtn',
+		hd: 'sshs.tc.edu.tw',
+		label: '教職員 Google 登入',
+		loadingLabel: '正在前往教職員 Google 驗證...',
+		iconClass: 'text-rose-500',
+		badgeClass: 'text-indigo-700 bg-indigo-50 border-indigo-200'
 	}
-
-	forgotVerified = false;
-	if (idInput) idInput.readOnly = false;
-	if (verifiedBanner) verifiedBanner.style.display = 'none';
-
-	if (authMode === 'forgot') {
-		regFields.style.display = 'block';
-		if (regEmailGroup) regEmailGroup.style.display = 'none';
-		if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-		if (regYearGroup) regYearGroup.style.display = 'none';
-		if (regDeptGroup) regDeptGroup.style.display = 'none';
-		if (pwdGroup) pwdGroup.style.display = 'none';
-		if (pwdLabel) pwdLabel.innerText = '設定新密碼 (至少 6 碼)';
-		if (pwdInput) { pwdInput.placeholder = '請輸入新密碼'; pwdInput.value = ''; }
-		if (forgotBtn) forgotBtn.style.display = 'none';
-		authTitle.innerText = '忘記密碼';
-		authSwitchLink.innerText = '返回登入';
-		if (authBtn) authBtn.innerText = '驗證身份';
-	} else if (authMode === 'register') {
-		regFields.style.display = 'block';
-		if (regEmailGroup) regEmailGroup.style.display = 'none';
-		if (regTeacherRoleGroup) regTeacherRoleGroup.style.display = 'none';
-		if (regYearGroup) regYearGroup.style.display = 'block';
-		if (regDeptGroup) regDeptGroup.style.display = 'block';
-		if (pwdGroup) pwdGroup.style.display = 'block';
-		if (pwdLabel) pwdLabel.innerText = '密碼';
-		if (pwdInput) pwdInput.placeholder = '請輸入密碼';
-		if (forgotBtn) forgotBtn.style.display = 'none';
-		authTitle.innerText = '帳號註冊';
-		authSwitchLink.innerText = '已有帳號？點此登入';
-		if (authBtn) authBtn.innerText = '確認註冊';
-		initDropdowns(false);
-	} else {
-		regFields.style.display = 'none';
-		if (regEmailGroup) regEmailGroup.style.display = 'none';
-		if (pwdGroup) pwdGroup.style.display = 'block';
-		if (pwdLabel) pwdLabel.innerText = '密碼';
-		if (pwdInput) pwdInput.placeholder = '請輸入密碼';
-		if (forgotBtn) forgotBtn.style.display = 'inline-block';
-		authTitle.innerText = '帳號登入';
-		authSwitchLink.innerText = '尚未有帳號？點此註冊';
-		if (authBtn) authBtn.innerText = '確認登入';
+};
+let lastGoogleLoginRole = 'student';
+const renderGoogleLoginBtnContent = (cfg) => `<span class="flex items-center gap-2.5"><i class="fa-brands fa-google text-base ${cfg.iconClass}"></i><span>${escapeHtml(cfg.label)}</span></span><span class="text-[11px] font-mono font-bold ${cfg.badgeClass} border px-2 py-0.5 rounded-lg">@${cfg.hd}</span>`;
+window.setGoogleLoginLoadingUI = function(label = '正在前往 Google 驗證...', activeRole = '') {
+	const retryWrap = document.getElementById('googleLoginRetryWrap');
+	const targetRole = (activeRole === 'student' || activeRole === 'teacher') ? activeRole : 'student';
+	Object.entries(GOOGLE_LOGIN_ROLES).forEach(([role, cfg]) => {
+		const btn = document.getElementById(cfg.btnId);
+		if (!btn) return;
+		btn.disabled = true;
+		btn.classList.add('opacity-70', 'cursor-wait');
+		if (role === targetRole) {
+			btn.innerHTML = `<span class="w-full flex items-center justify-center gap-2"><i class="fa-solid fa-spinner fa-spin text-base text-indigo-600"></i><span>${escapeHtml(label)}</span></span>`;
+		}
+	});
+	if (retryWrap) retryWrap.classList.remove('hidden');
+};
+window.resetGoogleLoginBtnUI = function() {
+	const retryWrap = document.getElementById('googleLoginRetryWrap');
+	Object.values(GOOGLE_LOGIN_ROLES).forEach((cfg) => {
+		const btn = document.getElementById(cfg.btnId);
+		if (!btn) return;
+		btn.disabled = false;
+		btn.classList.remove('opacity-70', 'cursor-wait');
+		btn.innerHTML = renderGoogleLoginBtnContent(cfg);
+	});
+	if (retryWrap) retryWrap.classList.add('hidden');
+};
+window.handleGoogleLogin = async function(roleType = 'student') {
+	const client = ensureDbClient();
+	if (!client) { showMsg("無法連線至驗證伺服器，請聯絡管理員。", "error"); return; }
+	const role = roleType === 'teacher' ? 'teacher' : 'student';
+	lastGoogleLoginRole = role;
+	const cfg = GOOGLE_LOGIN_ROLES[role];
+	setGoogleLoginLoadingUI(cfg.loadingLabel, role);
+	try {
+		const cleanPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '/');
+		const normalizedPath = cleanPath.endsWith('/') ? cleanPath : (cleanPath + '/');
+		const redirectUrl = window.location.origin + normalizedPath;
+		const { error } = await client.auth.signInWithOAuth({
+			provider: 'google',
+			options: {
+				redirectTo: redirectUrl,
+				queryParams: {
+					prompt: 'select_account',
+					hd: cfg.hd
+				}
+			}
+		});
+		if (error) throw error;
+	} catch (err) {
+		showMsg(`Google 登入目前無法啟動：${translateError(err.message)}`, 'error', { skipAudit: true });
+		resetGoogleLoginBtnUI();
 	}
-	checkAuthIdRoleHint();
+};
+window.retryGoogleLogin = function() {
+	resetGoogleLoginBtnUI();
+	handleGoogleLogin(lastGoogleLoginRole);
+};
+window.exitAdminLoginView = function() {
+	if (window.location.hash) {
+		history.replaceState(null, '', window.location.pathname);
+	}
+	syncAuthCardVisibility('google');
+};
+window.handleOnboardTeacherTypeChange = function() {
+	const teacherType = document.getElementById('onboardTeacherType')?.value;
+	const yearGroup = document.getElementById('onboardYearGroup');
+	const deptGroup = document.getElementById('onboardDeptGroup');
+	const hideYearDept = onboardIsTeacher && teacherType !== 'tutor';
+	if (yearGroup) yearGroup.style.display = hideYearDept ? 'none' : 'block';
+	if (deptGroup) deptGroup.style.display = hideYearDept ? 'none' : 'block';
+};
+window.openGoogleOnboarding = function(info) {
+	onboardIsTeacher = !!info?.is_teacher;
+	initDropdowns(false);
+	const emailEl = document.getElementById('onboardEmail');
+	const sidEl = document.getElementById('onboardSid');
+	const sidLabel = document.getElementById('onboardSidLabel');
+	const nameEl = document.getElementById('onboardName');
+	const teacherRoleGroup = document.getElementById('onboardTeacherRoleGroup');
+	const teacherTypeEl = document.getElementById('onboardTeacherType');
+	const subtitleEl = document.getElementById('onboardSubtitle');
+	const yearLabel = document.getElementById('onboardYearLabel');
+	const deptLabel = document.getElementById('onboardDeptLabel');
+	if (emailEl) emailEl.value = info?.email || '';
+	if (sidEl) {
+		sidEl.value = info?.suggested_id || '';
+		sidEl.readOnly = onboardIsTeacher;
+		sidEl.className = onboardIsTeacher
+			? 'w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 outline-none font-bold bg-slate-100 text-slate-600 font-mono'
+			: 'w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white';
+		sidEl.placeholder = onboardIsTeacher ? '教職員編號' : '請輸入學號';
+	}
+	if (sidLabel) sidLabel.innerText = onboardIsTeacher ? '教職員編號' : '學號';
+	if (nameEl) nameEl.value = info?.suggested_name || '';
+	if (subtitleEl) subtitleEl.innerText = onboardIsTeacher ? '偵測到教職員帳號首次登入，請完成資料建檔' : '偵測到學生學習帳號首次登入，請補填學號與班級';
+	if (teacherRoleGroup) teacherRoleGroup.style.display = onboardIsTeacher ? 'block' : 'none';
+	if (teacherTypeEl) teacherTypeEl.value = '';
+	if (yearLabel) yearLabel.innerText = onboardIsTeacher ? '負責班級入學年 (導師需設定)' : '入學年 (高三113、高二114、高一115)';
+	if (deptLabel) deptLabel.innerText = onboardIsTeacher ? '負責科別-班級 (導師需設定)' : '科別-班級 (數字代表目前班級)';
+	handleOnboardTeacherTypeChange();
+	const authWorkspace = document.getElementById('authWorkspace');
+	const appWorkspace = document.getElementById('appWorkspace');
+	if (authWorkspace) authWorkspace.style.display = 'flex';
+	if (appWorkspace) appWorkspace.style.display = 'none';
+	resetGoogleLoginBtnUI();
+	syncAuthCardVisibility('onboard');
+};
+window.cancelGoogleOnboarding = async function() {
+	const client = ensureDbClient();
+	if (client) {
+		try { await client.auth.signOut(); } catch (e) {}
+	}
+	currentUser = null;
+	userDBRecord = null;
+	verifiedGoogleUsers.clear();
+	verifiedAdminUsers.clear();
+	if (window.location.search || window.location.hash) {
+		history.replaceState(null, '', window.location.pathname);
+	}
+	resetGoogleLoginBtnUI();
+	syncAuthCardVisibility('google');
+};
+window.submitGoogleOnboarding = async function() {
+	const client = ensureDbClient();
+	if (!client || !currentUser) return;
+	const sid = document.getElementById('onboardSid')?.value.trim() || '';
+	const name = document.getElementById('onboardName')?.value.trim() || '';
+	const teacherType = onboardIsTeacher ? (document.getElementById('onboardTeacherType')?.value || '') : '';
+	const entryYear = document.getElementById('onboardEntryYear')?.value || '未設定';
+	const entryDept = document.getElementById('onboardEntryDept')?.value || '未設定';
+	if (!sid || !name) {
+		showMsg('請完整填寫帳號與真實姓名！', 'error', { skipAudit: true });
+		return;
+	}
+	if (onboardIsTeacher) {
+		if (!teacherType) {
+			showMsg('請選擇教師身份（導師或教師）！', 'error', { skipAudit: true });
+			return;
+		}
+		if (teacherType === 'tutor' && (!entryYear || !entryDept || entryYear === '未設定' || entryDept === '未設定')) {
+			showMsg('擔任導師請選擇負責的入學年與科別班級！', 'error', { skipAudit: true });
+			return;
+		}
+	} else if (!entryYear || !entryDept || entryYear === '未設定' || entryDept === '未設定') {
+		showMsg('學生建檔請選擇正確的入學年與科別班級！', 'error', { skipAudit: true });
+		return;
+	}
+	const btn = document.getElementById('btnSubmitOnboard');
+	if (btn) {
+		btn.disabled = true;
+		btn.innerText = '建檔處理中...';
+	}
+	try {
+		updateSyncStatusIndicator('saving');
+		const { data: res, error } = await client.rpc('grad_complete_google_profile', {
+			p_student_id: sid,
+			p_full_name: name,
+			p_teacher_type: teacherType,
+			p_entry_year: onboardIsTeacher && teacherType !== 'tutor' ? '未設定' : entryYear,
+			p_entry_dept: onboardIsTeacher && teacherType !== 'tutor' ? '未設定' : entryDept
+		});
+		if (error) throw error;
+		if (!res || !res.ok || !res.profile) {
+			updateSyncStatusIndicator('offline');
+			const reasonMap = {
+				INVALID_DOMAIN: '請使用學校信箱（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！',
+				TEACHER_NOT_WHITELISTED: '此教職員帳號尚未加入教師白名單，請聯繫教務處／管理員！',
+				ACCOUNT_CONFLICT: '此學號／編號的身分與目前 Google 帳號不符，請聯繫管理員！',
+				ALREADY_BOUND: '此學號／編號已綁定其他 Google 帳號，請聯繫管理員協助！',
+				EMAIL_ROSTER_MISMATCH: '此學號對應的學校學習帳號與目前登入的 Google 信箱不符，請確認是否登入正確的學習帳號或聯繫管理員！',
+				NAME_MISMATCH: '此學號已有舊資料，但您輸入的姓名與原資料不符，請確認後再試或聯繫管理員！',
+				MISSING_FIELDS: '請完整填寫必填欄位！',
+				MISSING_CLASS: '請選擇入學年與科別班級！'
+			};
+			showMsg(reasonMap[res?.reason] || '建檔失敗，請再試一次或聯繫管理員！', 'error', { skipAudit: true });
+			return;
+		}
+		userDBRecord = res.profile;
+		verifiedGoogleUsers.add(currentUser.id);
+		lastUserId = currentUser.id;
+		hasLoadedInitialData = true;
+		if (window.location.search || window.location.hash) {
+			history.replaceState(null, '', window.location.pathname);
+		}
+		document.getElementById('authWorkspace').style.display = 'none';
+		document.getElementById('appWorkspace').style.display = 'flex';
+		await loadFromCloud();
+		handleHashRouting();
+		setupRealtimeSubscriptions();
+		fetchAnnouncements();
+		updateUI();
+		updateSyncStatusIndicator('success');
+		showMsg(res.bound_existing ? '已成功綁定既有帳號並保留原本學分紀錄！' : '建檔完成，歡迎使用畢業自我檢核系統！');
+	} catch (err) {
+		updateSyncStatusIndicator('offline');
+		showMsg(`建檔失敗：${translateError(err.message)}`, 'error', { skipAudit: true });
+	} finally {
+		if (btn) {
+			btn.disabled = false;
+			btn.innerText = '完成建檔並進入系統';
+		}
+	}
 };
 window.handleAuth = async function() {
 	const client = ensureDbClient();
-	if (!client) { showMsg("無法進行登入 or 註冊！請聯絡管理員。", "error"); return; }
-	const sid = document.getElementById('authID').value.trim(), pwd = document.getElementById('authPassword').value;
-	if (!sid) { showMsg("請輸入帳號！", "error"); return; }
-	const cleanSid = sid.split('@')[0].toLowerCase().trim(), email = `${cleanSid}${EMAIL_DOMAIN}`;
-	if (authMode === 'forgot') {
-		const hintText = document.getElementById('authRoleHint')?.textContent || '';
-		if (!forgotVerified) {
-			if (hintText.includes('查無此帳號')) {
-				logAuditRecord("忘記密碼", cleanSid, cleanSid, { status: "身份驗證失敗", reason: "查無此帳號" });
-				showMsg("查無此帳號，請確認是否已註冊！", "error", { skipAudit: true });
-				return;
-			}
-			if (hintText.includes('教師帳號')) {
-				logAuditRecord("忘記密碼", cleanSid, cleanSid, { status: "身份驗證失敗", reason: "教師帳號限管理員重設" });
-				showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error", { skipAudit: true });
-				return;
-			}
-		}
-		const name = document.getElementById('authName').value.trim();
-		const rawEmailInput = document.getElementById('authEmail')?.value.trim().toLowerCase() || '';
-		const emailVal = rawEmailInput ? (rawEmailInput.includes('@') ? rawEmailInput : `${rawEmailInput}@st.tc.edu.tw`) : '';
-		if (!name || !emailVal) {
-			showMsg("請完整填寫帳號、姓名與學習帳號！", "error", { skipAudit: true });
-			return;
-		}
-		if (!forgotVerified) {
-			try {
-				updateSyncStatusIndicator('saving');
-				const { data: verifyRes, error: verifyErr } = await client.rpc('grad_forgot_password_verify', {
-					p_student_id: cleanSid,
-					p_full_name: name,
-					p_email: emailVal
-				});
-				if (verifyErr) throw verifyErr;
-				if (!verifyRes || !verifyRes.ok) {
-					updateSyncStatusIndicator('offline');
-					logAuditRecord("忘記密碼", cleanSid, name, { status: "身份驗證失敗", reason: verifyRes?.reason || 'MISMATCH', email: emailVal });
-					if (verifyRes?.reason === 'NOT_FOUND') {
-						showMsg("查無此帳號，請確認是否已註冊！", "error", { skipAudit: true });
-					} else if (verifyRes?.reason === 'STUDENT_ONLY') {
-						showMsg("忘記密碼僅限學生使用，教師帳號請洽管理員協助重設！", "error", { skipAudit: true });
-					} else if (verifyRes?.reason === 'NO_EMAIL') {
-						showMsg("此帳號尚未登記學習帳號，請聯絡管理員協助重設！", "error", { skipAudit: true });
-					} else {
-						showMsg("身份驗證失敗：姓名或學習帳號與註冊資料不符！", "error", { skipAudit: true });
-					}
-					return;
-				}
-				updateSyncStatusIndicator('success');
-				logAuditRecord("忘記密碼", verifyRes.student_id || cleanSid, verifyRes.full_name || name, { status: "身份驗證成功", email: emailVal });
-				forgotVerified = true;
-				const idInput = document.getElementById('authID');
-				const regFields = document.getElementById('regFields');
-				const pwdGroup = document.getElementById('authPasswordGroup');
-				const pwdInput = document.getElementById('authPassword');
-				const authBtn = document.querySelector('#authWorkspace .auth-btn-primary');
-				const verifiedBanner = document.getElementById('forgotVerifiedBanner');
-				const verifiedText = document.getElementById('forgotVerifiedText');
-				if (idInput) idInput.readOnly = true;
-				if (regFields) regFields.style.display = 'none';
-				if (verifiedText) verifiedText.innerText = `身份驗證通過：${verifyRes.full_name || name} (${verifyRes.student_id || cleanSid})，請設定新密碼`;
-				if (verifiedBanner) verifiedBanner.style.display = 'flex';
-				if (pwdGroup) pwdGroup.style.display = 'block';
-				if (authBtn) authBtn.innerText = '確認重設密碼';
-				if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
-				showMsg("身份驗證成功！請輸入新密碼。");
-			} catch (err) {
-				updateSyncStatusIndicator('offline');
-				showMsg(translateError(err.message), "error");
-			}
-			return;
-		}
-
-		const newPwd = pwd.trim();
-		if (!newPwd || newPwd.length < 6) {
-			showMsg("新密碼長度至少需 6 個字元！", "error");
-			return;
-		}
-		try {
-			updateSyncStatusIndicator('saving');
-			const { data: resetRes, error: resetErr } = await client.rpc('grad_forgot_password_reset', {
-				p_student_id: cleanSid,
-				p_full_name: name,
-				p_email: emailVal,
-				p_new_password: newPwd
-			});
-			if (resetErr) throw resetErr;
-			if (!resetRes || !resetRes.ok) {
-				updateSyncStatusIndicator('offline');
-				logAuditRecord("忘記密碼", cleanSid, name, { status: "重設密碼失敗", reason: resetRes?.reason || 'MISMATCH' });
-				if (resetRes?.reason === 'TOO_SHORT') {
-					showMsg("新密碼長度至少需 6 個字元！", "error", { skipAudit: true });
-				} else {
-					showMsg("身份驗證失敗：請重新驗證身份！", "error", { skipAudit: true });
-				}
-				return;
-			}
-			updateSyncStatusIndicator('success');
-			logAuditRecord("忘記密碼", resetRes.student_id || cleanSid, resetRes.full_name || name, { status: "重設密碼成功", method: "身份驗證自行重設密碼" });
-			showMsg(`已成功重設「${resetRes.full_name || name}」的登入密碼，請使用新密碼登入！`);
-			switchAuthMode('login');
-			const pwdInput = document.getElementById('authPassword');
-			if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
-		} catch (err) {
-			updateSyncStatusIndicator('offline');
-			showMsg(translateError(err.message), "error");
-		}
-		return;
-	}
-	const isReg = (authMode === 'register');
-	if (isReg) {
-		if (!pwd || pwd.length < 6) {
-			showMsg("密碼強度不足：長度至少需 6 個字元！", "error");
-			return;
-		}
+	if (!client) { showMsg("無法進行登入！請聯絡管理員。", "error"); return; }
+	const sid = document.getElementById('authID')?.value.trim() || '';
+	const pwd = document.getElementById('authPassword')?.value || '';
+	if (!sid) { showMsg("請輸入管理員帳號！", "error", { skipAudit: true }); return; }
+	if (!pwd) { showMsg("請輸入密碼！", "error", { skipAudit: true }); return; }
+	const cleanSid = sid.split('@')[0].toLowerCase().trim();
+	const email = `${cleanSid}${EMAIL_DOMAIN}`;
+	const submitBtn = document.getElementById('adminLoginSubmitBtn');
+	if (submitBtn) {
+		submitBtn.disabled = true;
+		submitBtn.classList.add('opacity-70', 'cursor-wait');
+		submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>驗證中...</span>';
 	}
 	try {
-		if (isReg) {
-			updateSyncStatusIndicator('saving');
-			const isTeacher = await checkIsTeacherAccount(cleanSid);
-			const name = document.getElementById('authName').value.trim();
-			if (!name) throw new Error("請輸入姓名！");
-			let role = isTeacher ? 'teacher' : 'student';
-			let entryYear = '未設定';
-			let entryDept = '未設定';
-			let matchedTutor = '教師帳號免設定';
-			if (isTeacher) {
-				const teacherType = document.getElementById('authTeacherType')?.value;
-				if (!teacherType) {
-					throw new Error("請選擇您的教師身份（專任教師或導師）！");
-				}
-				if (teacherType === 'tutor') {
-					entryYear = document.getElementById('authEntryYear').value;
-					entryDept = document.getElementById('authEntryDept').value;
-					if (!entryYear || !entryDept || entryYear.includes('請選擇') || entryDept.includes('請選擇')) {
-						throw new Error("擔任導師請務必選擇負責的入學年與科別班級！");
-					}
-				} else {
-					entryYear = '未設定';
-					entryDept = '未設定';
-				}
-			} else {
-				entryYear = document.getElementById('authEntryYear').value;
-				entryDept = document.getElementById('authEntryDept').value;
-				if (!entryYear || !entryDept || entryYear.includes('請選擇') || entryDept.includes('請選擇')) {
-					throw new Error("學生註冊請務必選擇正確的入學年與科別！");
-				}
-				matchedTutor = await findTutorByYearDept(entryYear, entryDept);
-			}
-			const { data: signUpData, error } = await client.auth.signUp({
-				email, password: pwd, options: {
-					data: {
-						full_name: name,
-						student_id: cleanSid,
-						role: role,
-						tutor: matchedTutor,
-						entry_year: entryYear,
-						entry_dept: entryDept
-					}
-				}
-			});
-			if (error) throw error;
-			const newUserId = signUpData?.user?.id;
-			if (newUserId) {
-				try {
-					await client.from('grad_checks').upsert({
-						id: newUserId,
-						student_id: cleanSid,
-						full_name: name,
-						entry_year: entryYear,
-						entry_dept: entryDept,
-						role: role,
-						tutor: matchedTutor,
-						credits_json: {},
-						total_credits: 0,
-						must_change_password: false,
-						updated_at: new Date().toISOString()
-					});
-				} catch (upsertErr) {}
-			}
-			updateSyncStatusIndicator('success');
-			let successMsg = "學生帳號註冊成功！";
-			if (role === 'teacher') successMsg = (entryYear !== '未設定' ? "導師帳號註冊成功！" : "教師帳號註冊成功！");
-			showMsg(successMsg);
-			switchAuthMode();
-			document.getElementById('authID').value = cleanSid;
-			logAuditRecord("使用者註冊", cleanSid, name, { role, year: entryYear, dept: entryDept });
-		} else {
-			if (!pwd) {
-				let accountExists = false;
-				try {
-					const { data } = await client.rpc('grad_check_account_exists', { p_student_id: cleanSid });
-					if (data) accountExists = true;
-				} catch (e) {}
-				if (!accountExists) {
-					logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: "查無此帳號" });
-					updateSyncStatusIndicator('offline'); showMsg("查無此帳號資料，請先註冊！"); switchAuthMode();
-					document.getElementById('authID').value = cleanSid; return;
-				} else {
-					logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: "未輸入密碼" });
-					updateSyncStatusIndicator('offline'); showMsg("請輸入密碼！", "error", { skipAudit: true }); return;
-				}
-			}
-			const { data: authResult, error } = await client.auth.signInWithPassword({ email, password: pwd });
-			if (error) {
-				let accountExists = false;
-				try {
-					const { data } = await client.rpc('grad_check_account_exists', { p_student_id: cleanSid });
-					if (data) accountExists = true;
-				} catch (e) {}
-				if (!accountExists) {
-					logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: "查無此帳號" });
-					updateSyncStatusIndicator('offline'); showMsg("查無此帳號資料，請先註冊！"); switchAuthMode();
-					document.getElementById('authID').value = cleanSid; return;
-				}
-				throw error;
-			}
-			let loginDisplayName = cleanSid;
-			if (authResult?.user?.user_metadata?.full_name) loginDisplayName = authResult.user.user_metadata.full_name;
-			updateSyncStatusIndicator('success'); showMsg("登入成功！");
-			document.getElementById('authWorkspace').style.display = 'none'; document.getElementById('appWorkspace').style.display = 'flex';
-			hasLoadedInitialData = false; updateUI();
-			logAuditRecord("使用者登入", cleanSid, loginDisplayName, { status: "登入成功" });
+		const { error } = await client.auth.signInWithPassword({ email, password: pwd });
+		if (error) {
+			try { await client.rpc('grad_log_auth_failure', { p_account: cleanSid, p_reason: translateError(error.message) }); } catch (logErr) {}
+			updateSyncStatusIndicator('offline');
+			showMsg("帳號或密碼錯誤，或此入口僅限管理員登入！", "error", { skipAudit: true });
+			return;
 		}
 	} catch (e) {
+		try { await client.rpc('grad_log_auth_failure', { p_account: cleanSid, p_reason: translateError(e.message) }); } catch (logErr) {}
 		updateSyncStatusIndicator('offline');
-		const translated = translateError(e.message);
-		if (isReg) {
-			const regName = document.getElementById('authName')?.value.trim() || cleanSid;
-			logAuditRecord("註冊失敗", cleanSid, regName, { reason: translated, raw_error: e.message });
-		} else {
-			logAuditRecord("登入失敗", cleanSid, cleanSid, { reason: translated, raw_error: e.message });
+		showMsg("帳號或密碼錯誤，或此入口僅限管理員登入！", "error", { skipAudit: true });
+	} finally {
+		if (submitBtn) {
+			submitBtn.disabled = false;
+			submitBtn.classList.remove('opacity-70', 'cursor-wait');
+			submitBtn.innerHTML = '<span>登入管理後台</span><i class="fa-solid fa-arrow-right text-xs"></i>';
 		}
-		showMsg(translated, 'error', { skipAudit: true });
 	}
 };
 window.handleLogout = async function() {
@@ -3138,7 +2987,7 @@ window.submitForceChangePassword = async function() {
 		const { error: dbErr } = await client.from('grad_checks').update({
 			must_change_password: false,
 			updated_at: new Date().toISOString()
-		}).eq('id', currentUser.id);
+		}).eq('id', userDBRecord?.id || currentUser.id);
 		if (dbErr) throw dbErr;
 		if (userDBRecord) {
 			userDBRecord.must_change_password = false;
@@ -4127,9 +3976,17 @@ window.exportAuditLogsToCsv = function() {
 		showMsg("目前篩選條件下無任何紀錄可匯出！", "error");
 		return;
 	}
+	const sanitizeSpreadsheetCell = (value) => {
+		if (value === null || value === undefined) return '';
+		if (typeof value === 'number' || typeof value === 'boolean') return value;
+		const str = String(value);
+		if (!str) return '';
+		return /^[\t\r\n ]*[=+\-@]/.test(str) ? "'" + str : str;
+	};
 	const escapeCsv = (val) => {
 		if (val === null || val === undefined) return '""';
-		const s = String(val).replace(/"/g, '""');
+		const safe = sanitizeSpreadsheetCell(val);
+		const s = String(safe).replace(/"/g, '""');
 		return `"${s}"`;
 	};
 	const headers = ['紀錄時間', '操作人員', '角色', '目標學生姓名', '目標學號', '操作項目', '詳細內容', 'IP位址'];
@@ -4251,6 +4108,7 @@ window.openAuditLogDetailModal = function(indexInFiltered) {
 		'使用者登出': { icon: '🚪', class: 'bg-slate-600 text-white font-bold' },
 		'使用者註冊': { icon: '✨', class: 'bg-teal-600 text-white font-bold' },
 		'註冊失敗': { icon: '⛔', class: 'bg-orange-600 text-white font-bold' },
+		'Google 帳號綁定': { icon: '🔗', class: 'bg-sky-600 text-white font-bold' },
 		'忘記密碼': { icon: '🔓', class: 'bg-amber-600 text-white font-bold' },
 		'系統錯誤': { icon: '💥', class: 'bg-red-700 text-white font-bold' },
 		'變更學分紀錄': { icon: '📘', class: 'bg-blue-600 text-white font-bold' },
@@ -4302,7 +4160,6 @@ window.openAuditLogDetailModal = function(indexInFiltered) {
 		tgMetaEl.innerText = sidStr;
 	}
 	const d = log.details || {};
-	// Metrics banner
 	const bannerEl = document.getElementById('auditModalMetricsBanner');
 	if (bannerEl) {
 		bannerEl.className = 'hidden';
@@ -4368,13 +4225,11 @@ window.openAuditLogDetailModal = function(indexInFiltered) {
 			bannerEl.innerHTML = bannerItems.join('');
 		}
 	}
-	// Change count label
 	const countEl = document.getElementById('auditModalChangeCount');
 	if (countEl) {
 		const totalChanged = (d.changed_fields && Array.isArray(d.changed_fields)) ? d.changed_fields.length : 0;
 		countEl.innerText = totalChanged > 0 ? `共 ${totalChanged} 門科目異動` : '';
 	}
-	// Structured Container
 	const structCont = document.getElementById('auditDetailStructuredContainer');
 	if (structCont) {
 		structCont.innerHTML = '';
@@ -4488,7 +4343,6 @@ window.openAuditLogDetailModal = function(indexInFiltered) {
 			}
 		}
 	}
-	// Raw JSON Container
 	const rawJsonEl = document.getElementById('auditDetailRawJson');
 	if (rawJsonEl) {
 		rawJsonEl.textContent = JSON.stringify(log, null, 2);
@@ -4539,6 +4393,7 @@ window.renderAuditLogList = function() {
 		'使用者登出': { icon: '🚪', class: 'bg-slate-600 text-white font-bold' },
 		'使用者註冊': { icon: '✨', class: 'bg-teal-600 text-white font-bold' },
 		'註冊失敗': { icon: '⛔', class: 'bg-orange-600 text-white font-bold' },
+		'Google 帳號綁定': { icon: '🔗', class: 'bg-sky-600 text-white font-bold' },
 		'忘記密碼': { icon: '🔓', class: 'bg-amber-600 text-white font-bold' },
 		'系統錯誤': { icon: '💥', class: 'bg-red-700 text-white font-bold' },
 		'變更學分紀錄': { icon: '📘', class: 'bg-blue-600 text-white font-bold' },
@@ -4630,7 +4485,6 @@ window.renderAuditLogList = function() {
 			}
 			const changedList = (d.changed_fields && Array.isArray(d.changed_fields)) ? d.changed_fields : [];
 			if (changedList.length === 1) {
-				// Only 1 item changed: display completely without clipping or truncation!
 				const f = changedList[0];
 				const isPass = f.newVal && f.newVal.includes('及格') && !f.newVal.includes('未及格');
 				const badgeClass = isPass ? 'text-emerald-700 font-black bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200' : 'text-rose-700 font-black bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200';
@@ -4644,7 +4498,6 @@ window.renderAuditLogList = function() {
 					</div>
 				`);
 			} else if (changedList.length > 1) {
-				// Multiple items changed: keep the modal button to inspect full list
 				headerChips.push(`
 					<button type="button" class="btn-mini text-xs px-2.5 py-1 bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-200 font-black rounded-lg transition shadow-2xs cursor-pointer inline-flex items-center gap-1" onclick="openAuditLogDetailModal(${logIdx})">
 						<i class="fa-solid fa-list-check"></i>
@@ -4652,9 +4505,15 @@ window.renderAuditLogList = function() {
 					</button>
 				`);
 			} else {
-				// 0 changed_fields: handle action types directly inline without modal button
 				if (log.action_type === '使用者登入') {
-					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i> ${escapeHtml(d.status || '登入成功')}</span>`);
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i> ${escapeHtml(d.status || '登入成功')}${d.method ? '（' + escapeHtml(d.method) + '）' : ''}</span>`);
+				} else if (log.action_type === '登入失敗') {
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-circle-xmark text-rose-600"></i> ${escapeHtml(d.reason || '登入失敗')}${d.email ? '｜' + escapeHtml(d.email) : ''}</span>`);
+				} else if (log.action_type === '忘記密碼') {
+					const isOk = String(d.status || '').includes('成功');
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'} border text-xs font-bold shadow-2xs">${escapeHtml(d.status || '忘記密碼')}${d.reason ? '｜' + escapeHtml(d.reason) : ''}${d.email ? '｜' + escapeHtml(d.email) : ''}</span>`);
+				} else if (log.action_type === 'Google 帳號綁定') {
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-link text-sky-600"></i> ${escapeHtml(d.email || '已綁定 Google 帳號')}</span>`);
 				} else if (log.action_type === '使用者登出') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs"><i class="fa-solid fa-right-from-bracket text-slate-500"></i> ${escapeHtml(d.status || '登出成功')}</span>`);
 				} else if (log.action_type === '使用者註冊') {
@@ -4863,7 +4722,7 @@ async function executeDeferredSave(bulkActionInfo = null) {
 		return;
 	}
 	updateSyncStatusIndicator('saving');
-	const targetId = editingStudentId ? (activeStudentDBRecord?.id || editingStudentId) : currentUser.id;
+	const targetId = editingStudentId ? (activeStudentDBRecord?.id || editingStudentId) : (userDBRecord?.id || currentUser.id);
 	const curRecord = editingStudentId ? activeStudentDBRecord : (userDBRecord || currentUser?.user_metadata);
 	const targetRole = curRecord?.role || 'student';
 	const entryYear = curRecord?.entry_year || '未設定';
@@ -4962,7 +4821,7 @@ window.loadFromCloud = async function(tid = null) {
 			selectCurriculum(version.year, version.dept);
 			applyLoadedChecks(data.credits_json || {});
 		} else {
-			const { data, error } = await client.from('grad_checks').select('*').eq('id', currentUser.id).maybeSingle();
+			const { data, error } = await client.from('grad_checks').select('*').or(`id.eq.${currentUser.id},auth_user_id.eq.${currentUser.id}`).limit(1).maybeSingle();
 			if (error && error.code !== 'PGRST116') throw error;
 			userDBRecord = data || {
 				id: currentUser.id, student_id: currentUser.user_metadata?.student_id,
@@ -4975,7 +4834,7 @@ window.loadFromCloud = async function(tid = null) {
 			const version = determineCurriculumVersion(userDBRecord);
 			selectCurriculum(version.year, version.dept);
 			applyLoadedChecks(userDBRecord.credits_json || {});
-			if (userDBRecord?.must_change_password) {
+			if (userDBRecord?.must_change_password && !isGoogleOAuthUser(currentUser)) {
 				toggleUIModal(true, 'forceChangePasswordModal');
 			}
 		}
@@ -5118,7 +4977,7 @@ window.setupRealtimeSubscriptions = function() {
 					adminListData = adminListData.filter(item => item.id !== oldRow.id);
 				}
 				if (isViewingClassList) renderAdminTable();
-				const activeTargetId = editingStudentId ? (activeStudentDBRecord?.id || editingStudentId) : currentUser?.id;
+				const activeTargetId = editingStudentId ? (activeStudentDBRecord?.id || editingStudentId) : (userDBRecord?.id || currentUser?.id);
 				if (newRow && (newRow.id === activeTargetId || newRow.student_id === activeTargetId)) {
 					if (editingStudentId) activeStudentDBRecord = newRow;
 					else userDBRecord = newRow;
@@ -5429,14 +5288,14 @@ window.isUserAuthorizedForStudent = function(studentRec) {
 	return false;
 };
 window.initDropdowns = function(isAdmin = false) {
-	const yearSelects = ['authEntryYear', 'dashSelectYear', 'profEntryYear', 'editUserEntryYear'];
-	const deptSelects = ['authEntryDept', 'dashSelectDept', 'profEntryDept', 'editUserEntryDept'];
+	const yearSelects = ['onboardEntryYear', 'dashSelectYear', 'profEntryYear', 'editUserEntryYear'];
+	const deptSelects = ['onboardEntryDept', 'dashSelectDept', 'profEntryDept', 'editUserEntryDept'];
 	yearSelects.forEach(id => {
 		const el = document.getElementById(id);
 		if (!el) return;
 		const currentVal = el.value;
 		let html = '';
-		if (id === 'authEntryYear') html += '<option value="">請選擇入學年</option>';
+		if (id === 'onboardEntryYear') html += '<option value="">請選擇入學年</option>';
 		if (id === 'editUserEntryYear') {
 			html += '<option value="未設定">未設定</option>';
 		}
@@ -5450,7 +5309,7 @@ window.initDropdowns = function(isAdmin = false) {
 		if (!el) return;
 		const currentVal = el.value;
 		let html = '';
-		if (id === 'authEntryDept') html += '<option value="">請選擇科別-班級</option>';
+		if (id === 'onboardEntryDept') html += '<option value="">請選擇科別-班級</option>';
 		if (id === 'editUserEntryDept') {
 			html += '<option value="未設定">未設定</option>';
 		}
@@ -5589,15 +5448,6 @@ window.initCopyrightYear = function() {
 	});
 };
 window.addEventListener('keydown', function(e) {
-	const authWorkspace = document.getElementById('authWorkspace');
-	if (authWorkspace && authWorkspace.style.display !== 'none') {
-		const authScreen = document.getElementById('authScreen');
-		if (authScreen && authScreen.contains(e.target) && e.key === 'Enter') {
-			e.preventDefault();
-			handleAuth();
-			return;
-		}
-	}
 	const forceChangeModal = document.getElementById('forceChangePasswordModal');
 	if (forceChangeModal && forceChangeModal.style.display === 'flex') {
 		if (e.key === 'Enter') {
@@ -5632,6 +5482,7 @@ window.addEventListener('keydown', function(e) {
 	}
 });
 function startApplication() {
+	syncAuthCardVisibility();
 	const client = ensureDbClient();
 	if (client) {
 		client.auth.onAuthStateChange(async (event, session) => {
@@ -5639,30 +5490,139 @@ function startApplication() {
 			const authWorkspace = document.getElementById('authWorkspace');
 			const appWorkspace = document.getElementById('appWorkspace');
 			if (!currentUser) {
+				verifiedGoogleUsers.clear();
+				verifiedAdminUsers.clear();
+				isProcessingGoogleAuth = false;
+				isProcessingAdminAuth = false;
 				cleanupRealtimeSubscriptions();
 				window.clearAppRuntimeState();
 				if (authWorkspace) authWorkspace.style.display = 'flex';
 				if (appWorkspace) appWorkspace.style.display = 'none';
+				resetGoogleLoginBtnUI();
+				syncAuthCardVisibility();
 				sessionStorage.removeItem('helpModalShown');
 				currentIndependentPage = null;
-				window.location.hash = '';
-			} else {
-				if (authWorkspace) authWorkspace.style.display = 'none';
-				if (appWorkspace) appWorkspace.style.display = 'flex';
-				if (lastUserId === currentUser.id && hasLoadedInitialData) {
-					return;
-				}
-				if (lastUserId !== currentUser.id) {
-					hasLoadedInitialData = false;
-					userDBRecord = null;
-					lastUserId = currentUser.id;
-				}
-				await loadFromCloud();
-				handleHashRouting();
-				setupRealtimeSubscriptions();
-				fetchAnnouncements();
-				updateUI();
+				return;
 			}
+			if (isGoogleOAuthUser(currentUser) && !verifiedGoogleUsers.has(currentUser.id)) {
+				if (isProcessingGoogleAuth) return;
+				isProcessingGoogleAuth = true;
+				try {
+					setGoogleLoginLoadingUI('正在驗證學校帳號...');
+					const { data: gRes, error: gErr } = await client.rpc('grad_google_login');
+					if (gErr) throw gErr;
+					if (!gRes || !gRes.ok) {
+						try { await client.auth.signOut(); } catch (soErr) {}
+						currentUser = null;
+						if (window.location.search || window.location.hash) {
+							history.replaceState(null, '', window.location.pathname);
+						}
+						resetGoogleLoginBtnUI();
+						syncAuthCardVisibility('google');
+						if (gRes?.reason === 'INVALID_DOMAIN') {
+							showMsg(`請使用學校帳號（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！目前信箱：${gRes.email || ''}`, 'error', { skipAudit: true });
+						} else if (gRes?.reason === 'TEACHER_NOT_WHITELISTED') {
+							showMsg(`您的教職員信箱（${gRes.email || ''}）尚未加入教師白名單，請聯繫教務處／管理員建檔。`, 'error', { skipAudit: true });
+						} else {
+							showMsg('Google 登入驗證失敗，請再試一次。', 'error', { skipAudit: true });
+						}
+						return;
+					}
+					if (gRes.needs_onboarding) {
+						if (window.location.search || window.location.hash) {
+							history.replaceState(null, '', window.location.pathname);
+						}
+						openGoogleOnboarding(gRes);
+						return;
+					}
+					verifiedGoogleUsers.add(currentUser.id);
+					userDBRecord = gRes.profile || null;
+					hasLoadedInitialData = false;
+					lastUserId = currentUser.id;
+					if (window.location.search || window.location.hash) {
+						history.replaceState(null, '', window.location.pathname);
+					}
+					resetGoogleLoginBtnUI();
+				} catch (gEx) {
+					try { await client.auth.signOut(); } catch (soErr) {}
+					currentUser = null;
+					if (window.location.search || window.location.hash) {
+						history.replaceState(null, '', window.location.pathname);
+					}
+					resetGoogleLoginBtnUI();
+					syncAuthCardVisibility('google');
+					showMsg(`Google 登入驗證發生錯誤：${translateError(gEx.message)}`, 'error', { skipAudit: true });
+					return;
+				} finally {
+					isProcessingGoogleAuth = false;
+				}
+			} else if (!isGoogleOAuthUser(currentUser) && !verifiedAdminUsers.has(currentUser.id)) {
+				if (isProcessingAdminAuth) return;
+				isProcessingAdminAuth = true;
+				try {
+					const { data: aRes, error: aErr } = await client.rpc('grad_verify_admin_login', {
+						p_record_login: event === 'SIGNED_IN'
+					});
+					if (aErr) throw aErr;
+					if (!aRes || !aRes.ok) {
+						try { await client.auth.signOut(); } catch (soErr) {}
+						currentUser = null;
+						userDBRecord = null;
+						const pwdEl = document.getElementById('authPassword');
+						if (pwdEl) pwdEl.value = '';
+						if (authWorkspace) authWorkspace.style.display = 'flex';
+						if (appWorkspace) appWorkspace.style.display = 'none';
+						syncAuthCardVisibility();
+						if (aRes?.reason === 'ADMIN_ONLY') {
+							showMsg('此入口僅限管理員帳號登入，學生與教職員請返回使用學校 Google 帳號登入！', 'error', { skipAudit: true });
+						} else {
+							showMsg('管理員身分驗證失敗，請再試一次。', 'error', { skipAudit: true });
+						}
+						return;
+					}
+					verifiedAdminUsers.add(currentUser.id);
+					userDBRecord = aRes.profile || null;
+					hasLoadedInitialData = false;
+					lastUserId = currentUser.id;
+					const pwdEl = document.getElementById('authPassword');
+					if (pwdEl) pwdEl.value = '';
+					if (isAdminLoginHash()) {
+						history.replaceState(null, '', window.location.pathname);
+					}
+					if (event === 'SIGNED_IN') {
+						updateSyncStatusIndicator('success');
+						showMsg('管理員登入成功！');
+					}
+				} catch (aEx) {
+					try { await client.auth.signOut(); } catch (soErr) {}
+					currentUser = null;
+					userDBRecord = null;
+					const pwdEl = document.getElementById('authPassword');
+					if (pwdEl) pwdEl.value = '';
+					if (authWorkspace) authWorkspace.style.display = 'flex';
+					if (appWorkspace) appWorkspace.style.display = 'none';
+					syncAuthCardVisibility();
+					showMsg(`管理員身分驗證發生錯誤：${translateError(aEx.message)}`, 'error', { skipAudit: true });
+					return;
+				} finally {
+					isProcessingAdminAuth = false;
+				}
+			}
+			if (authWorkspace) authWorkspace.style.display = 'none';
+			if (appWorkspace) appWorkspace.style.display = 'flex';
+			if (lastUserId === currentUser.id && hasLoadedInitialData) {
+				return;
+			}
+			if (lastUserId !== currentUser.id) {
+				hasLoadedInitialData = false;
+				if (!isGoogleOAuthUser(currentUser)) userDBRecord = null;
+				lastUserId = currentUser.id;
+			}
+			await loadFromCloud();
+			handleHashRouting();
+			setupRealtimeSubscriptions();
+			fetchAnnouncements();
+			updateUI();
 		});
 	} else {
 		setTimeout(() => {
@@ -5670,12 +5630,21 @@ function startApplication() {
 			const appWorkspace = document.getElementById('appWorkspace');
 			if (authWorkspace) authWorkspace.style.display = 'flex';
 			if (appWorkspace) appWorkspace.style.display = 'none';
+			syncAuthCardVisibility();
 		}, 100);
 	}
 	window.addEventListener('hashchange', () => {
-		if (currentUser) {
+		if (currentUser && (isGoogleOAuthUser(currentUser) ? verifiedGoogleUsers.has(currentUser.id) : verifiedAdminUsers.has(currentUser.id))) {
 			handleHashRouting();
 			updateUI();
+		} else if (!currentUser) {
+			syncAuthCardVisibility();
+		}
+	});
+	window.addEventListener('pageshow', (e) => {
+		const hasCallbackParams = window.location.search.includes('code=') || window.location.hash.includes('access_token=');
+		if (!currentUser && !hasCallbackParams && (e.persisted || (document.getElementById('googleStudentLoginBtn')?.disabled || document.getElementById('googleTeacherLoginBtn')?.disabled))) {
+			resetGoogleLoginBtnUI();
 		}
 	});
 	initDropdowns(false);
@@ -5843,7 +5812,6 @@ window.handlePdfImport = async function() {
 			const rWords = rowsByY[String(ry)].sort((a, b) => a.x - b.x);
 			const courseName = rWords.filter(w => w.x < 95).map(w => w.str).join('').trim();
 			if (!courseName || ['加權', '學業成績', '班級', '年級', '名次', '此為電子'].some(k => courseName.includes(k))) return;
-			// 113 block (sem 0 & sem 1)
 			const c113Str = rWords.filter(w => w.x >= 95 && w.x < 125).map(w => w.str).join('');
 			const s0Score = rWords.filter(w => w.x >= 125 && w.x < 155).map(w => w.str).join('');
 			const s1Score = rWords.filter(w => w.x >= 175 && w.x < 205).map(w => w.str).join('');
@@ -5856,7 +5824,6 @@ window.handlePdfImport = async function() {
 				const sc = parseScoreSshs(s1Score);
 				semCourses[1].push({ name: courseName, credits: c113Down, score: sc.str, passed: sc.passed });
 			}
-			// 114 block (sem 2 & sem 3)
 			const c114Str = rWords.filter(w => w.x >= 255 && w.x < 285).map(w => w.str).join('');
 			const s2Score = rWords.filter(w => w.x >= 285 && w.x < 315).map(w => w.str).join('');
 			const s3Score = rWords.filter(w => w.x >= 335 && w.x < 365).map(w => w.str).join('');
@@ -5869,7 +5836,6 @@ window.handlePdfImport = async function() {
 				const sc = parseScoreSshs(s3Score);
 				semCourses[3].push({ name: courseName, credits: c114Down, score: sc.str, passed: sc.passed });
 			}
-			// 115 block (sem 4 & sem 5)
 			const c115Str = rWords.filter(w => w.x >= 415 && w.x < 445).map(w => w.str).join('');
 			const s4Score = rWords.filter(w => w.x >= 445 && w.x < 475).map(w => w.str).join('');
 			const s5Score = rWords.filter(w => w.x >= 495 && w.x < 525).map(w => w.str).join('');
@@ -6008,7 +5974,6 @@ window.executeApplyPdfCredits = async function() {
 	const curRecord = editingStudentId ? activeStudentDBRecord : userDBRecord;
 	const priorTotal = curRecord?.total_credits !== undefined ? curRecord.total_credits : (calculateStats().total || 0);
 	const priorChecks = JSON.parse(JSON.stringify(curRecord?.credits_json || {}));
-	// Check if current curriculum matches; if not, select the parsed version
 	if (currentYear !== entryYear || currentDept !== detectedDept) {
 		selectCurriculum(entryYear, detectedDept);
 		const yrSel = document.getElementById('dashSelectYear');
@@ -6068,5 +6033,6 @@ window.executeApplyPdfCredits = async function() {
 	showMsg(`🎉 成功匯入 ${escapeHtml(studentName || '學生')} 的成績單！共取得 ${totalEarned} 學分！`);
 };
 </script>
+<script src="../terms/consent-gate.js"></script>
 </body>
 </html>

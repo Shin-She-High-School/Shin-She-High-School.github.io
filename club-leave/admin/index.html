@@ -2,352 +2,220 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>新社高中公假系統-管理後台</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公假登記管理後台 ｜ 臺中市立新社高中</title>
+  <link rel="icon" type="image/png" href="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"Microsoft JhengHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --amber-main: #d97706;
-      --amber-hover: #b45309;
-      --amber-subtle: #fffbeb;
-      --amber-border: #fde68a;
-      --slate-main: #0f172a;
-      --slate-muted: #64748b;
-      --border-subtle: #e2e8f0;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-      min-height: 100vh;
-      margin: 0;
-      padding: 36px 16px 80px 16px;
-      color: var(--slate-main);
-      line-height: 1.6;
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-      background: #ffffff;
-      padding: 36px 32px;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      position: relative;
-    }
-    .container::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    }
-    h2 {
-      margin-top: 0;
-      margin-bottom: 20px;
-      color: #92400e;
-      text-align: center;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .top-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #f1f5f9;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn-new {
-      background: linear-gradient(135deg, var(--amber-main) 0%, var(--amber-hover) 100%);
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: var(--radius-sm);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.25);
-      transition: all 0.2s ease;
-    }
-    .btn-new:hover {
-      background: linear-gradient(135deg, var(--amber-hover) 0%, #92400e 100%);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
-    }
-    .activity-card {
-      background: #ffffff;
-      border: 1.5px solid var(--amber-border);
-      border-left: 5px solid var(--amber-main);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
-    }
-    .activity-card:hover {
-      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-      transform: translateY(-1px);
-    }
-    .act-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .act-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #78350f;
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-left: 8px;
-    }
-    .badge-open { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge-closed { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-    .badge-wait { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-    .card-btns {
-      display: flex;
-      gap: 8px;
-    }
-    .btn-action {
-      border: none;
-      padding: 7px 14px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-      gap: 4px;
-      transition: all 0.15s ease;
-    }
-    .btn-open-sheet {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-    .btn-open-sheet:hover { background: #dbeafe; }
-    .btn-edit {
-      background: #f8fafc;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-    }
-    .btn-edit:hover { background: #f1f5f9; }
-    .btn-del {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-    }
-    .btn-del:hover { background: #fee2e2; }
-
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(4px);
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 999;
-      animation: modalFade 0.2s ease-out;
-    }
-    @keyframes modalFade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .modal-content {
-      background: white;
-      border-radius: var(--radius-lg);
-      max-width: 720px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 30px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    }
-    .form-group { margin-bottom: 16px; }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #475569;
-    }
-    input[type="text"], input[type="datetime-local"], textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      color: var(--slate-main);
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--amber-main);
-      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    textarea { height: 130px; resize: vertical; }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: #f8fafc;
-      padding: 8px 10px;
-      border: 1.5px solid #cbd5e1;
-      border-bottom: none;
-      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    }
-    .btn-tool {
-      background: white;
-      border: 1px solid #cbd5e1;
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      color: #334155;
-      transition: background 0.15s ease;
-    }
-    .btn-tool:hover { background: #e2e8f0; }
-    .textarea-with-toolbar { border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important; }
-
-    .btn-save {
-      background: linear-gradient(135deg, var(--amber-main) 0%, var(--amber-hover) 100%);
-      color: white;
-      border: none;
-      padding: 10px 24px;
-      border-radius: var(--radius-sm);
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-save:hover {
-      background: linear-gradient(135deg, var(--amber-hover) 0%, #92400e 100%);
-    }
-    .btn-cancel {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .btn-cancel:hover { background: #e2e8f0; }
-    @media (max-width: 600px) {
-      .container { padding: 24px 16px; }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <h2>⚙️ 新社高中公假登記系統-管理後台</h2>
-
-    <div class="top-actions">
-      <span style="font-size: 14px; color: #64748b;">點擊「開啟工作表」跳轉至工作表頁面。</span>
-      <button class="btn-new" onclick="openEditor()">➕ 新增活動</button>
-    </div>
-
-    <div id="actList" style="text-align:center; padding:36px; color:#64748b; font-weight:600;">資料讀取中...</div>
-  </div>
-
-  <div id="editorModal" class="modal-overlay">
-    <div class="modal-content">
-      <h3 id="modalTitle" style="margin-top:0; color:#92400e; font-size:18px; font-weight:800;">新增</h3>
-      <input type="hidden" id="actOriginalName" value="">
-      
-      <div class="form-group" style="margin-top:16px;">
-        <label>
-          活動名稱
-          <span style="font-size:12px; color:#d97706; font-weight:normal;">✏️ 同步修改工作表名稱</span>
-        </label>
-        <input type="text" id="actName" placeholder="例如：115學年度社團招生公假" required>
-      </div>
-
-      <div class="form-group">
-        <label style="display:flex; align-items:center; cursor:pointer; font-weight:600;">
-          <input type="checkbox" id="actIsEnabled" style="margin-right:8px; width:16px; height:16px; accent-color:#d97706;" checked>
-          活動總開關
-        </label>
-      </div>
-
-      <div class="grid-2 form-group">
-        <div>
-          <label>填寫開始時間（留空代表立即開放）</label>
-          <input type="datetime-local" id="actStartTime">
-        </div>
-        <div>
-          <label>填寫截止時間（留空代表不限時間）</label>
-          <input type="datetime-local" id="actEndTime">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+  <header class="bg-slate-900 text-white shrink-0 py-3 px-4 sm:px-8 shadow-md sticky top-0 z-40 border-b border-slate-800 print:hidden">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow shrink-0">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black text-white tracking-wide truncate">公假登記管理後台</h1>
+          <p class="text-[10px] sm:text-xs text-slate-400 font-medium truncate">臺中市立新社高中 學務處</p>
         </div>
       </div>
-
-      <div class="form-group">
-        <label>公告說明事項（選取文字後點按鈕套用格式）</label>
-        <div class="toolbar">
-          <button type="button" class="btn-tool" onclick="applyFormat('bold')"><b>B</b> 粗體</button>
-          <button type="button" class="btn-tool" onclick="applyFormat('red')" style="color:#dc2626;">🔴 紅字警告</button>
-          <button type="button" class="btn-tool" onclick="applyFormat('link')">🔗 插入超連結</button>
-          <button type="button" class="btn-tool" onclick="applyFormat('bullet')">• 項目清單</button>
-        </div>
-        <textarea id="actNotice" class="textarea-with-toolbar" style="height:80px;" placeholder="填寫注意事項..."></textarea>
-      </div>
-
-      <div class="grid-3">
-        <div class="form-group">
-          <label>社團清單（一行一個）</label>
-          <textarea id="actClubs" placeholder="學生會&#10;籃球訓練社&#10;熱音社"></textarea>
-        </div>
-        <div class="form-group">
-          <label>班級清單（一行一個）</label>
-          <textarea id="actClasses" placeholder="101&#10;102"></textarea>
-        </div>
-        <div class="form-group">
-          <label>公假時段清單（一行一個）</label>
-          <textarea id="actPeriods" placeholder="9/8午休&#10;9/9第五節"></textarea>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid #f1f5f9;">
-        <button type="button" class="btn-cancel" onclick="closeEditor()">取消</button>
-        <button type="button" class="btn-save" id="saveActBtn" onclick="saveActData()">儲存</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="loadList()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-rotate-right text-[11px]"></i>
+          <span class="hidden sm:inline">重新整理</span>
+        </button>
+        <button type="button" onclick="openEditor()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-black shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-plus"></i>
+          <span>新增活動</span>
+        </button>
       </div>
     </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <section class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-slate-500">全部活動</div>
+        <div id="statTotalActs" class="text-2xl font-black text-slate-900 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-emerald-700">開放中</div>
+        <div id="statOpenActs" class="text-2xl font-black text-emerald-700 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
+        <div class="text-xs font-bold text-rose-700">未開放／已結束</div>
+        <div id="statClosedActs" class="text-2xl font-black text-rose-600 mt-1">-</div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-1.5 h-6 rounded-full bg-amber-500 shrink-0"></span>
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-black text-slate-900">公假活動管理清單</h2>
+          <p class="text-xs text-slate-500 font-medium">點擊「開啟工作表」可直接檢視 Google 試算表紀錄</p>
+        </div>
+      </div>
+      <button type="button" onclick="openEditor()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-black shadow-sm transition cursor-pointer shrink-0">
+        <i class="fa-solid fa-plus"></i>
+        <span>新增活動</span>
+      </button>
+    </section>
+
+    <div id="actList" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-12 text-center space-y-3">
+        <i class="fa-solid fa-circle-notch fa-spin text-amber-500 text-2xl"></i>
+        <p class="text-sm font-bold text-slate-500">資料讀取中...</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="editorModal" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center">
+            <i class="fa-solid fa-calendar-plus text-sm"></i>
+          </span>
+          <h3 id="modalTitle" class="text-base font-black text-slate-900">新增活動</h3>
+        </div>
+        <button type="button" onclick="closeEditor()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scrollbar space-y-4">
+        <input type="hidden" id="actOriginalName" value="">
+
+        <div>
+          <label for="actName" class="flex flex-wrap items-center justify-between gap-1 text-xs font-extrabold text-slate-700 mb-1.5">
+            <span>活動名稱</span>
+            <span class="text-[11px] font-bold text-amber-600"><i class="fa-solid fa-pen mr-1"></i>同步修改工作表名稱</span>
+          </label>
+          <input type="text" id="actName" placeholder="例如：115學年度社團招生公假" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+        </div>
+
+        <label class="flex items-center gap-2.5 px-4 py-3 bg-amber-50/70 border border-amber-200 rounded-xl cursor-pointer select-none">
+          <input type="checkbox" id="actIsEnabled" class="w-4 h-4 accent-amber-500 rounded" checked>
+          <span class="text-sm font-extrabold text-slate-800">活動總開關</span>
+          <span class="text-xs font-medium text-slate-500">勾選後前台才會開放登記</span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="actStartTime" class="block text-xs font-extrabold text-slate-700 mb-1.5">填寫開始時間（留空代表立即開放）</label>
+            <input type="datetime-local" id="actStartTime" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+          </div>
+          <div>
+            <label for="actEndTime" class="block text-xs font-extrabold text-slate-700 mb-1.5">填寫截止時間（留空代表不限時間）</label>
+            <input type="datetime-local" id="actEndTime" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+          </div>
+        </div>
+
+        <div>
+          <label for="actNotice" class="block text-xs font-extrabold text-slate-700 mb-1.5">公告說明事項（選取文字後點按鈕套用格式）</label>
+          <div class="flex flex-wrap gap-1.5 bg-slate-50 p-2 border border-slate-200 border-b-0 rounded-t-xl">
+            <button type="button" onclick="applyFormat('bold')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">
+              <i class="fa-solid fa-bold text-[10px]"></i>
+              <span>粗體</span>
+            </button>
+            <button type="button" onclick="applyFormat('red')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-xs font-bold text-rose-600 transition cursor-pointer">
+              <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
+              <span>紅字警告</span>
+            </button>
+            <button type="button" onclick="applyFormat('link')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-xs font-bold text-blue-600 transition cursor-pointer">
+              <i class="fa-solid fa-link text-[10px]"></i>
+              <span>插入超連結</span>
+            </button>
+            <button type="button" onclick="applyFormat('bullet')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">
+              <i class="fa-solid fa-list-ul text-[10px]"></i>
+              <span>項目清單</span>
+            </button>
+          </div>
+          <textarea id="actNotice" rows="3" placeholder="填寫注意事項..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-b-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition resize-y"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="actClubs" class="block text-xs font-extrabold text-slate-700 mb-1.5">社團清單（一行一個）</label>
+            <textarea id="actClubs" rows="5" placeholder="學生會&#10;籃球訓練社&#10;熱音社" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition resize-y"></textarea>
+          </div>
+          <div>
+            <label for="actClasses" class="block text-xs font-extrabold text-slate-700 mb-1.5">班級清單（一行一個）</label>
+            <textarea id="actClasses" rows="5" placeholder="101&#10;102" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition resize-y"></textarea>
+          </div>
+          <div>
+            <label for="actPeriods" class="block text-xs font-extrabold text-slate-700 mb-1.5">公假時段清單（一行一個）</label>
+            <textarea id="actPeriods" rows="5" placeholder="9/8午休&#10;9/9第五節" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition resize-y"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5 shrink-0">
+        <button type="button" onclick="closeEditor()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold transition cursor-pointer">取消</button>
+        <button type="button" id="saveActBtn" onclick="saveActData()" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 text-xs font-black shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>儲存</span>
+        </button>
+      </div>
+    </div>
   </div>
+
+  <footer class="bg-slate-900 text-slate-400 py-4 px-4 text-center text-xs border-t border-slate-800 print:hidden mt-auto shrink-0">
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium">
+      <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-4 h-4 object-contain opacity-80">
+      <span>© 臺中市立新社高級中學 學務處 ＆ 開發團隊 版權所有</span>
+      <span class="text-slate-600 hidden sm:inline">｜</span>
+      <a href="../../terms/" target="_blank" rel="noopener" class="text-slate-300 hover:text-white underline underline-offset-2 transition">服務條款與隱私安全政策</a>
+    </div>
+  </footer>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxcZ3ArmfZTfA5qX7VON9dMhH_cwm8RU16ySNtmFWq1CzGjNkpdyJSEp4-kJuLNFW2Ecg/exec';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeExternalUrl(url) {
+      const s = String(url || '').trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      return '#';
+    }
 
     let allActivities = [];
 
     async function callApi(payload) {
       const url = new URL(API_URL);
-      
+
       if (payload.action === 'getAllActivities' || payload.action === 'getClubData') {
         url.searchParams.append('data', JSON.stringify(payload));
         const res = await fetch(url.toString(), {
@@ -410,7 +278,7 @@
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return '';
       const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     function formatFromInputDate(dateStr) {
@@ -418,57 +286,91 @@
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return '';
       const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function updateStats(list) {
+      const total = list.length;
+      const openCount = list.filter(a => a.statusText === '開放中').length;
+      const closedCount = total - openCount;
+      const totalEl = document.getElementById('statTotalActs');
+      const openEl = document.getElementById('statOpenActs');
+      const closedEl = document.getElementById('statClosedActs');
+      if (totalEl) totalEl.innerText = total;
+      if (openEl) openEl.innerText = openCount;
+      if (closedEl) closedEl.innerText = closedCount;
     }
 
     async function loadList() {
-      document.getElementById('actList').innerHTML = '資料讀取中...';
+      const container = document.getElementById('actList');
+      container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-12 text-center space-y-3"><i class="fa-solid fa-circle-notch fa-spin text-amber-500 text-2xl"></i><p class="text-sm font-bold text-slate-500">資料讀取中...</p></div>`;
       try {
         const res = await callApi({ action: 'getAllActivities', onlyActive: false });
         if (res.success) {
           allActivities = res.activities;
           renderList();
         } else {
-          document.getElementById('actList').innerText = '載入失敗：' + res.message;
+          updateStats([]);
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-rose-200 shadow-xs p-10 text-center space-y-2"><i class="fa-solid fa-triangle-exclamation text-rose-500 text-2xl"></i><p class="text-sm font-bold text-rose-600">載入失敗：${escapeHtml(res.message)}</p></div>`;
         }
       } catch (err) {
-        document.getElementById('actList').innerText = '無法連線至試算表：' + err.message;
+        updateStats([]);
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-rose-200 shadow-xs p-10 text-center space-y-2"><i class="fa-solid fa-triangle-exclamation text-rose-500 text-2xl"></i><p class="text-sm font-bold text-rose-600">無法連線至試算表：${escapeHtml(err.message)}</p></div>`;
       }
     }
 
     function renderList() {
+      updateStats(allActivities);
       const container = document.getElementById('actList');
       if (allActivities.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:30px; color:#94a3b8;">目前尚無任何活動，請點擊上方按鈕新增！</div>';
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-12 text-center space-y-2"><i class="fa-solid fa-folder-open text-slate-300 text-3xl"></i><p class="text-sm font-bold text-slate-500">目前尚無任何活動，請點擊「新增活動」按鈕建立。</p></div>`;
         return;
       }
 
       let html = '';
       allActivities.forEach((act, idx) => {
-        let badgeClass = 'badge-closed';
-        if (act.statusText === '開放中') badgeClass = 'badge-open';
-        else if (act.statusText === '尚未開始') badgeClass = 'badge-wait';
+        let badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
+        if (act.statusText === '開放中') badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        else if (act.statusText === '尚未開始') badgeClass = 'bg-sky-50 text-sky-700 border border-sky-200';
 
-        const timeStr = (act.startTime || act.endTime) 
-          ? `🕒 期限：${act.startTime || '即日起'} 至 ${act.endTime || '無限期'}`
-          : '🕒 期限：無限期';
+        const timeStr = (act.startTime || act.endTime)
+          ? `期限：${act.startTime || '即日起'} 至 ${act.endTime || '無限期'}`
+          : '期限：無限期';
 
+        const safeSheetUrl = sanitizeExternalUrl(act.sheetUrl);
+        const encodedActName = encodeURIComponent(act.name || '').replace(/'/g, '%27');
         html += `
-          <div class="activity-card">
-            <div class="act-header">
-              <div>
-                <span class="act-title">${act.name}</span>
-                <span class="badge ${badgeClass}">${act.statusText}</span>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-amber-300 hover:shadow-md transition overflow-hidden">
+            <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="text-base font-black text-slate-900 break-words">${escapeHtml(act.name)}</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${badgeClass}">${escapeHtml(act.statusText)}</span>
               </div>
-              <div class="card-btns">
-                <a class="btn-action btn-open-sheet" href="${act.sheetUrl || '#'}" target="_blank">📊 開啟工作表</a>
-                <button class="btn-action btn-edit" onclick="editAct(${idx})">✏️ 編輯</button>
-                <button class="btn-action btn-del" onclick="deleteAct('${encodeURIComponent(act.name)}')">🗑️ 刪除</button>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition" href="${escapeHtml(safeSheetUrl)}" target="_blank" rel="noopener noreferrer">
+                  <i class="fa-solid fa-table"></i>
+                  <span>開啟工作表</span>
+                </a>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer" onclick="editAct(${idx})">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>編輯</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer" onclick="deleteAct('${encodedActName}')">
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>刪除</span>
+                </button>
               </div>
             </div>
-            <div style="font-size: 13px; color: #64748b; line-height: 1.6;">
-              <div>${timeStr}</div>
-              <div><strong>時段數：</strong>${act.periods.length} 個 | <strong>社團數：</strong>${act.clubs.length} 個 | <strong>班級數：</strong>${act.classes.length} 班</div>
+            <div class="px-5 py-3 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 font-medium">
+              <div class="inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-slate-400"></i>
+                <span>${escapeHtml(timeStr)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-bold text-slate-700">時段數：${act.periods.length}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-bold text-slate-700">社團數：${act.clubs.length}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-bold text-slate-700">班級數：${act.classes.length}</span>
+              </div>
             </div>
           </div>
         `;
@@ -477,7 +379,7 @@
     }
 
     function openEditor() {
-      document.getElementById('modalTitle').innerText = '新增';
+      document.getElementById('modalTitle').innerText = '新增活動';
       document.getElementById('actOriginalName').value = '';
       document.getElementById('actName').value = '';
       document.getElementById('actIsEnabled').checked = true;
@@ -492,7 +394,7 @@
 
     function editAct(idx) {
       const act = allActivities[idx];
-      document.getElementById('modalTitle').innerText = '編輯';
+      document.getElementById('modalTitle').innerText = '編輯活動';
       document.getElementById('actOriginalName').value = act.name;
       document.getElementById('actName').value = act.name;
       document.getElementById('actIsEnabled').checked = act.isEnabled;
@@ -525,7 +427,7 @@
 
       const saveBtn = document.getElementById('saveActBtn');
       saveBtn.disabled = true;
-      saveBtn.innerText = '儲存中...';
+      saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>儲存中...</span>';
 
       const data = {
         originalName: oldName,
@@ -551,7 +453,7 @@
         alert('連線失敗：' + err.message);
       } finally {
         saveBtn.disabled = false;
-        saveBtn.innerText = '儲存成功';
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>儲存</span>';
       }
     }
 
@@ -582,5 +484,6 @@
 
     window.addEventListener('DOMContentLoaded', loadList);
   </script>
+  <script src="../../terms/consent-gate.js"></script>
 </body>
 </html>

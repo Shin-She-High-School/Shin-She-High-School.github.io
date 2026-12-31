@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>電子載具管理系統 ｜ 臺中市立新社高中</title>
+  <link rel="icon" type="image/png" href="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"Microsoft JhengHei"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .toast-enter { animation: toastSlide 0.25s ease-out; }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans flex flex-col">
+
+  <div id="toastBox" class="fixed top-16 right-4 z-[100] hidden max-w-sm px-4 py-3 rounded-2xl shadow-xl text-white text-xs font-black flex items-center gap-2 toast-enter"></div>
+
+  <header class="bg-slate-900 text-white shrink-0 py-3 px-4 sm:px-8 shadow-md sticky top-0 z-40 border-b border-slate-800 print:hidden">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow shrink-0" onerror="this.style.display='none'">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-sm sm:text-base text-white tracking-wide block">電子載具管理系統</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] sm:text-xs text-slate-400 font-medium">臺中市立新社高中｜筆電・平板獨立管理</span>
+            <span id="systemStatusBadge" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>系統就緒（本機即時儲存）</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <nav id="navTabs" class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-2xl border border-slate-700/80 text-xs font-bold overflow-x-auto custom-scrollbar">
+          <button type="button" id="tabBtn-home" onclick="switchMainTab('home')" class="px-3.5 py-1.5 rounded-xl transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-house text-xs"></i>
+            <span>首頁</span>
+          </button>
+          <button type="button" id="tabBtn-laptop" onclick="switchMainTab('laptop')" class="px-3.5 py-1.5 rounded-xl transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-laptop text-xs"></i>
+            <span>筆電管理</span>
+            <span id="tabCount-laptop" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">0</span>
+          </button>
+          <button type="button" id="tabBtn-tablet" onclick="switchMainTab('tablet')" class="px-3.5 py-1.5 rounded-xl transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-tablet-screen-button text-xs"></i>
+            <span>平板管理</span>
+            <span id="tabCount-tablet" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-700 text-slate-200">0</span>
+          </button>
+          <button type="button" id="tabBtn-students" onclick="switchMainTab('students')" class="px-3.5 py-1.5 rounded-xl transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-user-graduate text-xs"></i>
+            <span>學生資料</span>
+            <span id="tabCount-students" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-700 text-slate-200">0</span>
+          </button>
+          <button type="button" id="tabBtn-logs" onclick="switchMainTab('logs')" class="px-3.5 py-1.5 rounded-xl transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-scroll text-xs"></i>
+            <span>借還紀錄</span>
+            <span id="tabCount-logs" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-700 text-slate-200">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-6 flex-1 print:hidden">
+
+    <div id="appWorkspace" class="space-y-6">
+
+      <div id="quickActionBar" class="hidden flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:px-5 shadow-xs">
+        <div class="flex items-center gap-2 text-xs font-black text-slate-700">
+          <i class="fa-solid fa-bolt text-indigo-600"></i>
+          <span>快速批次作業與資料備份</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openBarcodeScanModal('borrow')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black transition shadow-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-barcode"></i>
+            <span>條碼掃描借還 (F2)</span>
+          </button>
+          <button type="button" onclick="openBatchDeviceModal(activeTab === 'tablet' ? 'tablet' : 'laptop')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition shadow-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <span>批次上傳載具編號</span>
+          </button>
+          <button type="button" onclick="openBatchStudentModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition shadow-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>批次上傳學生資料</span>
+          </button>
+          <button type="button" onclick="exportAllBackup()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-black transition flex items-center gap-1.5">
+            <i class="fa-solid fa-download text-slate-500"></i>
+            <span>匯出備份</span>
+          </button>
+          <label class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload text-slate-500"></i>
+            <span>還原備份</span>
+            <input type="file" accept=".json" class="hidden" onchange="importAllBackup(this)">
+          </label>
+        </div>
+      </div>
+
+      <section id="pane-home" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <button type="button" onclick="openBarcodeScanModal('borrow')" class="group relative overflow-hidden bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-3xl p-8 sm:p-10 shadow-lg shadow-amber-500/20 text-left transition transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-black">
+                <i class="fa-solid fa-barcode"></i>
+                <span>條碼掃描借出</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-black tracking-tight">借用</div>
+              <p class="text-xs sm:text-sm font-bold text-amber-50">先刷學生證 → 自動跳至載具條碼，支援單人借多台</p>
+              <div id="homeAvailSummary" class="text-xs font-black bg-black/15 inline-block px-3 py-1 rounded-xl mt-1">可借筆電 0 台｜可借平板 0 台</div>
+            </div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 flex items-center justify-center text-3xl sm:text-4xl shrink-0 group-hover:scale-105 transition">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </div>
+          </button>
+
+          <button type="button" onclick="openBarcodeScanModal('return')" class="group relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-3xl p-8 sm:p-10 shadow-lg shadow-emerald-500/20 text-left transition transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-black">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>條碼一刷即還</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-black tracking-tight">歸還</div>
+              <p class="text-xs sm:text-sm font-bold text-emerald-50">不分筆電或平板，連續刷載具條碼立即完成歸還</p>
+              <div id="homeBorrowedSummary" class="text-xs font-black bg-black/15 inline-block px-3 py-1 rounded-xl mt-1">目前借出中 0 台</div>
+            </div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 flex items-center justify-center text-3xl sm:text-4xl shrink-0 group-hover:scale-105 transition">
+              <i class="fa-solid fa-box-archive"></i>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section id="kpiGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white border border-blue-200/80 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-laptop"></i></span>
+              <div>
+                <div class="text-xs font-black text-slate-800">筆記型電腦 (筆電)</div>
+                <div class="text-[11px] font-bold text-slate-400">獨立資產管理</div>
+              </div>
+            </div>
+            <span class="text-xl font-black text-blue-700" id="kpiLaptopTotal">0 <span class="text-xs font-bold text-slate-400">台</span></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-emerald-50 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] font-bold text-emerald-700">可借用</div>
+              <div class="text-sm font-black text-emerald-800" id="kpiLaptopAvailable">0</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] font-bold text-amber-700">借出中</div>
+              <div class="text-sm font-black text-amber-800" id="kpiLaptopBorrowed">0</div>
+            </div>
+            <div class="bg-rose-50 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] font-bold text-rose-700">維修/停用</div>
+              <div class="text-sm font-black text-rose-800" id="kpiLaptopMaintenance">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-purple-200/80 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-tablet-screen-button"></i></span>
+              <div>
+                <div class="text-xs font-black text-slate-800">平板電腦 (平板)</div>
+                <div class="text-[11px] font-bold text-slate-400">獨立資產管理</div>
+              </div>
+            </div>
+            <span class="text-xl font-black text-purple-700" id="kpiTabletTotal">0 <span class="text-xs font-bold text-slate-400">台</span></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-emerald-50 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] font-bold text-emerald-700">可借用</div>
+              <div class="text-sm font-black text-emerald-800" id="kpiTabletAvailable">0</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] font-bold text-amber-700">借出中</div>
+              <div class="text-sm font-black text-amber-800" id="kpiTabletBorrowed">0</div>
+            </div>
+            <div class="bg-rose-50 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] font-bold text-rose-700">維修/停用</div>
+              <div class="text-sm font-black text-rose-800" id="kpiTabletMaintenance">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="kpiStudentCard" class="hidden bg-white border border-emerald-200/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-user-graduate"></i></span>
+              <div>
+                <div class="text-xs font-black text-slate-800">學生資料與借還統計</div>
+                <div class="text-[11px] font-bold text-slate-400">借出時可快速搜尋帶入</div>
+              </div>
+            </div>
+            <span class="text-xl font-black text-emerald-700" id="kpiStudentTotal">0 <span class="text-xs font-bold text-slate-400">人</span></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-slate-50 rounded-xl py-1.5 px-2 border border-slate-100">
+              <div class="text-[10px] font-bold text-slate-500">累計借還紀錄</div>
+              <div class="text-sm font-black text-slate-800" id="kpiLogsTotal">0</div>
+            </div>
+            <div class="bg-indigo-50 rounded-xl py-1.5 px-2 border border-indigo-100">
+              <div class="text-[10px] font-bold text-indigo-600">目前總借出數</div>
+              <div class="text-sm font-black text-indigo-800" id="kpiTotalBorrowedAll">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-devices" class="space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="devicePaneIcon" class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-base"><i class="fa-solid fa-laptop"></i></span>
+              <div>
+                <h2 id="devicePaneTitle" class="text-sm font-black text-slate-900">筆記型電腦 (筆電) 清單</h2>
+                <p class="text-xs font-bold text-slate-400">筆電與平板分開編號管理，支援批次匯入與多選借還</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openSingleDeviceModal()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span id="btnAddSingleDeviceText">新增單筆筆電</span>
+              </button>
+              <button type="button" onclick="openBatchDeviceModal(activeTab)" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-import"></i>
+                <span id="btnBatchDeviceText">批次上傳筆電編號</span>
+              </button>
+              <button type="button" onclick="exportDevicesCsv(activeTab)" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                <span>匯出 CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+            <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar text-xs font-black">
+              <button type="button" onclick="setDeviceStatusFilter('all')" data-status="all" class="dev-status-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0">全部</button>
+              <button type="button" onclick="setDeviceStatusFilter('available')" data-status="available" class="dev-status-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">可借用</button>
+              <button type="button" onclick="setDeviceStatusFilter('borrowed')" data-status="borrowed" class="dev-status-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">借出中</button>
+              <button type="button" onclick="setDeviceStatusFilter('maintenance')" data-status="maintenance" class="dev-status-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">維修/停用</button>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
+              <select id="deviceLocationFilter" onchange="renderDevicesTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">全部存放位置</option>
+              </select>
+              <div class="relative flex-1 md:w-72 min-w-[180px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="deviceSearchInput" oninput="renderDevicesTable()" placeholder="搜尋載具編號、型號、位置或借用人..." class="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 placeholder-slate-400 focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                <button type="button" id="btnDeviceClearSearch" onclick="clearField('deviceSearchInput', renderDevicesTable)" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div id="deviceBulkActionBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-black text-indigo-900">
+              已選取 <span id="deviceSelectedCount" class="text-indigo-600">0</span> 台載具
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openBulkBorrowModal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-black transition">批次借出</button>
+              <button type="button" onclick="bulkReturnDevices()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-black transition">批次歸還</button>
+              <button type="button" onclick="bulkDeleteDevices()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-black transition">批次刪除</button>
+              <button type="button" onclick="clearDeviceSelection()" class="px-2.5 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-bold">取消選取</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-600 font-black border-b border-slate-200">
+                <tr>
+                  <th class="p-3 w-10 text-center"><input type="checkbox" id="selectAllDevices" onchange="toggleSelectAllDevices(this.checked)" class="rounded text-indigo-600"></th>
+                  <th class="p-3 whitespace-nowrap">載具編號</th>
+                  <th class="p-3 whitespace-nowrap">型號 / 規格</th>
+                  <th class="p-3 whitespace-nowrap">存放位置 / 充電車</th>
+                  <th class="p-3 whitespace-nowrap">目前狀態</th>
+                  <th class="p-3 whitespace-nowrap">借用學生與班級</th>
+                  <th class="p-3 whitespace-nowrap">借出時間 / 備註</th>
+                  <th class="p-3 text-center whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody id="devicesTableBody" class="divide-y divide-slate-100 font-bold text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-students" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base"><i class="fa-solid fa-user-graduate"></i></span>
+              <div>
+                <h2 class="text-sm font-black text-slate-900">學生資料名冊</h2>
+                <p class="text-xs font-bold text-slate-400">支援 Excel / CSV / 文字貼上批次匯入，借出載具時可快速搜尋帶入</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openSingleStudentModal()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>新增單筆學生</span>
+              </button>
+              <button type="button" onclick="openBatchStudentModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-import"></i>
+                <span>批次上傳學生資料</span>
+              </button>
+              <button type="button" onclick="exportStudentsCsv()" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                <span>匯出 CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+            <div class="flex items-center gap-2">
+              <select id="studentClassFilter" onchange="renderStudentsTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">全部班級</option>
+              </select>
+              <span id="studentFilteredCount" class="text-xs font-bold text-slate-400">共 0 筆</span>
+            </div>
+            <div class="relative w-full sm:w-80">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="studentSearchInput" oninput="renderStudentsTable()" placeholder="搜尋學號、班級、姓名或備註..." class="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 placeholder-slate-400 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-500 transition">
+              <button type="button" id="btnStudentClearSearch" onclick="clearField('studentSearchInput', renderStudentsTable)" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-600 font-black border-b border-slate-200">
+                <tr>
+                  <th class="p-3 whitespace-nowrap">學號</th>
+                  <th class="p-3 whitespace-nowrap">班級</th>
+                  <th class="p-3 whitespace-nowrap text-center">座號</th>
+                  <th class="p-3 whitespace-nowrap">姓名</th>
+                  <th class="p-3 whitespace-nowrap">目前借用中載具</th>
+                  <th class="p-3 whitespace-nowrap">備註</th>
+                  <th class="p-3 text-center whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody" class="divide-y divide-slate-100 font-bold text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-logs" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base"><i class="fa-solid fa-clock-rotate-left"></i></span>
+              <div>
+                <h2 class="text-sm font-black text-slate-900">載具借還與操作稽核紀錄</h2>
+                <p class="text-xs font-bold text-slate-400">完整追蹤筆電與平板之借出、歸還、狀態異動與操作人員</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportLogsCsv()" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                <span>匯出紀錄 CSV</span>
+              </button>
+              <button type="button" onclick="clearAllLogs()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-black transition">清除紀錄</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+            <div class="flex items-center gap-2">
+              <select id="logTypeFilter" onchange="renderLogsTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none">
+                <option value="all">全部載具類型</option>
+                <option value="laptop">💻 僅看筆電</option>
+                <option value="tablet">📱 僅看平板</option>
+              </select>
+              <select id="logActionFilter" onchange="renderLogsTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none">
+                <option value="all">全部操作類型</option>
+                <option value="借出">借出</option>
+                <option value="歸還">歸還</option>
+                <option value="狀態變更">狀態變更</option>
+                <option value="批次匯入">批次匯入</option>
+              </select>
+            </div>
+            <div class="relative w-full sm:w-80">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="搜尋載具編號、學號、姓名或操作人..." class="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 placeholder-slate-400 focus:bg-white outline-none focus:ring-2 focus:ring-amber-500 transition">
+              <button type="button" id="btnLogClearSearch" onclick="clearField('logSearchInput', renderLogsTable)" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-600 font-black border-b border-slate-200">
+                <tr>
+                  <th class="p-3 whitespace-nowrap">時間</th>
+                  <th class="p-3 whitespace-nowrap">載具類型</th>
+                  <th class="p-3 whitespace-nowrap">載具編號</th>
+                  <th class="p-3 whitespace-nowrap">操作</th>
+                  <th class="p-3 whitespace-nowrap">學生 / 對象</th>
+                  <th class="p-3 whitespace-nowrap">操作人</th>
+                  <th class="p-3 whitespace-nowrap">詳細說明 / 備註</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody" class="divide-y divide-slate-100 font-bold text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-5 px-4 text-center text-xs border-t border-slate-800 print:hidden mt-auto">
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium">
+      <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-4 h-4 object-contain opacity-80" onerror="this.style.display='none'">
+      <span>© 臺中市立新社高級中學 ＆ 開發團隊 版權所有</span>
+      <span class="text-slate-600 hidden sm:inline">｜</span>
+      <a href="../terms/" target="_blank" rel="noopener" class="text-slate-300 hover:text-white underline underline-offset-2 transition">服務條款與隱私安全政策</a>
+    </div>
+  </footer>
+
+  <div id="singleDeviceModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="singleDeviceModalTitle" class="text-base font-black text-slate-900">新增載具</h3>
+        <button type="button" onclick="closeModal('singleDeviceModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveSingleDevice(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editDeviceOriginalKey">
+        <div>
+          <label class="block font-black text-slate-600 mb-1">載具類型</label>
+          <select id="devFormType" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="laptop">💻 筆記型電腦 (筆電)</option>
+            <option value="tablet">📱 平板電腦 (平板)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-black text-slate-600 mb-1">載具編號 / 財產編號 *</label>
+          <input type="text" id="devFormCode" required placeholder="例如：NB-001 或 PAD-001" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-black text-slate-600 mb-1">型號 / 規格</label>
+            <input type="text" id="devFormModel" placeholder="例如：ASUS Chromebook" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block font-black text-slate-600 mb-1">存放位置 / 充電車</label>
+            <input type="text" id="devFormLocation" placeholder="例如：A車-01" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div>
+          <label class="block font-black text-slate-600 mb-1">狀態</label>
+          <select id="devFormStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="available">可借用</option>
+            <option value="maintenance">維修 / 停用</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-black text-slate-600 mb-1">備註</label>
+          <input type="text" id="devFormNote" placeholder="選填" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('singleDeviceModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">取消</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="batchDeviceModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">批次上傳載具編號</h3>
+          <p class="text-xs font-bold text-slate-400">筆電與平板分開匯入，支援 Excel/CSV 檔案、文字貼上或區間自動產生</p>
+        </div>
+        <button type="button" onclick="closeModal('batchDeviceModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-black text-slate-700 mb-1">匯入目標類型 *</label>
+            <select id="batchDevType" class="w-full px-3 py-2 bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl font-black outline-none">
+              <option value="laptop">💻 筆記型電腦 (筆電)</option>
+              <option value="tablet">📱 平板電腦 (平板)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-black text-slate-700 mb-1">遇到重複編號時</label>
+            <select id="batchDevDuplicateMode" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+              <option value="skip">略過重複編號（保留原資料）</option>
+              <option value="overwrite">更新型號／位置／備註</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-slate-700"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-1"></i>快速產生連續編號（選填）</span>
+            <button type="button" onclick="generateDeviceRange()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-black">產生到下方清單</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <input type="text" id="rangePrefix" value="NB-" placeholder="前綴 (如 NB-)" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold">
+            <input type="number" id="rangeStart" value="1" min="0" placeholder="起始號碼" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold">
+            <input type="number" id="rangeEnd" value="30" min="0" placeholder="結束號碼" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold">
+            <input type="number" id="rangePad" value="3" min="1" max="6" placeholder="補零位數" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold">
+            <input type="text" id="rangeDefaultModel" placeholder="預設型號 (選填)" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold">
+          </div>
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="font-black text-blue-900">方式 A：上傳 Excel (.xlsx / .xls) 或 CSV 檔案</div>
+            <div class="text-[11px] font-bold text-blue-700/80">支援欄位：編號(必填)、型號、存放位置、備註</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadDeviceTemplate()" class="px-3 py-1.5 bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-black">下載範本</button>
+            <label class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black cursor-pointer">
+              選擇檔案
+              <input type="file" id="batchDevFileInput" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="handleBatchDeviceFile(this)">
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-black text-slate-700">方式 B：直接貼上編號清單（每行一筆，支援「編號」或「編號,型號,位置,備註」）</label>
+            <span id="batchDevPreviewCount" class="font-black text-indigo-600">已解析 0 筆</span>
+          </div>
+          <textarea id="batchDevTextArea" rows="6" oninput="previewBatchDeviceText()" placeholder="NB-001, ASUS BR1100, A車-01, 2024新購&#10;NB-002, ASUS BR1100, A車-02&#10;NB-003" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 custom-scrollbar"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('batchDeviceModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">取消</button>
+          <button type="button" onclick="confirmBatchDeviceImport()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black">確認批次匯入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="singleStudentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="singleStudentModalTitle" class="text-base font-black text-slate-900">新增學生資料</h3>
+        <button type="button" onclick="closeModal('singleStudentModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveSingleStudent(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editStudentOriginalId">
+        <div>
+          <label class="block font-black text-slate-600 mb-1">學號 *</label>
+          <input type="text" id="stuFormId" required placeholder="例如：310001" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-black text-slate-600 mb-1">班級 *</label>
+            <input type="text" id="stuFormClass" required placeholder="例如：高一1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block font-black text-slate-600 mb-1">座號</label>
+            <input type="text" id="stuFormSeat" placeholder="例如：05" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+        <div>
+          <label class="block font-black text-slate-600 mb-1">姓名 *</label>
+          <input type="text" id="stuFormName" required placeholder="請輸入學生姓名" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block font-black text-slate-600 mb-1">備註</label>
+          <input type="text" id="stuFormNote" placeholder="選填" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('singleStudentModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">取消</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="batchStudentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">批次上傳學生資料</h3>
+          <p class="text-xs font-bold text-slate-400">支援上傳 Excel (.xlsx / .xls) / CSV 或直接從試算表複製貼上</p>
+        </div>
+        <button type="button" onclick="closeModal('batchStudentModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="font-black text-emerald-900">方式 A：上傳 Excel (.xlsx / .xls) 或 CSV 檔案</div>
+            <div class="text-[11px] font-bold text-emerald-700/80">自動辨識欄位：學號、班級、座號、姓名、備註</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadStudentTemplate()" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-black">下載範本</button>
+            <label class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black cursor-pointer">
+              選擇檔案
+              <input type="file" id="batchStuFileInput" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="handleBatchStudentFile(this)">
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-black text-slate-700 mb-1">遇到重複學號時</label>
+          <select id="batchStuDuplicateMode" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+            <option value="overwrite">覆蓋更新班級／座號／姓名（建議）</option>
+            <option value="skip">略過重複學號</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-black text-slate-700">方式 B：貼上學生清單（格式：學號,班級,座號,姓名,備註 或 Tab 分隔）</label>
+            <span id="batchStuPreviewCount" class="font-black text-emerald-600">已解析 0 筆</span>
+          </div>
+          <textarea id="batchStuTextArea" rows="6" oninput="previewBatchStudentText()" placeholder="310001, 高一1, 01, 王小明, 無&#10;310002, 高一1, 02, 陳小華&#10;310003&#9;高一2&#9;05&#9;林大衛" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold focus:bg-white outline-none focus:ring-2 focus:ring-emerald-500 custom-scrollbar"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('batchStudentModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">取消</button>
+          <button type="button" onclick="confirmBatchStudentImport()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black">確認批次匯入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="borrowDeviceModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="borrowModalTitle" class="text-base font-black text-slate-900">載具借出登記</h3>
+        <button type="button" onclick="closeModal('borrowDeviceModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 font-bold text-indigo-900">
+          預計借出載具：<span id="borrowTargetSummary" class="font-black"></span>
+        </div>
+
+        <div>
+          <label class="block font-black text-slate-700 mb-1">快速搜尋已匯入學生（學號 / 班級 / 姓名）</label>
+          <input type="text" id="borrowStudentSearch" oninput="renderBorrowStudentCandidates()" placeholder="輸入關鍵字篩選學生..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+          <div id="borrowStudentCandidates" class="mt-2 max-h-36 overflow-y-auto custom-scrollbar border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div>
+            <label class="block font-black text-slate-600 mb-1">借用人學號 *</label>
+            <input type="text" id="borrowStuId" placeholder="學號" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+          </div>
+          <div>
+            <label class="block font-black text-slate-600 mb-1">班級</label>
+            <input type="text" id="borrowStuClass" placeholder="班級" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+          </div>
+          <div>
+            <label class="block font-black text-slate-600 mb-1">姓名 *</label>
+            <input type="text" id="borrowStuName" placeholder="姓名" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block font-black text-slate-600 mb-1">借用用途 / 備註</label>
+          <input type="text" id="borrowNoteInput" placeholder="例如：資訊課堂使用、自主學習借用" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('borrowDeviceModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">取消</button>
+          <button type="button" onclick="confirmBorrowDevices()" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black">確認借出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="barcodeScanModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base"><i class="fa-solid fa-barcode"></i></span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">條碼掃描快速借還工作台</h3>
+            <p class="text-[11px] font-bold text-slate-400">支援 USB / 藍牙條碼槍（掃描後自動送出 Enter），可一位學生連續刷多台筆電與平板</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('barcodeScanModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl text-xs font-black">
+        <button type="button" id="scanTabBorrow" onclick="switchBarcodeScanMode('borrow')" class="py-2 rounded-xl bg-amber-500 text-white shadow-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>掃碼借出（一位學生借多台）</span>
+        </button>
+        <button type="button" id="scanTabReturn" onclick="switchBarcodeScanMode('return')" class="py-2 rounded-xl text-slate-600 hover:bg-white/60 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>掃碼歸還（一刷即還）</span>
+        </button>
+      </div>
+
+      <div id="scanBorrowPane" class="space-y-4 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="font-black text-slate-800">步驟 1：刷學生證條碼（或輸入學號後按 Enter）</label>
+            <span id="scanStudentBadge" class="text-[11px] font-black text-slate-400">尚未指定學生</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="scanStuBarcodeInput" onkeydown="if(event.key==='Enter'){event.preventDefault();handleScanStudentEnter();}" placeholder="游標放此刷學生證條碼..." class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono font-bold outline-none focus:ring-2 focus:ring-amber-500">
+            <button type="button" onclick="handleScanStudentEnter()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-black">帶入</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="scanStuId" placeholder="學號 *" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl font-bold outline-none">
+            <input type="text" id="scanStuClass" placeholder="班級" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl font-bold outline-none">
+            <input type="text" id="scanStuName" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('scanDevBarcodeInput')?.focus();}" placeholder="姓名 *" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl font-bold outline-none">
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="font-black text-indigo-900">步驟 2：連續刷載具條碼（筆電／平板皆可混刷）</label>
+            <span class="font-black text-indigo-700">待借清單：<span id="scanQueueCount">0</span> 台</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="scanDevBarcodeInput" onkeydown="if(event.key==='Enter'){event.preventDefault();handleScanDeviceForBorrow();}" placeholder="游標放此連續刷載具條碼（每刷一台自動加入）..." class="flex-1 px-3 py-2 bg-white border border-indigo-300 rounded-xl font-mono font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+            <button type="button" onclick="handleScanDeviceForBorrow()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black">加入</button>
+          </div>
+          <div id="scanBorrowQueueList" class="max-h-40 overflow-y-auto custom-scrollbar space-y-1.5 pt-1">
+            <div class="text-center text-slate-400 py-4 font-bold">尚未掃入任何載具</div>
+          </div>
+        </div>
+
+        <input type="text" id="scanBorrowNote" placeholder="借用用途 / 備註（選填，套用至本次所有借出載具）" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none">
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button type="button" onclick="clearScanBorrowQueue()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">清空清單</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('barcodeScanModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black">關閉</button>
+            <button type="button" onclick="confirmBarcodeBorrowAll()" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black shadow-sm">確認借出 (<span id="scanConfirmBtnCount">0</span> 台)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="scanReturnPane" class="hidden space-y-4 text-xs">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+          <label class="block font-black text-emerald-900">連續刷載具條碼（筆電／平板皆可，刷入後立即完成歸還）</label>
+          <div class="flex gap-2">
+            <input type="text" id="scanReturnBarcodeInput" onkeydown="if(event.key==='Enter'){event.preventDefault();handleScanDeviceForReturn();}" placeholder="游標放此刷載具條碼立即歸還..." class="flex-1 px-3 py-2.5 bg-white border border-emerald-300 rounded-xl font-mono font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="button" onclick="handleScanDeviceForReturn()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black">歸還</button>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-black text-slate-700">本次掃碼歸還明細</span>
+            <span id="scanReturnCountBadge" class="font-black text-emerald-700">已歸還 0 台</span>
+          </div>
+          <div id="scanReturnHistory" class="max-h-52 overflow-y-auto custom-scrollbar border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-slate-50/50">
+            <div class="text-center text-slate-400 py-6 font-bold">等待掃描載具條碼...</div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('barcodeScanModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black">完成並關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sshs_device_manager_v1';
+
+    let appState = {
+      devices: [],
+      students: [],
+      logs: []
+    };
+
+    let currentOperator = '系統管理';
+    let activeTab = 'home';
+    let deviceStatusFilter = 'all';
+    let selectedDeviceKeys = new Set();
+    let pendingBorrowKeys = [];
+    let parsedBatchDevices = [];
+    let parsedBatchStudents = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.devices = Array.isArray(parsed.devices) ? parsed.devices : [];
+          appState.students = Array.isArray(parsed.students) ? parsed.students : [];
+          appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('儲存空間已滿，無法寫入本機瀏覽器！', 'error');
+      }
+      refreshAllViews();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString('zh-TW', { hour12: false });
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.className = `fixed top-16 right-4 z-[100] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-white text-xs font-black flex items-center gap-2 toast-enter ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      box.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(msg)}</span>`;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function addLog(deviceType, deviceCode, action, studentSummary, detail) {
+      appState.logs.unshift({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        timestamp: new Date().toISOString(),
+        deviceType,
+        deviceCode,
+        action,
+        studentSummary: studentSummary || '-',
+        operator: currentOperator || 'admin',
+        detail: detail || ''
+      });
+      if (appState.logs.length > 2000) appState.logs.length = 2000;
+    }
+
+    function makeDeviceKey(type, code) {
+      return `${type}:${String(code).trim().toUpperCase()}`;
+    }
+
+    window.clearField = function(id, callback) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+      if (typeof callback === 'function') callback();
+    };
+
+    function syncClearBtn(inputId, btnId) {
+      const val = (document.getElementById(inputId)?.value || '').trim();
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.toggle('hidden', !val);
+    }
+
+    const VALID_TABS = ['home', 'laptop', 'tablet', 'students', 'logs'];
+
+    function parseHashTab() {
+      const raw = (window.location.hash || '').replace(/^#\/?/, '').split('?')[0].trim().toLowerCase();
+      return VALID_TABS.includes(raw) ? raw : 'home';
+    }
+
+    window.switchMainTab = function(tab, options = {}) {
+      const targetTab = VALID_TABS.includes(tab) ? tab : 'home';
+      activeTab = targetTab;
+      if (options.updateHash !== false) {
+        const expectedHash = `#${targetTab}`;
+        if (window.location.hash !== expectedHash) {
+          window.location.hash = expectedHash;
+        }
+      }
+      selectedDeviceKeys.clear();
+      VALID_TABS.forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        const badge = document.getElementById(`tabCount-${t}`);
+        if (!btn) return;
+        const isCurrent = (t === targetTab);
+        btn.className = isCurrent
+          ? 'px-3.5 py-1.5 rounded-xl transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-xl transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap';
+        if (badge) {
+          badge.className = isCurrent
+            ? 'px-1.5 py-0.2 rounded-full text-[10px] bg-white/20 text-white'
+            : 'px-1.5 py-0.2 rounded-full text-[10px] bg-slate-700 text-slate-200';
+        }
+      });
+
+      document.getElementById('pane-home').classList.toggle('hidden', targetTab !== 'home');
+      document.getElementById('pane-devices').classList.toggle('hidden', targetTab !== 'laptop' && targetTab !== 'tablet');
+      document.getElementById('pane-students').classList.toggle('hidden', targetTab !== 'students');
+      document.getElementById('pane-logs').classList.toggle('hidden', targetTab !== 'logs');
+
+      const quickActionBar = document.getElementById('quickActionBar');
+      const kpiGrid = document.getElementById('kpiGrid');
+      const kpiStudentCard = document.getElementById('kpiStudentCard');
+      const isHome = (targetTab === 'home');
+      if (quickActionBar) quickActionBar.classList.toggle('hidden', isHome);
+      if (kpiGrid && kpiStudentCard) {
+        kpiStudentCard.classList.toggle('hidden', isHome);
+        kpiGrid.className = isHome ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 md:grid-cols-3 gap-4';
+      }
+
+      if (targetTab === 'laptop' || targetTab === 'tablet') {
+        const isLaptop = targetTab === 'laptop';
+        document.getElementById('devicePaneIcon').className = `w-9 h-9 rounded-xl flex items-center justify-center text-base ${isLaptop ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}`;
+        document.getElementById('devicePaneIcon').innerHTML = `<i class="fa-solid ${isLaptop ? 'fa-laptop' : 'fa-tablet-screen-button'}"></i>`;
+        document.getElementById('devicePaneTitle').innerText = isLaptop ? '筆記型電腦 (筆電) 清單' : '平板電腦 (平板) 清單';
+        document.getElementById('btnAddSingleDeviceText').innerText = isLaptop ? '新增單筆筆電' : '新增單筆平板';
+        document.getElementById('btnBatchDeviceText').innerText = isLaptop ? '批次上傳筆電編號' : '批次上傳平板編號';
+        renderDevicesTable();
+      } else if (targetTab === 'students') {
+        renderStudentsTable();
+      } else if (targetTab === 'logs') {
+        renderLogsTable();
+      }
+    };
+
+    function updateKpis() {
+      const laptops = appState.devices.filter(d => d.type === 'laptop');
+      const tablets = appState.devices.filter(d => d.type === 'tablet');
+      const countStatus = (arr, st) => arr.filter(d => d.status === st).length;
+
+      document.getElementById('kpiLaptopTotal').innerHTML = `${laptops.length} <span class="text-xs font-bold text-slate-400">台</span>`;
+      document.getElementById('kpiLaptopAvailable').innerText = countStatus(laptops, 'available');
+      document.getElementById('kpiLaptopBorrowed').innerText = countStatus(laptops, 'borrowed');
+      document.getElementById('kpiLaptopMaintenance').innerText = countStatus(laptops, 'maintenance');
+
+      document.getElementById('kpiTabletTotal').innerHTML = `${tablets.length} <span class="text-xs font-bold text-slate-400">台</span>`;
+      document.getElementById('kpiTabletAvailable').innerText = countStatus(tablets, 'available');
+      document.getElementById('kpiTabletBorrowed').innerText = countStatus(tablets, 'borrowed');
+      document.getElementById('kpiTabletMaintenance').innerText = countStatus(tablets, 'maintenance');
+
+      document.getElementById('kpiStudentTotal').innerHTML = `${appState.students.length} <span class="text-xs font-bold text-slate-400">人</span>`;
+      document.getElementById('kpiLogsTotal').innerText = appState.logs.length;
+      document.getElementById('kpiTotalBorrowedAll').innerText = countStatus(laptops, 'borrowed') + countStatus(tablets, 'borrowed');
+
+      document.getElementById('tabCount-laptop').innerText = laptops.length;
+      document.getElementById('tabCount-tablet').innerText = tablets.length;
+      document.getElementById('tabCount-students').innerText = appState.students.length;
+      document.getElementById('tabCount-logs').innerText = appState.logs.length;
+
+      const homeAvail = document.getElementById('homeAvailSummary');
+      const homeBorrowed = document.getElementById('homeBorrowedSummary');
+      if (homeAvail) homeAvail.innerText = `可借筆電 ${countStatus(laptops, 'available')} 台｜可借平板 ${countStatus(tablets, 'available')} 台`;
+      if (homeBorrowed) homeBorrowed.innerText = `目前借出中 ${countStatus(laptops, 'borrowed') + countStatus(tablets, 'borrowed')} 台`;
+    }
+
+    window.setDeviceStatusFilter = function(status) {
+      deviceStatusFilter = status;
+      document.querySelectorAll('.dev-status-btn').forEach(btn => {
+        const isCurrent = btn.dataset.status === status;
+        btn.className = isCurrent
+          ? 'dev-status-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0'
+          : 'dev-status-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0';
+      });
+      renderDevicesTable();
+    };
+
+    function getFilteredDevices() {
+      const currentType = (activeTab === 'tablet') ? 'tablet' : 'laptop';
+      const typeDevices = appState.devices.filter(d => d.type === currentType);
+      const locSel = document.getElementById('deviceLocationFilter');
+      if (locSel) {
+        const prevLoc = locSel.value;
+        const locs = Array.from(new Set(typeDevices.map(d => (d.location || '').trim()).filter(Boolean)))
+          .sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+        locSel.innerHTML = '<option value="all">全部存放位置</option>' + locs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+        if (locs.includes(prevLoc)) locSel.value = prevLoc;
+      }
+      const locVal = locSel ? locSel.value : 'all';
+      const kw = (document.getElementById('deviceSearchInput')?.value || '').trim().toLowerCase();
+      syncClearBtn('deviceSearchInput', 'btnDeviceClearSearch');
+
+      return typeDevices
+        .filter(d => deviceStatusFilter === 'all' || d.status === deviceStatusFilter)
+        .filter(d => locVal === 'all' || (d.location || '').trim() === locVal)
+        .filter(d => {
+          if (!kw) return true;
+          return [d.code, d.model, d.location, d.borrowerId, d.borrowerClass, d.borrowerName, d.note]
+            .some(v => String(v || '').toLowerCase().includes(kw));
+        })
+        .sort((a, b) => String(a.code).localeCompare(String(b.code), 'zh-Hant', { numeric: true }));
+    }
+
+    window.renderDevicesTable = function() {
+      const tbody = document.getElementById('devicesTableBody');
+      if (!tbody) return;
+      const list = getFilteredDevices();
+      updateBulkActionBar();
+
+      if (list.length === 0) {
+        const label = activeTab === 'tablet' ? '平板' : '筆電';
+        tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-bold">目前尚無符合條件的${label}資料，請點擊「批次上傳${label}編號」或「新增單筆${label}」。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(d => {
+        const checked = selectedDeviceKeys.has(d.key) ? 'checked' : '';
+        const statusBadge = d.status === 'available'
+          ? '<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-black">可借用</span>'
+          : d.status === 'borrowed'
+          ? '<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-black">借出中</span>'
+          : '<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black">維修/停用</span>';
+
+        const borrowerHtml = d.status === 'borrowed'
+          ? `<div class="text-slate-900 font-black">${escapeHtml(d.borrowerClass || '')} ${escapeHtml(d.borrowerName || '')}</div><div class="text-[11px] text-slate-400 font-mono">${escapeHtml(d.borrowerId || '')}</div>`
+          : '<span class="text-slate-300">-</span>';
+
+        const borrowActionBtn = d.status === 'available'
+          ? `<button type="button" onclick="openSingleBorrowModal('${escapeHtml(d.key)}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-black transition">借出</button>`
+          : d.status === 'borrowed'
+          ? `<button type="button" onclick="returnSingleDevice('${escapeHtml(d.key)}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-black transition">歸還</button>`
+          : `<button type="button" onclick="toggleMaintenance('${escapeHtml(d.key)}')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-[11px] font-black transition">恢復可借</button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3 text-center"><input type="checkbox" ${checked} onchange="toggleDeviceSelection('${escapeHtml(d.key)}', this.checked)" class="rounded text-indigo-600"></td>
+            <td class="p-3 font-mono font-black text-slate-900">${escapeHtml(d.code)}</td>
+            <td class="p-3">${escapeHtml(d.model || '-')}</td>
+            <td class="p-3">${escapeHtml(d.location || '-')}</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3">${borrowerHtml}</td>
+            <td class="p-3 text-[11px] text-slate-500">
+              ${d.borrowedAt ? `<div>${formatTime(d.borrowedAt)}</div>` : ''}
+              ${d.note ? `<div class="text-slate-400">${escapeHtml(d.note)}</div>` : (!d.borrowedAt ? '-' : '')}
+            </td>
+            <td class="p-3">
+              <div class="flex items-center justify-center gap-1.5">
+                ${borrowActionBtn}
+                <button type="button" onclick="openEditDeviceModal('${escapeHtml(d.key)}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteSingleDevice('${escapeHtml(d.key)}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[11px]" title="刪除"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.toggleDeviceSelection = function(key, checked) {
+      if (checked) selectedDeviceKeys.add(key);
+      else selectedDeviceKeys.delete(key);
+      updateBulkActionBar();
+    };
+
+    window.toggleSelectAllDevices = function(checked) {
+      const list = getFilteredDevices();
+      if (checked) list.forEach(d => selectedDeviceKeys.add(d.key));
+      else list.forEach(d => selectedDeviceKeys.delete(d.key));
+      renderDevicesTable();
+    };
+
+    window.clearDeviceSelection = function() {
+      selectedDeviceKeys.clear();
+      const sa = document.getElementById('selectAllDevices');
+      if (sa) sa.checked = false;
+      renderDevicesTable();
+    };
+
+    function updateBulkActionBar() {
+      const bar = document.getElementById('deviceBulkActionBar');
+      const countEl = document.getElementById('deviceSelectedCount');
+      if (!bar || !countEl) return;
+      countEl.innerText = selectedDeviceKeys.size;
+      bar.classList.toggle('hidden', selectedDeviceKeys.size === 0);
+    }
+
+    window.openSingleDeviceModal = function() {
+      document.getElementById('singleDeviceModalTitle').innerText = activeTab === 'tablet' ? '新增單筆平板' : '新增單筆筆電';
+      document.getElementById('editDeviceOriginalKey').value = '';
+      document.getElementById('devFormType').value = activeTab === 'tablet' ? 'tablet' : 'laptop';
+      document.getElementById('devFormType').disabled = false;
+      document.getElementById('devFormCode').value = '';
+      document.getElementById('devFormModel').value = '';
+      document.getElementById('devFormLocation').value = '';
+      document.getElementById('devFormStatus').value = 'available';
+      document.getElementById('devFormNote').value = '';
+      openModal('singleDeviceModal');
+    };
+
+    window.openEditDeviceModal = function(key) {
+      const d = appState.devices.find(x => x.key === key);
+      if (!d) return;
+      document.getElementById('singleDeviceModalTitle').innerText = `編輯載具：${d.code}`;
+      document.getElementById('editDeviceOriginalKey').value = d.key;
+      document.getElementById('devFormType').value = d.type;
+      document.getElementById('devFormType').disabled = true;
+      document.getElementById('devFormCode').value = d.code;
+      document.getElementById('devFormModel').value = d.model || '';
+      document.getElementById('devFormLocation').value = d.location || '';
+      document.getElementById('devFormStatus').value = d.status === 'borrowed' ? 'available' : d.status;
+      document.getElementById('devFormNote').value = d.note || '';
+      openModal('singleDeviceModal');
+    };
+
+    window.saveSingleDevice = function(e) {
+      e.preventDefault();
+      const origKey = document.getElementById('editDeviceOriginalKey').value;
+      const type = document.getElementById('devFormType').value;
+      const code = document.getElementById('devFormCode').value.trim();
+      const model = document.getElementById('devFormModel').value.trim();
+      const location = document.getElementById('devFormLocation').value.trim();
+      const status = document.getElementById('devFormStatus').value;
+      const note = document.getElementById('devFormNote').value.trim();
+      if (!code) return;
+      const newKey = makeDeviceKey(type, code);
+
+      if (origKey) {
+        const idx = appState.devices.findIndex(x => x.key === origKey);
+        if (idx === -1) return;
+        if (newKey !== origKey && appState.devices.some(x => x.key === newKey)) {
+          showToast(`編號 ${code} 已存在！`, 'error');
+          return;
+        }
+        const prev = appState.devices[idx];
+        appState.devices[idx] = {
+          ...prev,
+          key: newKey,
+          code,
+          model,
+          location,
+          status: prev.status === 'borrowed' ? 'borrowed' : status,
+          note
+        };
+        if (prev.status !== 'borrowed' && prev.status !== status) {
+          addLog(type, code, '狀態變更', '-', `變更為 ${status === 'available' ? '可借用' : '維修/停用'}`);
+        }
+        showToast(`已更新載具 ${code}`);
+      } else {
+        if (appState.devices.some(x => x.key === newKey)) {
+          showToast(`同類型中已存在編號 ${code}！`, 'error');
+          return;
+        }
+        appState.devices.push({
+          key: newKey,
+          type,
+          code,
+          model,
+          location,
+          status,
+          borrowerId: '',
+          borrowerClass: '',
+          borrowerName: '',
+          borrowedAt: '',
+          note
+        });
+        addLog(type, code, '批次匯入', '-', '單筆新增載具');
+        showToast(`已新增 ${code}`);
+      }
+      closeModal('singleDeviceModal');
+      saveState();
+    };
+
+    window.deleteSingleDevice = function(key) {
+      const d = appState.devices.find(x => x.key === key);
+      if (!d) return;
+      if (!confirm(`確定要刪除載具「${d.code}」嗎？`)) return;
+      appState.devices = appState.devices.filter(x => x.key !== key);
+      selectedDeviceKeys.delete(key);
+      saveState();
+      showToast(`已刪除載具 ${d.code}`);
+    };
+
+    window.toggleMaintenance = function(key) {
+      const d = appState.devices.find(x => x.key === key);
+      if (!d) return;
+      d.status = 'available';
+      addLog(d.type, d.code, '狀態變更', '-', '維修完成恢復可借用');
+      saveState();
+      showToast(`${d.code} 已恢復為可借用`);
+    };
+
+    window.openSingleBorrowModal = function(key) {
+      const d = appState.devices.find(x => x.key === key);
+      if (!d) return;
+      pendingBorrowKeys = [key];
+      document.getElementById('borrowModalTitle').innerText = '載具借出登記';
+      document.getElementById('borrowTargetSummary').innerText = `${d.type === 'laptop' ? '💻 筆電' : '📱 平板'} ${d.code}`;
+      resetBorrowInputs();
+      openModal('borrowDeviceModal');
+    };
+
+    window.openBulkBorrowModal = function() {
+      const eligible = Array.from(selectedDeviceKeys).filter(k => {
+        const d = appState.devices.find(x => x.key === k);
+        return d && d.status === 'available';
+      });
+      if (eligible.length === 0) {
+        showToast('請先勾選「可借用」狀態的載具！', 'error');
+        return;
+      }
+      pendingBorrowKeys = eligible;
+      document.getElementById('borrowModalTitle').innerText = `批次借出 (${eligible.length} 台)`;
+      const codes = eligible.map(k => appState.devices.find(x => x.key === k)?.code).filter(Boolean);
+      document.getElementById('borrowTargetSummary').innerText = codes.slice(0, 6).join('、') + (codes.length > 6 ? ` 等共 ${codes.length} 台` : '');
+      resetBorrowInputs();
+      openModal('borrowDeviceModal');
+    };
+
+    function resetBorrowInputs() {
+      document.getElementById('borrowStudentSearch').value = '';
+      document.getElementById('borrowStuId').value = '';
+      document.getElementById('borrowStuClass').value = '';
+      document.getElementById('borrowStuName').value = '';
+      document.getElementById('borrowNoteInput').value = '';
+      renderBorrowStudentCandidates();
+    }
+
+    window.renderBorrowStudentCandidates = function() {
+      const wrap = document.getElementById('borrowStudentCandidates');
+      if (!wrap) return;
+      const kw = (document.getElementById('borrowStudentSearch')?.value || '').trim().toLowerCase();
+      const matched = appState.students
+        .filter(s => !kw || [s.studentId, s.className, s.name].some(v => String(v || '').toLowerCase().includes(kw)))
+        .slice(0, 30);
+
+      if (appState.students.length === 0) {
+        wrap.innerHTML = '<div class="p-3 text-center text-slate-400">尚未匯入學生資料，可直接於下方手動輸入借用人</div>';
+        return;
+      }
+      if (matched.length === 0) {
+        wrap.innerHTML = '<div class="p-3 text-center text-slate-400">查無符合的學生</div>';
+        return;
+      }
+      wrap.innerHTML = matched.map(s => `
+        <button type="button" onclick="pickBorrowStudent('${escapeHtml(s.studentId)}')" class="w-full px-3 py-2 text-left hover:bg-indigo-50 flex items-center justify-between transition">
+          <span><b class="text-slate-900">${escapeHtml(s.className)}</b> <span class="text-slate-500">${escapeHtml(s.seatNo ? s.seatNo + '號' : '')}</span> <b class="text-indigo-700">${escapeHtml(s.name)}</b></span>
+          <span class="font-mono text-[11px] text-slate-400">${escapeHtml(s.studentId)}</span>
+        </button>
+      `).join('');
+    };
+
+    window.pickBorrowStudent = function(studentId) {
+      const s = appState.students.find(x => x.studentId === studentId);
+      if (!s) return;
+      document.getElementById('borrowStuId').value = s.studentId;
+      document.getElementById('borrowStuClass').value = s.className || '';
+      document.getElementById('borrowStuName').value = s.name || '';
+    };
+
+    window.confirmBorrowDevices = function() {
+      const stuId = document.getElementById('borrowStuId').value.trim();
+      const stuClass = document.getElementById('borrowStuClass').value.trim();
+      const stuName = document.getElementById('borrowStuName').value.trim();
+      const note = document.getElementById('borrowNoteInput').value.trim();
+      if (!stuId || !stuName) {
+        showToast('請填寫借用人學號與姓名！', 'error');
+        return;
+      }
+      const now = new Date().toISOString();
+      let count = 0;
+      pendingBorrowKeys.forEach(k => {
+        const d = appState.devices.find(x => x.key === k);
+        if (!d || d.status !== 'available') return;
+        d.status = 'borrowed';
+        d.borrowerId = stuId;
+        d.borrowerClass = stuClass;
+        d.borrowerName = stuName;
+        d.borrowedAt = now;
+        if (note) d.note = note;
+        addLog(d.type, d.code, '借出', `${stuClass} ${stuName} (${stuId})`.trim(), note || '借出登記');
+        count++;
+      });
+      selectedDeviceKeys.clear();
+      closeModal('borrowDeviceModal');
+      saveState();
+      showToast(`已成功借出 ${count} 台載具給 ${stuName}`);
+    };
+
+    window.returnSingleDevice = function(key) {
+      const d = appState.devices.find(x => x.key === key);
+      if (!d || d.status !== 'borrowed') return;
+      const prevBorrower = `${d.borrowerClass || ''} ${d.borrowerName || ''} (${d.borrowerId || ''})`.trim();
+      d.status = 'available';
+      d.borrowerId = '';
+      d.borrowerClass = '';
+      d.borrowerName = '';
+      d.borrowedAt = '';
+      addLog(d.type, d.code, '歸還', prevBorrower, '正常歸還');
+      saveState();
+      showToast(`${d.code} 已完成歸還`);
+    };
+
+    window.bulkReturnDevices = function() {
+      let count = 0;
+      selectedDeviceKeys.forEach(k => {
+        const d = appState.devices.find(x => x.key === k);
+        if (!d || d.status !== 'borrowed') return;
+        const prevBorrower = `${d.borrowerClass || ''} ${d.borrowerName || ''} (${d.borrowerId || ''})`.trim();
+        d.status = 'available';
+        d.borrowerId = '';
+        d.borrowerClass = '';
+        d.borrowerName = '';
+        d.borrowedAt = '';
+        addLog(d.type, d.code, '歸還', prevBorrower, '批次歸還');
+        count++;
+      });
+      if (count === 0) {
+        showToast('選取的載具中沒有「借出中」項目！', 'error');
+        return;
+      }
+      selectedDeviceKeys.clear();
+      saveState();
+      showToast(`已批次歸還 ${count} 台載具`);
+    };
+
+    window.bulkDeleteDevices = function() {
+      const count = selectedDeviceKeys.size;
+      if (!count || !confirm(`確定要刪除選取的 ${count} 台載具嗎？`)) return;
+      appState.devices = appState.devices.filter(d => !selectedDeviceKeys.has(d.key));
+      selectedDeviceKeys.clear();
+      saveState();
+      showToast(`已刪除 ${count} 台載具`);
+    };
+
+    window.openBatchDeviceModal = function(defaultType = 'laptop') {
+      document.getElementById('batchDevType').value = defaultType === 'tablet' ? 'tablet' : 'laptop';
+      document.getElementById('rangePrefix').value = defaultType === 'tablet' ? 'PAD-' : 'NB-';
+      document.getElementById('batchDevTextArea').value = '';
+      document.getElementById('batchDevFileInput').value = '';
+      parsedBatchDevices = [];
+      document.getElementById('batchDevPreviewCount').innerText = '已解析 0 筆';
+      openModal('batchDeviceModal');
+    };
+
+    window.generateDeviceRange = function() {
+      const prefix = document.getElementById('rangePrefix').value || '';
+      const start = parseInt(document.getElementById('rangeStart').value, 10);
+      const end = parseInt(document.getElementById('rangeEnd').value, 10);
+      const pad = parseInt(document.getElementById('rangePad').value, 10) || 1;
+      const model = document.getElementById('rangeDefaultModel').value.trim();
+      if (Number.isNaN(start) || Number.isNaN(end) || end < start || end - start > 2000) {
+        showToast('請輸入正確的起迄號碼（單次最多產生 2000 筆）', 'error');
+        return;
+      }
+      const lines = [];
+      for (let i = start; i <= end; i++) {
+        const code = prefix + String(i).padStart(pad, '0');
+        lines.push(model ? `${code}, ${model}` : code);
+      }
+      const area = document.getElementById('batchDevTextArea');
+      area.value = (area.value.trim() ? area.value.trim() + '\n' : '') + lines.join('\n');
+      previewBatchDeviceText();
+    };
+
+    function splitRowLine(line) {
+      if (line.includes('\t')) return line.split('\t').map(s => s.trim());
+      return line.split(',').map(s => s.trim());
+    }
+
+    window.previewBatchDeviceText = function() {
+      const raw = document.getElementById('batchDevTextArea').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      lines.forEach((line, idx) => {
+        const cols = splitRowLine(line);
+        const code = cols[0];
+        if (!code) return;
+        if (idx === 0 && /^(編號|載具編號|財產編號|code|id)$/i.test(code)) return;
+        items.push({
+          code,
+          model: cols[1] || '',
+          location: cols[2] || '',
+          note: cols[3] || ''
+        });
+      });
+      parsedBatchDevices = items;
+      document.getElementById('batchDevPreviewCount').innerText = `已解析 ${items.length} 筆`;
+    };
+
+    window.handleBatchDeviceFile = function(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          const lines = [];
+          rows.forEach((r, idx) => {
+            const c0 = String(r[0] ?? '').trim();
+            if (!c0) return;
+            if (idx === 0 && /^(編號|載具編號|財產編號|code|id)$/i.test(c0)) return;
+            lines.push([c0, String(r[1] ?? '').trim(), String(r[2] ?? '').trim(), String(r[3] ?? '').trim()].filter((v, i) => i === 0 || v).join(', '));
+          });
+          document.getElementById('batchDevTextArea').value = lines.join('\n');
+          previewBatchDeviceText();
+          showToast(`已從檔案讀取 ${parsedBatchDevices.length} 筆載具編號`);
+        } catch (err) {
+          showToast('檔案解析失敗，請確認格式為 Excel 或 CSV！', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    window.confirmBatchDeviceImport = function() {
+      previewBatchDeviceText();
+      if (parsedBatchDevices.length === 0) {
+        showToast('沒有可匯入的載具編號！', 'error');
+        return;
+      }
+      const type = document.getElementById('batchDevType').value;
+      const dupMode = document.getElementById('batchDevDuplicateMode').value;
+      let added = 0, updated = 0, skipped = 0;
+
+      parsedBatchDevices.forEach(item => {
+        const key = makeDeviceKey(type, item.code);
+        const existing = appState.devices.find(d => d.key === key);
+        if (existing) {
+          if (dupMode === 'overwrite') {
+            if (item.model) existing.model = item.model;
+            if (item.location) existing.location = item.location;
+            if (item.note) existing.note = item.note;
+            updated++;
+          } else {
+            skipped++;
+          }
+        } else {
+          appState.devices.push({
+            key,
+            type,
+            code: item.code,
+            model: item.model,
+            location: item.location,
+            status: 'available',
+            borrowerId: '',
+            borrowerClass: '',
+            borrowerName: '',
+            borrowedAt: '',
+            note: item.note
+          });
+          added++;
+        }
+      });
+
+      addLog(type, `共 ${added + updated} 台`, '批次匯入', '-', `新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆`);
+      closeModal('batchDeviceModal');
+      switchMainTab(type);
+      saveState();
+      showToast(`匯入完成：新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆`);
+    };
+
+    window.downloadDeviceTemplate = function() {
+      const isTablet = document.getElementById('batchDevType').value === 'tablet';
+      const rows = [
+        ['編號', '型號', '存放位置', '備註'],
+        isTablet ? ['PAD-001', 'iPad 10', '平板車A-01', ''] : ['NB-001', 'ASUS Chromebook', '筆電車A-01', ''],
+        isTablet ? ['PAD-002', 'iPad 10', '平板車A-02', ''] : ['NB-002', 'ASUS Chromebook', '筆電車A-02', '']
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows.map(r => r.map(sanitizeSpreadsheetCell)));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '載具編號範本');
+      XLSX.writeFile(wb, isTablet ? '平板編號匯入範本.xlsx' : '筆電編號匯入範本.xlsx');
+    };
+
+    window.renderStudentsTable = function() {
+      const tbody = document.getElementById('studentsTableBody');
+      const classSel = document.getElementById('studentClassFilter');
+      if (!tbody || !classSel) return;
+
+      const prevClass = classSel.value;
+      const classes = Array.from(new Set(appState.students.map(s => s.className).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+      classSel.innerHTML = '<option value="all">全部班級</option>' + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (classes.includes(prevClass)) classSel.value = prevClass;
+
+      const kw = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+      syncClearBtn('studentSearchInput', 'btnStudentClearSearch');
+
+      const filtered = appState.students
+        .filter(s => classSel.value === 'all' || s.className === classSel.value)
+        .filter(s => !kw || [s.studentId, s.className, s.seatNo, s.name, s.note].some(v => String(v || '').toLowerCase().includes(kw)))
+        .sort((a, b) => String(a.className).localeCompare(String(b.className), 'zh-Hant', { numeric: true }) || String(a.seatNo).localeCompare(String(b.seatNo), 'zh-Hant', { numeric: true }) || String(a.studentId).localeCompare(String(b.studentId)));
+
+      document.getElementById('studentFilteredCount').innerText = `顯示 ${filtered.length} / 共 ${appState.students.length} 筆`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-10 text-center text-slate-400 font-bold">目前尚無符合條件的學生資料，請點擊「批次上傳學生資料」或「新增單筆學生」。</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const borrowed = appState.devices.filter(d => d.status === 'borrowed' && d.borrowerId === s.studentId);
+        let borrowedBadges = '<span class="text-slate-300">-</span>';
+        if (borrowed.length > 0) {
+          const lapCnt = borrowed.filter(d => d.type === 'laptop').length;
+          const tabCnt = borrowed.filter(d => d.type === 'tablet').length;
+          const summaryParts = [];
+          if (lapCnt > 0) summaryParts.push(`💻${lapCnt}`);
+          if (tabCnt > 0) summaryParts.push(`📱${tabCnt}`);
+          const visibleItems = borrowed.slice(0, 6);
+          const hiddenItems = borrowed.slice(6);
+          const makeBadge = d => `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-black ${d.type === 'laptop' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200'}">${d.type === 'laptop' ? '💻' : '📱'} ${escapeHtml(d.code)}</span>`;
+          const extraId = `stuExtra-${escapeHtml(s.studentId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+          borrowedBadges = `<div class="flex flex-wrap items-center gap-1">` +
+            (borrowed.length > 1 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black">共 ${borrowed.length} 台 (${summaryParts.join(' / ')})</span>` : '') +
+            visibleItems.map(makeBadge).join('') +
+            (hiddenItems.length > 0 ? `<span id="${extraId}" class="hidden flex-wrap items-center gap-1">${hiddenItems.map(makeBadge).join('')}</span><button type="button" onclick="const el=document.getElementById('${extraId}');const show=el.classList.contains('hidden');el.classList.toggle('hidden',!show);el.classList.toggle('inline-flex',show);this.innerText=show?'收合':'+${hiddenItems.length} 台';" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-black">+${hiddenItems.length} 台</button>` : '') +
+            `</div>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3 font-mono font-black text-slate-900">${escapeHtml(s.studentId)}</td>
+            <td class="p-3">${escapeHtml(s.className || '-')}</td>
+            <td class="p-3 text-center">${escapeHtml(s.seatNo || '-')}</td>
+            <td class="p-3 font-black text-slate-900">${escapeHtml(s.name)}</td>
+            <td class="p-3">${borrowedBadges}</td>
+            <td class="p-3 text-slate-400 text-[11px]">${escapeHtml(s.note || '-')}</td>
+            <td class="p-3">
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <button type="button" onclick="openBarcodeScanForStudent('${escapeHtml(s.studentId)}')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg text-[11px] font-black" title="掃碼借出"><i class="fa-solid fa-barcode mr-0.5"></i>借出</button>
+                ${borrowed.length > 0 ? `<button type="button" onclick="returnAllByStudent('${escapeHtml(s.studentId)}')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-black" title="歸還全部借用載具">歸還(${borrowed.length})</button>` : ''}
+                <button type="button" onclick="openEditStudentModal('${escapeHtml(s.studentId)}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteSingleStudent('${escapeHtml(s.studentId)}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[11px]" title="刪除"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.openSingleStudentModal = function() {
+      document.getElementById('singleStudentModalTitle').innerText = '新增學生資料';
+      document.getElementById('editStudentOriginalId').value = '';
+      document.getElementById('stuFormId').value = '';
+      document.getElementById('stuFormClass').value = '';
+      document.getElementById('stuFormSeat').value = '';
+      document.getElementById('stuFormName').value = '';
+      document.getElementById('stuFormNote').value = '';
+      openModal('singleStudentModal');
+    };
+
+    window.openEditStudentModal = function(studentId) {
+      const s = appState.students.find(x => x.studentId === studentId);
+      if (!s) return;
+      document.getElementById('singleStudentModalTitle').innerText = `編輯學生：${s.name}`;
+      document.getElementById('editStudentOriginalId').value = s.studentId;
+      document.getElementById('stuFormId').value = s.studentId;
+      document.getElementById('stuFormClass').value = s.className || '';
+      document.getElementById('stuFormSeat').value = s.seatNo || '';
+      document.getElementById('stuFormName').value = s.name || '';
+      document.getElementById('stuFormNote').value = s.note || '';
+      openModal('singleStudentModal');
+    };
+
+    window.saveSingleStudent = function(e) {
+      e.preventDefault();
+      const origId = document.getElementById('editStudentOriginalId').value;
+      const studentId = document.getElementById('stuFormId').value.trim();
+      const className = document.getElementById('stuFormClass').value.trim();
+      const seatNo = document.getElementById('stuFormSeat').value.trim();
+      const name = document.getElementById('stuFormName').value.trim();
+      const note = document.getElementById('stuFormNote').value.trim();
+      if (!studentId || !name) return;
+
+      if (origId) {
+        const idx = appState.students.findIndex(x => x.studentId === origId);
+        if (idx === -1) return;
+        if (studentId !== origId && appState.students.some(x => x.studentId === studentId)) {
+          showToast(`學號 ${studentId} 已存在！`, 'error');
+          return;
+        }
+        appState.students[idx] = { studentId, className, seatNo, name, note };
+        showToast(`已更新學生 ${name}`);
+      } else {
+        if (appState.students.some(x => x.studentId === studentId)) {
+          showToast(`學號 ${studentId} 已存在！`, 'error');
+          return;
+        }
+        appState.students.push({ studentId, className, seatNo, name, note });
+        showToast(`已新增學生 ${name}`);
+      }
+      closeModal('singleStudentModal');
+      saveState();
+    };
+
+    window.deleteSingleStudent = function(studentId) {
+      const s = appState.students.find(x => x.studentId === studentId);
+      if (!s || !confirm(`確定要刪除學生「${s.name} (${s.studentId})」嗎？`)) return;
+      appState.students = appState.students.filter(x => x.studentId !== studentId);
+      saveState();
+      showToast(`已刪除學生 ${s.name}`);
+    };
+
+    window.openBatchStudentModal = function() {
+      document.getElementById('batchStuTextArea').value = '';
+      document.getElementById('batchStuFileInput').value = '';
+      parsedBatchStudents = [];
+      document.getElementById('batchStuPreviewCount').innerText = '已解析 0 筆';
+      openModal('batchStudentModal');
+    };
+
+    window.previewBatchStudentText = function() {
+      const raw = document.getElementById('batchStuTextArea').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      lines.forEach((line, idx) => {
+        const cols = splitRowLine(line);
+        const studentId = cols[0];
+        if (!studentId) return;
+        if (idx === 0 && /^(學號|student_id|id)$/i.test(studentId)) return;
+        const name = cols[3] || cols[2] || cols[1] || '';
+        if (!name) return;
+        items.push({
+          studentId,
+          className: cols.length >= 4 ? (cols[1] || '') : (cols.length >= 3 ? (cols[1] || '') : ''),
+          seatNo: cols.length >= 4 ? (cols[2] || '') : '',
+          name,
+          note: cols[4] || ''
+        });
+      });
+      parsedBatchStudents = items;
+      document.getElementById('batchStuPreviewCount').innerText = `已解析 ${items.length} 筆`;
+    };
+
+    window.handleBatchStudentFile = function(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          const lines = [];
+          rows.forEach((r, idx) => {
+            const c0 = String(r[0] ?? '').trim();
+            if (!c0) return;
+            if (idx === 0 && /^(學號|student_id|id)$/i.test(c0)) return;
+            lines.push([0, 1, 2, 3, 4].map(i => String(r[i] ?? '').trim()).join(', '));
+          });
+          document.getElementById('batchStuTextArea').value = lines.join('\n');
+          previewBatchStudentText();
+          showToast(`已從檔案讀取 ${parsedBatchStudents.length} 筆學生資料`);
+        } catch (err) {
+          showToast('檔案解析失敗，請確認格式為 Excel 或 CSV！', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    window.confirmBatchStudentImport = function() {
+      previewBatchStudentText();
+      if (parsedBatchStudents.length === 0) {
+        showToast('沒有可匯入的學生資料！', 'error');
+        return;
+      }
+      const dupMode = document.getElementById('batchStuDuplicateMode').value;
+      let added = 0, updated = 0, skipped = 0;
+
+      parsedBatchStudents.forEach(item => {
+        const idx = appState.students.findIndex(s => s.studentId === item.studentId);
+        if (idx !== -1) {
+          if (dupMode === 'overwrite') {
+            appState.students[idx] = item;
+            updated++;
+          } else {
+            skipped++;
+          }
+        } else {
+          appState.students.push(item);
+          added++;
+        }
+      });
+
+      closeModal('batchStudentModal');
+      switchMainTab('students');
+      saveState();
+      showToast(`學生資料匯入完成：新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆`);
+    };
+
+    window.downloadStudentTemplate = function() {
+      const rows = [
+        ['學號', '班級', '座號', '姓名', '備註'],
+        ['310001', '高一1', '01', '王小明', ''],
+        ['310002', '高一1', '02', '陳小華', '']
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows.map(r => r.map(sanitizeSpreadsheetCell)));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '學生資料範本');
+      XLSX.writeFile(wb, '學生資料匯入範本.xlsx');
+    };
+
+    window.renderLogsTable = function() {
+      const tbody = document.getElementById('logsTableBody');
+      if (!tbody) return;
+      const typeFilter = document.getElementById('logTypeFilter').value;
+      const actionFilter = document.getElementById('logActionFilter').value;
+      const kw = (document.getElementById('logSearchInput')?.value || '').trim().toLowerCase();
+      syncClearBtn('logSearchInput', 'btnLogClearSearch');
+
+      const filtered = appState.logs
+        .filter(l => typeFilter === 'all' || l.deviceType === typeFilter)
+        .filter(l => actionFilter === 'all' || l.action === actionFilter)
+        .filter(l => !kw || [l.deviceCode, l.studentSummary, l.operator, l.detail, l.action].some(v => String(v || '').toLowerCase().includes(kw)));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-10 text-center text-slate-400 font-bold">目前尚無符合條件的借還紀錄</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 300).map(l => {
+        const typeBadge = l.deviceType === 'laptop'
+          ? '<span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-black">💻 筆電</span>'
+          : '<span class="px-2 py-0.5 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-black">📱 平板</span>';
+
+        const actionColor = l.action === '借出' ? 'bg-amber-50 text-amber-700' : l.action === '歸還' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3 text-[11px] text-slate-500 whitespace-nowrap">${formatTime(l.timestamp)}</td>
+            <td class="p-3">${typeBadge}</td>
+            <td class="p-3 font-mono font-black text-slate-900">${escapeHtml(l.deviceCode)}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${actionColor}">${escapeHtml(l.action)}</span></td>
+            <td class="p-3">${escapeHtml(l.studentSummary)}</td>
+            <td class="p-3 text-slate-600 text-[11px]">${escapeHtml(l.operator || 'admin')}</td>
+            <td class="p-3 text-slate-500 text-[11px]">${escapeHtml(l.detail)}</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.clearAllLogs = function() {
+      if (!confirm('確定要清空所有借還紀錄嗎？（載具與學生資料不會被刪除）')) return;
+      appState.logs = [];
+      saveState();
+      showToast('已清空借還紀錄');
+    };
+
+    function sanitizeSpreadsheetCell(value) {
+      if (value === null || value === undefined) return '';
+      if (typeof value === 'number' || typeof value === 'boolean') return value;
+      const str = String(value);
+      if (!str) return '';
+      return /^[\t\r\n ]*[=+\-@]/.test(str) ? "'" + str : str;
+    }
+
+    function escapeCsvCell(value) {
+      const safe = sanitizeSpreadsheetCell(value);
+      return '"' + String(safe).replace(/"/g, '""') + '"';
+    }
+
+    function downloadCsv(filename, rows) {
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => escapeCsvCell(v)).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    window.exportDevicesCsv = function(type) {
+      const list = appState.devices.filter(d => d.type === type);
+      const rows = [['類型', '編號', '型號', '存放位置', '狀態', '借用人學號', '班級', '姓名', '借出時間', '備註']];
+      list.forEach(d => rows.push([d.type === 'laptop' ? '筆電' : '平板', d.code, d.model, d.location, d.status, d.borrowerId, d.borrowerClass, d.borrowerName, d.borrowedAt, d.note]));
+      downloadCsv(type === 'laptop' ? '筆電清冊.csv' : '平板清冊.csv', rows);
+    };
+
+    window.exportStudentsCsv = function() {
+      const rows = [['學號', '班級', '座號', '姓名', '備註']];
+      appState.students.forEach(s => rows.push([s.studentId, s.className, s.seatNo, s.name, s.note]));
+      downloadCsv('學生資料名冊.csv', rows);
+    };
+
+    window.exportLogsCsv = function() {
+      const rows = [['時間', '載具類型', '載具編號', '操作', '學生對象', '操作人', '詳細說明']];
+      appState.logs.forEach(l => rows.push([formatTime(l.timestamp), l.deviceType === 'laptop' ? '筆電' : '平板', l.deviceCode, l.action, l.studentSummary, l.operator || 'admin', l.detail]));
+      downloadCsv('載具借還紀錄.csv', rows);
+    };
+
+    window.exportAllBackup = function() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `新社高中載具管理備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('已匯出完整 JSON 備份');
+    };
+
+    window.importAllBackup = function(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!Array.isArray(parsed.devices) || !Array.isArray(parsed.students)) throw new Error('Invalid');
+          appState = {
+            devices: parsed.devices,
+            students: parsed.students,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            adminPassword: typeof parsed.adminPassword === 'string' ? parsed.adminPassword : appState.adminPassword
+          };
+          saveState();
+          showToast('已成功還原備份資料！');
+        } catch (err) {
+          showToast('備份檔案格式不正確！', 'error');
+        }
+        input.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    window.closeModal = function(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    function refreshAllViews() {
+      updateKpis();
+      if (activeTab === 'laptop' || activeTab === 'tablet') renderDevicesTable();
+      else if (activeTab === 'students') renderStudentsTable();
+      else if (activeTab === 'logs') renderLogsTable();
+    }
+
+    let scanBorrowQueue = [];
+    let scanReturnRecords = [];
+
+    function playScanBeep(ok = true) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = ok ? 1040 : 320;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, ok ? 90 : 180);
+      } catch (e) {}
+    }
+
+    window.openBarcodeScanModal = function(mode = 'borrow') {
+      scanBorrowQueue = [];
+      scanReturnRecords = [];
+      document.getElementById('scanStuBarcodeInput').value = '';
+      document.getElementById('scanStuId').value = '';
+      document.getElementById('scanStuClass').value = '';
+      document.getElementById('scanStuName').value = '';
+      document.getElementById('scanDevBarcodeInput').value = '';
+      document.getElementById('scanBorrowNote').value = '';
+      document.getElementById('scanReturnBarcodeInput').value = '';
+      document.getElementById('scanStudentBadge').innerText = '尚未指定學生';
+      document.getElementById('scanStudentBadge').className = 'text-[11px] font-black text-slate-400';
+      renderScanBorrowQueue();
+      renderScanReturnHistory();
+      openModal('barcodeScanModal');
+      switchBarcodeScanMode(mode);
+    };
+
+    window.openBarcodeScanForStudent = function(studentId) {
+      openBarcodeScanModal('borrow');
+      document.getElementById('scanStuBarcodeInput').value = studentId;
+      handleScanStudentEnter();
+    };
+
+    window.switchBarcodeScanMode = function(mode) {
+      const isBorrow = (mode === 'borrow');
+      document.getElementById('scanBorrowPane').classList.toggle('hidden', !isBorrow);
+      document.getElementById('scanReturnPane').classList.toggle('hidden', isBorrow);
+      document.getElementById('scanTabBorrow').className = isBorrow
+        ? 'py-2 rounded-xl bg-amber-500 text-white shadow-xs transition flex items-center justify-center gap-1.5'
+        : 'py-2 rounded-xl text-slate-600 hover:bg-white/60 transition flex items-center justify-center gap-1.5';
+      document.getElementById('scanTabReturn').className = !isBorrow
+        ? 'py-2 rounded-xl bg-emerald-600 text-white shadow-xs transition flex items-center justify-center gap-1.5'
+        : 'py-2 rounded-xl text-slate-600 hover:bg-white/60 transition flex items-center justify-center gap-1.5';
+
+      setTimeout(() => {
+        if (isBorrow) {
+          const hasStu = !!(document.getElementById('scanStuId').value.trim() && document.getElementById('scanStuName').value.trim());
+          document.getElementById(hasStu ? 'scanDevBarcodeInput' : 'scanStuBarcodeInput')?.focus();
+        } else {
+          document.getElementById('scanReturnBarcodeInput')?.focus();
+        }
+      }, 60);
+    };
+
+    window.handleScanStudentEnter = function() {
+      const stuInp = document.getElementById('scanStuBarcodeInput');
+      const raw = (stuInp.value || '').trim();
+      if (!raw) return;
+      stuInp.value = '';
+      const stu = appState.students.find(s => String(s.studentId).trim().toLowerCase() === raw.toLowerCase());
+      const badge = document.getElementById('scanStudentBadge');
+      if (stu) {
+        document.getElementById('scanDevBarcodeInput').focus();
+        document.getElementById('scanStuId').value = stu.studentId;
+        document.getElementById('scanStuClass').value = stu.className || '';
+        document.getElementById('scanStuName').value = stu.name || '';
+        const holdingCount = appState.devices.filter(d => d.status === 'borrowed' && d.borrowerId === stu.studentId).length;
+        badge.innerText = `已鎖定：${stu.className || ''} ${stu.name}${holdingCount > 0 ? `（目前已借 ${holdingCount} 台）` : ''}`;
+        badge.className = 'text-[11px] font-black text-emerald-700';
+        playScanBeep(true);
+      } else {
+        document.getElementById('scanStuName').focus();
+        document.getElementById('scanStuId').value = raw;
+        document.getElementById('scanStuClass').value = '';
+        document.getElementById('scanStuName').value = '';
+        badge.innerText = `名冊查無「${raw}」，請手動補填姓名`;
+        badge.className = 'text-[11px] font-black text-amber-700';
+        playScanBeep(false);
+      }
+    };
+
+    window.handleScanDeviceForBorrow = function() {
+      const inp = document.getElementById('scanDevBarcodeInput');
+      const raw = (inp.value || '').trim();
+      inp.value = '';
+      inp.focus();
+      if (!raw) {
+        if (scanBorrowQueue.length > 0 && document.getElementById('scanStuId').value.trim() && document.getElementById('scanStuName').value.trim()) {
+          confirmBarcodeBorrowAll();
+        }
+        return;
+      }
+
+      const rangeCodes = resolveCodeRangeList(raw);
+      if (rangeCodes) {
+        let added = 0, skipped = 0;
+        rangeCodes.forEach(code => {
+          const target = appState.devices.find(d => String(d.code).trim().toUpperCase() === code && d.status === 'available' && !scanBorrowQueue.includes(d.key));
+          if (target) {
+            scanBorrowQueue.push(target.key);
+            added++;
+          } else {
+            skipped++;
+          }
+        });
+        playScanBeep(added > 0);
+        renderScanBorrowQueue();
+        if (added > 0) showToast(`已依區間加入 ${added} 台載具${skipped > 0 ? `（略過 ${skipped} 台不可借或不存在）` : ''}`);
+        else showToast(`區間 ${raw} 內沒有可借用的載具！`, 'error');
+        return;
+      }
+
+      const upper = raw.toUpperCase();
+      const candidates = appState.devices.filter(d => String(d.code).trim().toUpperCase() === upper);
+      if (candidates.length === 0) {
+        playScanBeep(false);
+        showToast(`查無載具編號：${raw}`, 'error');
+        return;
+      }
+      const target = candidates.find(d => d.status === 'available' && !scanBorrowQueue.includes(d.key)) || candidates[0];
+      if (scanBorrowQueue.includes(target.key)) {
+        playScanBeep(false);
+        showToast(`${target.code} 已在待借清單中！`, 'error');
+        return;
+      }
+      if (target.status === 'borrowed') {
+        playScanBeep(false);
+        showToast(`${target.code} 目前已借出給 ${target.borrowerName || target.borrowerId}！`, 'error');
+        return;
+      }
+      if (target.status !== 'available') {
+        playScanBeep(false);
+        showToast(`${target.code} 目前為維修／停用狀態！`, 'error');
+        return;
+      }
+      scanBorrowQueue.push(target.key);
+      playScanBeep(true);
+      renderScanBorrowQueue();
+    };
+
+    window.removeScanQueueItem = function(key) {
+      scanBorrowQueue = scanBorrowQueue.filter(k => k !== key);
+      renderScanBorrowQueue();
+      document.getElementById('scanDevBarcodeInput')?.focus();
+    };
+
+    window.clearScanBorrowQueue = function() {
+      scanBorrowQueue = [];
+      renderScanBorrowQueue();
+      document.getElementById('scanDevBarcodeInput')?.focus();
+    };
+
+    function renderScanBorrowQueue() {
+      const listEl = document.getElementById('scanBorrowQueueList');
+      document.getElementById('scanQueueCount').innerText = scanBorrowQueue.length;
+      document.getElementById('scanConfirmBtnCount').innerText = scanBorrowQueue.length;
+      if (!listEl) return;
+      if (scanBorrowQueue.length === 0) {
+        listEl.innerHTML = '<div class="text-center text-slate-400 py-4 font-bold">尚未掃入任何載具</div>';
+        return;
+      }
+      listEl.innerHTML = scanBorrowQueue.map((k, idx) => {
+        const d = appState.devices.find(x => x.key === k);
+        if (!d) return '';
+        const badge = d.type === 'laptop'
+          ? '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-black">💻 筆電</span>'
+          : '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-black">📱 平板</span>';
+        return `
+          <div class="flex items-center justify-between bg-white border border-indigo-100 rounded-xl px-3 py-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 font-mono">${idx + 1}.</span>
+              ${badge}
+              <span class="font-mono font-black text-slate-900">${escapeHtml(d.code)}</span>
+              <span class="text-slate-400">${escapeHtml(d.model || '')}</span>
+            </div>
+            <button type="button" onclick="removeScanQueueItem('${escapeHtml(d.key)}')" class="text-rose-500 hover:text-rose-700 px-1.5"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.confirmBarcodeBorrowAll = function() {
+      const stuId = document.getElementById('scanStuId').value.trim();
+      const stuClass = document.getElementById('scanStuClass').value.trim();
+      const stuName = document.getElementById('scanStuName').value.trim();
+      const note = document.getElementById('scanBorrowNote').value.trim();
+      if (!stuId || !stuName) {
+        showToast('請先刷入或填寫借用人學號與姓名！', 'error');
+        document.getElementById('scanStuBarcodeInput')?.focus();
+        return;
+      }
+      if (scanBorrowQueue.length === 0) {
+        showToast('請先刷入至少一台載具條碼！', 'error');
+        document.getElementById('scanDevBarcodeInput')?.focus();
+        return;
+      }
+      const now = new Date().toISOString();
+      let count = 0;
+      scanBorrowQueue.forEach(k => {
+        const d = appState.devices.find(x => x.key === k);
+        if (!d || d.status !== 'available') return;
+        d.status = 'borrowed';
+        d.borrowerId = stuId;
+        d.borrowerClass = stuClass;
+        d.borrowerName = stuName;
+        d.borrowedAt = now;
+        if (note) d.note = note;
+        addLog(d.type, d.code, '借出', `${stuClass} ${stuName} (${stuId})`.trim(), note || '條碼掃描借出');
+        count++;
+      });
+      scanBorrowQueue = [];
+      document.getElementById('scanStuBarcodeInput').value = '';
+      document.getElementById('scanStuId').value = '';
+      document.getElementById('scanStuClass').value = '';
+      document.getElementById('scanStuName').value = '';
+      document.getElementById('scanDevBarcodeInput').value = '';
+      document.getElementById('scanBorrowNote').value = '';
+      document.getElementById('scanStudentBadge').innerText = '尚未指定學生';
+      document.getElementById('scanStudentBadge').className = 'text-[11px] font-black text-slate-400';
+      renderScanBorrowQueue();
+      document.getElementById('scanStuBarcodeInput')?.focus();
+      playScanBeep(true);
+      saveState();
+      showToast(`已成功借出 ${count} 台載具給 ${stuName}（可直接刷下一位學生）`);
+    };
+
+    window.handleScanDeviceForReturn = function() {
+      const inp = document.getElementById('scanReturnBarcodeInput');
+      const raw = (inp.value || '').trim();
+      inp.value = '';
+      inp.focus();
+      if (!raw) return;
+
+      const upper = raw.toUpperCase();
+      const candidates = appState.devices.filter(d => String(d.code).trim().toUpperCase() === upper);
+      if (candidates.length === 0) {
+        playScanBeep(false);
+        showToast(`查無載具編號：${raw}`, 'error');
+        return;
+      }
+      const target = candidates.find(d => d.status === 'borrowed') || candidates[0];
+      if (target.status !== 'borrowed') {
+        playScanBeep(false);
+        showToast(`${target.code} 目前並非借出中狀態！`, 'error');
+        return;
+      }
+      const prevBorrower = `${target.borrowerClass || ''} ${target.borrowerName || ''} (${target.borrowerId || ''})`.trim();
+      target.status = 'available';
+      target.borrowerId = '';
+      target.borrowerClass = '';
+      target.borrowerName = '';
+      target.borrowedAt = '';
+      addLog(target.type, target.code, '歸還', prevBorrower, '條碼掃描歸還');
+      scanReturnRecords.unshift({
+        type: target.type,
+        code: target.code,
+        borrower: prevBorrower,
+        time: new Date().toISOString()
+      });
+      playScanBeep(true);
+      saveState();
+      renderScanReturnHistory();
+      showToast(`${target.code} 已掃碼歸還`);
+    };
+
+    function renderScanReturnHistory() {
+      const wrap = document.getElementById('scanReturnHistory');
+      document.getElementById('scanReturnCountBadge').innerText = `已歸還 ${scanReturnRecords.length} 台`;
+      if (!wrap) return;
+      if (scanReturnRecords.length === 0) {
+        wrap.innerHTML = '<div class="text-center text-slate-400 py-6 font-bold">等待掃描載具條碼...</div>';
+        return;
+      }
+      wrap.innerHTML = scanReturnRecords.map(r => `
+        <div class="px-3.5 py-2 flex items-center justify-between bg-white">
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i></span>
+            <span class="font-black text-slate-900 font-mono">${r.type === 'laptop' ? '💻' : '📱'} ${escapeHtml(r.code)}</span>
+            <span class="text-slate-500">原借用：${escapeHtml(r.borrower)}</span>
+          </div>
+          <span class="text-[11px] text-slate-400">${formatTime(r.time)}</span>
+        </div>
+      `).join('');
+    }
+
+    window.returnAllByStudent = function(studentId) {
+      const targets = appState.devices.filter(d => d.status === 'borrowed' && d.borrowerId === studentId);
+      if (targets.length === 0) return;
+      const stuName = targets[0].borrowerName || studentId;
+      if (!confirm(`確定要一鍵歸還「${stuName}」名下的全部 ${targets.length} 台載具嗎？`)) return;
+      targets.forEach(d => {
+        const prevBorrower = `${d.borrowerClass || ''} ${d.borrowerName || ''} (${d.borrowerId || ''})`.trim();
+        d.status = 'available';
+        d.borrowerId = '';
+        d.borrowerClass = '';
+        d.borrowerName = '';
+        d.borrowedAt = '';
+        addLog(d.type, d.code, '歸還', prevBorrower, '依學生一鍵全數歸還');
+      });
+      saveState();
+      showToast(`已歸還 ${stuName} 名下 ${targets.length} 台載具`);
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        openBarcodeScanModal('borrow');
+        return;
+      }
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.key.length !== 1) return;
+
+      const anyOtherModalOpen = ['singleDeviceModal', 'batchDeviceModal', 'singleStudentModal', 'batchStudentModal', 'borrowDeviceModal']
+        .some(id => !document.getElementById(id)?.classList.contains('hidden'));
+      if (anyOtherModalOpen) return;
+
+      const scanModalOpen = !document.getElementById('barcodeScanModal')?.classList.contains('hidden');
+      if (!scanModalOpen) return;
+      const isRet = !document.getElementById('scanReturnPane')?.classList.contains('hidden');
+      let targetInput = null;
+      if (isRet) targetInput = document.getElementById('scanReturnBarcodeInput');
+      else if (document.getElementById('scanStuId')?.value.trim() && document.getElementById('scanStuName')?.value.trim()) targetInput = document.getElementById('scanDevBarcodeInput');
+      else targetInput = document.getElementById('scanStuBarcodeInput');
+      if (targetInput) {
+        targetInput.focus();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const nextTab = parseHashTab();
+      if (nextTab !== activeTab) {
+        switchMainTab(nextTab, { updateHash: false });
+      }
+    });
+
+    function resolveCodeRangeList(raw) {
+      const m = raw.trim().match(/^(.+?)\s*(?:~|\.\.)\s*(.+)$/);
+      if (!m) return null;
+      const left = m[1].trim().toUpperCase();
+      const right = m[2].trim().toUpperCase();
+      const lm = left.match(/^(.*?)(\d+)$/);
+      const rm = right.match(/^(.*?)(\d+)$/);
+      if (!lm || !rm || lm[1] !== rm[1]) return null;
+      const prefix = lm[1];
+      const start = parseInt(lm[2], 10);
+      const end = parseInt(rm[2], 10);
+      if (Number.isNaN(start) || Number.isNaN(end) || end < start || end - start > 500) return null;
+      const pad = Math.max(lm[2].length, rm[2].length);
+      const codes = [];
+      for (let i = start; i <= end; i++) {
+        codes.push(prefix + String(i).padStart(pad, '0'));
+      }
+      return codes;
+    }
+
+    loadState();
+    updateKpis();
+    const initialTab = parseHashTab();
+    if (!window.location.hash) {
+      history.replaceState(null, '', `#${initialTab}`);
+    }
+    switchMainTab(initialTab, { updateHash: false });
+  </script>
+  <script src="../terms/consent-gate.js"></script>
+</body>
+</html>

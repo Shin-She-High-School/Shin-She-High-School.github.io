@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>隱私權、資訊安全政策及服務條款 ｜ 臺中市立新社高中</title>
+  <link rel="icon" type="image/png" href="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --emerald-deep: #0f172a;
+      --emerald-dark: #1e293b;
+      --emerald-mid: #334155;
+      --emerald-soft: #f1f5f9;
+      --emerald-border: #cbd5e1;
+      --slate-bg: #f8fafc;
+      --slate-card: #ffffff;
+      --slate-text: #1e293b;
+      --slate-muted: #475569;
+      --slate-subtle: #64748b;
+      --slate-line: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--slate-bg);
+      color: var(--slate-text);
+      margin: 0;
+      padding: 32px 16px 48px;
+      min-height: 100vh;
+      line-height: 1.8;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--slate-card);
+      border-radius: 24px;
+      border: 1px solid var(--slate-line);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald-dark) 100%);
+      color: #ffffff;
+      padding: 36px 28px 32px;
+      text-align: center;
+    }
+
+    .logo-wrapper {
+      display: inline-flex;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .school-logo {
+      height: 54px;
+      width: 54px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .school-name {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #a7f3d0;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.38;
+    }
+
+    .content {
+      padding: 28px 32px 36px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .print-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--slate-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--slate-line);
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .print-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    .intro-box {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-left: 4px solid var(--emerald-deep);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      font-size: 0.93rem;
+      color: #1e293b;
+    }
+
+    .intro-box p {
+      margin: 0;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--slate-line);
+    }
+
+    .toc a {
+      display: inline-block;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--slate-line);
+      color: var(--slate-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .toc a:hover {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-mid);
+      color: var(--emerald-dark);
+    }
+
+    section.part {
+      padding: 22px 0;
+      border-bottom: 2px solid var(--slate-line);
+      scroll-margin-top: 20px;
+    }
+
+    section.part:last-of-type {
+      border-bottom: none;
+      padding-bottom: 8px;
+    }
+
+    section.part h2 {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--emerald-deep);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--slate-line);
+    }
+
+    .part-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: var(--emerald-deep);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .subsection {
+      margin-bottom: 18px;
+    }
+
+    .subsection:last-child {
+      margin-bottom: 0;
+    }
+
+    .subsection h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      color: var(--slate-text);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 10px;
+      padding-left: 24px;
+      color: var(--slate-text);
+      font-size: 0.94rem;
+    }
+
+    ul:last-child,
+    ol:last-child {
+      margin-bottom: 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      background: #f1f5f9;
+      border: 1px solid var(--slate-line);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.85em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #0f172a;
+    }
+
+    .highlight-note {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .glossary-item {
+      background: #f8fafc;
+      border: 1px solid var(--slate-line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    .glossary-item strong {
+      color: var(--emerald-deep);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .footer {
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      font-weight: 500;
+    }
+
+    .footer-logo {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 16px 10px 32px;
+      }
+
+      .header {
+        padding: 28px 20px 24px;
+      }
+
+      .header h1 {
+        font-size: 1.28rem;
+      }
+
+      .content {
+        padding: 20px 18px 26px;
+      }
+
+      section.part h2 {
+        font-size: 1.06rem;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .container {
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        max-width: 100%;
+      }
+
+      .header {
+        background: #ffffff;
+        color: #000000;
+        border-bottom: 2px solid #000000;
+        padding: 12px 0 16px;
+      }
+
+      .school-name {
+        color: #333333;
+      }
+
+      .top-bar,
+      .toc {
+        display: none !important;
+      }
+
+      .content {
+        padding: 16px 0;
+      }
+
+      .part-badge {
+        background: #1e293b;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .subsection,
+      .glossary-item {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo-wrapper">
+        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="school-logo">
+      </div>
+      <div class="school-name">臺中市立新社高級中學</div>
+      <h1>校園數位系統<br>隱私權、資訊安全政策及服務條款</h1>
+    </header>
+
+    <main class="content">
+      <div class="top-bar">
+        <button type="button" class="print-btn" onclick="window.print()">列印／另存 PDF</button>
+      </div>
+
+      <div class="intro-box">
+        <p>歡迎您光臨「臺中市立新社高級中學校園數位系統」（以下簡稱本平台）。為了讓您安心使用本校各項校務與教學輔助數位系統，並瞭解本平台如何蒐集、處理、利用及保護個人資料，以及資訊安全與使用規範，請您務必詳細閱讀下列內容，以保障您的權益。</p>
+      </div>
+
+      <nav class="toc" aria-label="政策目錄">
+        <a href="#part1">壹、隱私權保護政策</a>
+        <a href="#part2">貳、資訊安全政策</a>
+        <a href="#part3">參、服務條款與免責聲明</a>
+        <a href="#part4">肆、政策修訂與諮詢</a>
+        <a href="#glossary">附錄：名詞說明</a>
+      </nav>
+
+      <section class="part" id="part1">
+        <h2><span class="part-badge">壹</span>隱私權保護政策</h2>
+
+        <div class="subsection">
+          <h3>一、政策適用範圍</h3>
+          <p>本隱私權保護政策適用於您使用本校各項數位輔助系統時，所涉及之個人資料蒐集、處理、利用與保護；<strong>但不適用於本平台以外之相關連結網站，亦不適用於非本平台所委託或參與管理之人員。</strong></p>
+        </div>
+
+        <div class="subsection">
+          <h3>二、個人資料之蒐集、處理及利用方式</h3>
+          <ol>
+            <li>單純於本平台進行靜態說明頁面瀏覽或公開公告下載行為時，本平台不會蒐集任何有關個人之身分資料。</li>
+            <li>使用需登入或線上提報／互動之校務與教學服務時，各業務處室將依案件辦理需求，請您使用本人學校帳號並提供最新、真實之必要資料（例如姓名、班級、座號、學號、教職員編號、電子郵件信箱及各項線上申請或填報內容等）。若您提供任何錯誤或不實之資料，本平台及相關承辦處室有權拒絕提供全部或部分服務。</li>
+            <li>於登入驗證及資料異動作業時，系統會自動記錄必要之稽核資料（包含來源 IP 位址、操作時間、操作人員、身分角色、異動項目及關聯單號等）。此類紀錄僅供內部資安查核、行政責信及服務品質改善之用，決不對外公布。</li>
+            <li><strong>資料保存、軟刪除與停用下架原則：</strong>當個人資料蒐集之特定目的消失或保存期限屆滿時（含跨學年名冊結算，或階段性專案與活動型系統結束下架），本校得依管理規定辦理封存備份、去識別化或清除，不保證資料永久保留於線上；惟因執行法定職務、校務稽核或行政追溯所必須者（例如具稽核需求之線上申請單於刪除時採<strong>「已刪除」標記留存（軟刪除）</strong>，停止修改與匯出但保留查核軌跡）不在此限。</li>
+          </ol>
+        </div>
+
+        <div class="subsection">
+          <h3>三、資料之保護與最小權限管理</h3>
+          <ol>
+            <li>本平台遵循《個人資料保護法》之安全維護要求，採取適當之技術與管理安全措施保護個人資料，並落實<strong>最小權限原則</strong>，依角色區隔一般教職員、處室承辦人與系統管理員之存取範圍，僅經授權之人員得接觸其業務必要之資料。</li>
+            <li>嚴禁任何使用者未經授權將系統內之他人個人資料截圖、轉傳、張貼於公開社群平台或作非校務用途。如發生違反《個人資料保護法》或相關規範之個人資料異常事故，本校與維運團隊將立即啟動通報與應變處理作業。</li>
+          </ol>
+        </div>
+
+        <div class="subsection">
+          <h3>四、網站對外之相關連結</h3>
+          <p>本平台部分網頁提供校外機關或第三方網站之網路連結，您亦可經由該等連結點選進入其他網站；惟該連結網站不適用本平台之隱私權保護政策，請另行參閱各該連結網站之隱私權保護政策。</p>
+        </div>
+
+        <div class="subsection">
+          <h3>五、與第三人共用個人資料之政策</h3>
+          <p>本平台絕不會任意出售、交換、出租或揭露任何您的個人資料予其他團體、個人或私人企業，但有下列情形者除外：</p>
+          <ol>
+            <li>經由您本人同意或透過合法之途徑。</li>
+            <li>配合司法單位合法之調查。</li>
+            <li>配合教育主管機關或相關職權機關依職務需要之調查或使用。</li>
+            <li>基於善意相信揭露為法律所需，或為保護本校師生權益及維護、改進本平台安全管理所必要者。</li>
+          </ol>
+        </div>
+
+        <div class="subsection">
+          <h3>六、Cookie 與瀏覽器本機儲存之使用</h3>
+          <p>為維持登入驗證狀態及提供順暢之操作體驗，本平台會在您使用之瀏覽器中寫入並讀取 Cookie 及瀏覽器本機儲存資料（LocalStorage／SessionStorage），並於登出時清除登入憑證。若您不願接受寫入，可於瀏覽器隱私權設定中調整為拒絕，但可能導致無法登入或部分系統功能無法正常執行。</p>
+        </div>
+      </section>
+
+      <section class="part" id="part2">
+        <h2><span class="part-badge">貳</span>資訊安全政策</h2>
+
+        <div class="subsection">
+          <h3>一、禁止行為</h3>
+          <p>禁止任何未經授權而企圖破壞本平台<strong>機密性、完整性及可用性</strong>，或企圖上載、更改本平台各項服務與資訊之行為（包括但不限於未經授權之弱點掃描、暴力破解、自動化爬蟲、繞過權限控管、跨站腳本注入 XSS 或試算表公式注入等）。觸犯者除立即停用存取權限外，並可能觸犯相關法律。</p>
+        </div>
+
+        <div class="subsection">
+          <h3>二、系統安全防護措施</h3>
+          <p>為維護本平台安全及服務持續運作，本平台依系統架構採取下列適當之安全保護措施：</p>
+          <ul>
+            <li>全站採 <strong>HTTPS 加密傳輸協定</strong>，保障登入驗證與資料傳遞過程之安全。</li>
+            <li>實施學校網域 <strong>Google OAuth 身分驗證</strong>（教職員 <code>@sshs.tc.edu.tw</code>／學生 <code>@st.tc.edu.tw</code>）、資料庫<strong>列級權限控管（RLS）</strong>、後端安全函式（RPC）及管理員異常登入錯誤次數鎖定機制。</li>
+            <li>實施輸入資料正規化、前端輸出安全轉義（防範 XSS）與匯出試算表公式注入防護，並不定期進行系統安全檢測及相依元件修補更新。</li>
+            <li>定期辦理重要資料庫與系統設定之備份作業，並於發生異常安全事件時執行回復與應變處理程序。</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>三、使用者個人應盡之資安義務</h3>
+          <ul>
+            <li>限使用<strong>本人帳號</strong>登入並妥善保管個人憑證，禁止借用、冒用他人帳號或共用帳號密碼；於公用或教學電腦使用完畢後應立即登出。</li>
+            <li>授權人員自系統匯出之 PDF、Excel（<code>.xlsx</code>）或 CSV 檔案若含師生個人資料，下載後應妥善保管於公務裝置並限縮傳閱範圍，使用完畢後應適時刪除或加密保存。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="part" id="part3">
+        <h2><span class="part-badge">參</span>服務條款與免責聲明</h2>
+
+        <div class="subsection">
+          <h3>一、輔助定位與正式效力依據</h3>
+          <ul>
+            <li>本平台各系統係為提升行政與教學效率而建置之<strong>輔助工具</strong>，用以協助資料填報、試算、彙整、表單套印與公告查詢，並不取代本校既有官方行政系統或法定書面流程。</li>
+            <li>凡涉及具正式校務或行政效力之各項紀錄與審核結果，一律以本校官方校務行政系統及各承辦處室核章完成之正式紙本公文或公告為最終依據。</li>
+            <li>使用者於送出申請、列印表單、匯入官方系統或參考試算結果前，應自行核對各項基本資料與填報內容之正確性；因未核對或系統輔助試算誤差所致之爭議，本平台不負法律責任，惟將配合協助更正。</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>二、第三方雲端基礎設施與維運中斷聲明</h3>
+          <p>本平台依各系統架構採用 <strong>GitHub Pages</strong>（靜態網頁託管）、<strong>Supabase</strong>（資料庫與驗證服務）、<strong>Google OAuth／Google Apps Script</strong>（登入與表單通知整合）等第三方雲端服務。受限於第三方平台政策變更、免費／教育額度調整、網路環境異常、例行維護或不可抗力因素，本平台<strong>不保證各項服務零中斷或永久可用</strong>。各承辦處室與使用者應針對重要申請資料、匯出清冊或活動成果定期保留正式紙本或本機備份。</p>
+        </div>
+
+        <div class="subsection">
+          <h3>三、著作權與網站資料聲明</h3>
+          <ul>
+            <li>本平台所屬各系統之介面設計、版面配置、原創程式碼、操作手冊與視覺素材，其著作權均屬 <strong>© 臺中市立新社高級中學 ＆ 開發團隊 版權所有</strong>（個別系統頁尾標示特定處室者，併同該處室享有管理權限）。</li>
+            <li>系統內採用之第三方開源套件、字型與圖示庫（如 Noto Sans TC、Font Awesome、SheetJS、Supabase JS 等），均依其各自之原始開源授權條款使用。</li>
+            <li>未經本校與開發團隊事前書面同意，不得擅自重製、改作、公開散佈、轉售或作商業用途。如需引用本校公開資訊，請註明出處，並注意被攝影者之肖像權及個人資料保護相關規定。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="part" id="part4">
+        <h2><span class="part-badge">肆</span>政策修訂與諮詢聯絡</h2>
+        <p>本平台之隱私權保護、資訊安全政策及服務條款將因應法規與校務需求隨時進行修正，修正後之內容將直接刊登於本頁面，不另行個別通知；使用者於修訂後繼續使用任一系統，即視為已閱讀並同意適用修正後之條款。</p>
+        <div class="highlight-note">若您對本頁面內容、個人資料查詢／更正或個別系統操作與資訊安全有任何意見或疑義，請聯繫臺中市立新社高級中學對應之業務承辦處室（如學務處、教務處）或資訊維運人員協助處理。</div>
+      </section>
+
+      <section class="part" id="glossary">
+        <h2><span class="part-badge">附錄</span>名詞說明</h2>
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <strong>IP 位址</strong>
+            裝置連上網際網路時所獲派之一組識別數字，系統僅於登入驗證與稽核安全目的下記錄，供內部查核與異常追蹤使用。
+          </div>
+          <div class="glossary-item">
+            <strong>Cookie 與瀏覽器本機儲存（LocalStorage／SessionStorage）</strong>
+            造訪網站時儲存於您個人瀏覽器中之小型資料，用於維持登入狀態、暫存表單草稿及記憶介面操作偏好，不會主動提供予未授權之第三方。
+          </div>
+          <div class="glossary-item">
+            <strong>RLS（Row Level Security，列級權限控管）</strong>
+            資料庫層級之細粒度安全機制，依據目前登入者之身分角色與所屬權限，強制限制每筆資料之查詢、新增、修改與刪除範圍。
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="footer-logo">
+        <span>© 臺中市立新社高級中學 ＆ 開發團隊 版權所有</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

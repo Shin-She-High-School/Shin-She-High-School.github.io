@@ -2,342 +2,141 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>新社高中公假登記系統</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公假登記系統 ｜ 臺中市立新社高中</title>
+  <link rel="icon" type="image/png" href="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"Microsoft JhengHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-subtle: #eff6ff;
-      --danger: #ef4444;
-      --danger-subtle: #fef2f2;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-subtle: #e2e8f0;
-      --border-focus: #93c5fd;
-      --surface-bg: #f8fafc;
-      --card-bg: #ffffff;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
-      min-height: 100vh;
-      padding: 36px 16px 80px 16px;
-      color: var(--text-main);
-      line-height: 1.6;
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .main-card {
-      background: var(--card-bg);
-      padding: 36px 32px;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      position: relative;
-      overflow: hidden;
-    }
-    .main-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #3b82f6, #6366f1);
-    }
-    h2 {
-      margin-top: 0;
-      margin-bottom: 24px;
-      text-align: center;
-      color: var(--text-main);
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .section-box {
-      background: var(--surface-bg);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      margin-bottom: 20px;
-      transition: all 0.2s ease;
-    }
-    .section-box:focus-within {
-      border-color: var(--border-focus);
-      background: #ffffff;
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08);
-    }
-    .time-badge {
-      font-size: 13px;
-      color: #0369a1;
-      background: #e0f2fe;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-top: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      border: 1px solid #bae6fd;
-    }
-    .notice-box {
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .checkbox-item:has(input:checked) {
       background-color: #eff6ff;
-      border: 1.5px solid #bfdbfe;
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      margin-bottom: 24px;
-      font-size: 14px;
-      line-height: 1.8;
-      color: #1e40af;
-    }
-    .notice-box strong { color: #1e3a8a; }
-    .status-hint {
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .student-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border-subtle);
-      border-left: 5px solid var(--primary);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
-      animation: cardAppear 0.25s ease-out;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      font-weight: 700;
     }
     @keyframes cardAppear {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .student-card:hover {
-      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-      border-color: #cbd5e1;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #f1f5f9;
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 15px;
-    }
-    .del-btn {
-      background: var(--danger-subtle);
-      color: var(--danger);
-      border: none;
-      padding: 5px 12px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }
-    .del-btn:hover {
-      background: #fee2e2;
-      color: #dc2626;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1.2fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #475569;
-    }
-    input[type="text"], input[type="number"], select {
-      width: 100%;
-      height: 44px;
-      padding: 8px 14px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      background-color: #ffffff;
-      color: var(--text-main);
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-    .periods-title {
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #475569;
-    }
-    .checkbox-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: #f8fafc;
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border-subtle);
-    }
-    .checkbox-item {
-      display: inline-flex;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      background: #ffffff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      color: #334155;
-      user-select: none;
-      transition: all 0.15s ease;
-    }
-    .checkbox-item:hover {
-      background: #eff6ff;
-      border-color: #93c5fd;
-    }
-    .checkbox-item input {
-      margin-right: 6px;
-      accent-color: var(--primary);
-      width: 15px;
-      height: 15px;
-    }
-    .checkbox-item:has(input:checked) {
-      background: #eff6ff;
-      border-color: var(--primary);
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .btn-add {
-      width: 100%;
-      height: 48px;
-      background: #ffffff;
-      color: var(--primary);
-      border: 2px dashed #93c5fd;
-      border-radius: var(--radius-md);
-      padding: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-    }
-    .btn-add:hover {
-      background: var(--primary-subtle);
-      border-color: var(--primary);
-      transform: translateY(-1px);
-    }
-    .btn-submit {
-      width: 100%;
-      height: 50px;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: white;
-      border: none;
-      border-radius: var(--radius-md);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
-      transition: all 0.2s ease;
-    }
-    .btn-submit:hover {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
-      transform: translateY(-1px);
-    }
-    .btn-submit:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-      box-shadow: none;
-      transform: none;
-    }
-    #msg {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    #loading {
-      text-align: center;
-      padding: 50px 16px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .loading-spinner {
-      width: 28px;
-      height: 28px;
-      border: 3px solid #e2e8f0;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px auto;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 480px) {
-      .main-card { padding: 24px 16px; }
-      .form-grid { grid-template-columns: 1fr; gap: 10px; }
-    }
+    .student-card { animation: cardAppear 0.2s ease-out; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="main-card">
-      <h2>📋 新社高中公假登記系統</h2>
-      
-      <div id="loading">
-        <div class="loading-spinner"></div>
-        資料載入中...
-      </div>
-
-      <div id="appBody" style="display: none;">
-        <div class="section-box">
-          <label for="actSelect">📌 請選擇填寫的活動項目</label>
-          <select id="actSelect" required>
-            <option value="">-- 請選擇活動 --</option>
-          </select>
-          <div id="timeInfo" class="time-badge" style="display: none;"></div>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+  <header class="bg-slate-900 text-white shrink-0 py-3 px-4 sm:px-8 shadow-md sticky top-0 z-40 border-b border-slate-800 print:hidden">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow shrink-0">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black text-white tracking-wide truncate">公假登記系統</h1>
+          <p class="text-[10px] sm:text-xs text-slate-400 font-medium truncate">臺中市立新社高中 學務處</p>
         </div>
-
-        <div id="noticeBox" class="notice-box" style="display: none;"></div>
-
-        <form id="leaveForm" style="display: none;">
-          <div class="section-box">
-            <label for="clubSelect">所屬社團 / 單位</label>
-            <select id="clubSelect" required>
-              <option value="">-- 請選擇社團 --</option>
-            </select>
-            <div id="clubStatus" class="status-hint"></div>
-          </div>
-
-          <div id="studentList"></div>
-
-          <button type="button" class="btn-add" id="addStudentBtn">➕ 新增一位學生</button>
-          <button type="submit" class="btn-submit" id="submitBtn">確認送出</button>
-          <div id="msg"></div>
-        </form>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="headerActBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+          <i class="fa-solid fa-circle-notch fa-spin text-blue-400 text-[10px]"></i>
+          <span>開放中活動：載入中...</span>
+        </span>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div id="loading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-12 text-center space-y-3">
+      <i class="fa-solid fa-circle-notch fa-spin text-blue-600 text-2xl"></i>
+      <p class="text-sm font-bold text-slate-500">資料載入中...</p>
+    </div>
+
+    <div id="appBody" style="display: none;" class="space-y-5">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="actSelect" class="flex items-center gap-2 text-sm sm:text-base font-black text-slate-900">
+            <span class="w-1.5 h-5 rounded-full bg-blue-600"></span>
+            <span>選擇公假活動項目</span>
+          </label>
+          <span id="timeInfo" style="display: none;" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200"></span>
+        </div>
+
+        <select id="actSelect" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+          <option value="">-- 請選擇活動 --</option>
+        </select>
+
+        <div id="noticeBox" style="display: none;" class="bg-blue-50/80 border border-blue-200 border-l-4 border-l-blue-600 rounded-xl p-4 text-sm text-slate-700 leading-relaxed"></div>
+      </section>
+
+      <form id="leaveForm" style="display: none;" class="space-y-5">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="clubSelect" class="flex items-center gap-2 text-sm sm:text-base font-black text-slate-900">
+              <span class="w-1.5 h-5 rounded-full bg-blue-600"></span>
+              <span>所屬社團／單位</span>
+            </label>
+            <div id="clubStatus" class="text-xs font-bold text-slate-500"></div>
+          </div>
+
+          <select id="clubSelect" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+            <option value="">-- 請選擇社團 --</option>
+          </select>
+        </section>
+
+        <section class="space-y-3.5">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-blue-600"></span>
+              <h2 class="text-sm sm:text-base font-black text-slate-900">登記學生名單</h2>
+            </div>
+            <span id="studentCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">共 1 位</span>
+          </div>
+
+          <div id="studentList" class="space-y-4"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
+          <button type="button" id="addStudentBtn" class="w-full py-3 px-4 bg-white hover:bg-blue-50 text-blue-600 border-2 border-dashed border-blue-300 hover:border-blue-500 rounded-xl text-sm font-extrabold transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>新增一位學生</span>
+          </button>
+
+          <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl text-sm sm:text-base font-black shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>確認送出</span>
+          </button>
+
+          <div id="msg" class="text-center text-sm font-bold min-h-[1.25rem]"></div>
+        </section>
+      </form>
+    </div>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-4 px-4 text-center text-xs border-t border-slate-800 print:hidden mt-auto shrink-0">
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium">
+      <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-4 h-4 object-contain opacity-80">
+      <span>© 臺中市立新社高級中學 學務處 ＆ 開發團隊 版權所有</span>
+      <span class="text-slate-600 hidden sm:inline">｜</span>
+      <a href="../terms/" target="_blank" rel="noopener" class="text-slate-300 hover:text-white underline underline-offset-2 transition">服務條款與隱私安全政策</a>
+    </div>
+  </footer>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxcZ3ArmfZTfA5qX7VON9dMhH_cwm8RU16ySNtmFWq1CzGjNkpdyJSEp4-kJuLNFW2Ecg/exec';
@@ -347,7 +146,7 @@
 
     async function callApi(payload) {
       const url = new URL(API_URL);
-      
+
       if (payload.action === 'getAllActivities' || payload.action === 'getClubData') {
         url.searchParams.append('data', JSON.stringify(payload));
         const res = await fetch(url.toString(), {
@@ -378,12 +177,35 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeExternalUrl(url) {
+      const s = String(url || '').trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      return '#';
+    }
+
     function parseNoticeFormat(text) {
       if (!text) return '';
-      return text
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<span style="color:#dc2626; font-weight:bold;">$1</span>')
-        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color:#2563eb; text-decoration:underline;">$1</a>')
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-black text-slate-900">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<span class="text-rose-600 font-bold">$1</span>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, rawUrl) {
+          const decodedUrl = rawUrl
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'");
+          const safeUrl = sanitizeExternalUrl(decodedUrl);
+          if (safeUrl === '#') return label;
+          return `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline underline-offset-2 font-bold">${label}</a>`;
+        })
         .replace(/\n/g, '<br>');
     }
 
@@ -392,7 +214,7 @@
       if (currentAct && currentAct.classes) {
         currentAct.classes.forEach(c => {
           const isSelected = c === String(selectedClass) ? 'selected' : '';
-          options += `<option value="${c}" ${isSelected}>${c}</option>`;
+          options += `<option value="${escapeHtml(c)}" ${isSelected}>${escapeHtml(c)}</option>`;
         });
       }
       return options;
@@ -404,8 +226,9 @@
         currentAct.periods.forEach(p => {
           const isChecked = selectedPeriods.includes(p) ? 'checked' : '';
           html += `
-            <label class="checkbox-item">
-              <input type="checkbox" value="${p}" class="cb-period" ${isChecked}> ${p}
+            <label class="checkbox-item inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium cursor-pointer bg-white px-3.5 py-2 rounded-full border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 select-none transition">
+              <input type="checkbox" value="${escapeHtml(p)}" class="cb-period accent-blue-600 w-4 h-4" ${isChecked}>
+              <span>${escapeHtml(p)}</span>
             </label>
           `;
         });
@@ -421,38 +244,47 @@
           titleSpan.innerText = `編號：${idx + 1}`;
         }
       });
+      const badge = document.getElementById('studentCountBadge');
+      if (badge) {
+        badge.innerText = `共 ${cards.length} 位`;
+      }
     }
 
     function addStudentCard(data = {}) {
       const list = document.getElementById('studentList');
       const div = document.createElement('div');
-      div.className = 'student-card';
-      
+      div.className = 'student-card bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden hover:border-blue-300 transition';
+
       div.innerHTML = `
-        <div class="card-header">
-          <span class="card-index-title">編號：1</span>
-          <button type="button" class="del-btn" onclick="removeCard(this)">刪除</button>
+        <div class="bg-slate-50 border-b border-slate-100 px-5 py-3 flex items-center justify-between gap-2">
+          <span class="card-index-title inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black">編號：1</span>
+          <button type="button" class="del-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition cursor-pointer" onclick="removeCard(this)">
+            <i class="fa-solid fa-trash-can text-[11px]"></i>
+            <span>刪除</span>
+          </button>
         </div>
-        <div class="form-grid">
-          <div>
-            <label>班級</label>
-            <select class="inp-class" required>
-              ${generateClassOptions(data.className || '')}
-            </select>
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1.5">班級</label>
+              <select class="inp-class w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer" required>
+                ${generateClassOptions(data.className || '')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1.5">座號</label>
+              <input type="number" class="inp-seat w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" value="${escapeHtml(data.seatNumber || '')}" placeholder="座號" min="1" max="60" required>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1.5">姓名</label>
+              <input type="text" class="inp-name w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" value="${escapeHtml(data.name || '')}" placeholder="請輸入姓名" required>
+            </div>
           </div>
           <div>
-            <label>座號</label>
-            <input type="number" class="inp-seat" value="${data.seatNumber || ''}" placeholder="座號" min="1" max="60" required>
-          </div>
-          <div>
-            <label>姓名</label>
-            <input type="text" class="inp-name" value="${data.name || ''}" placeholder="請輸入姓名" required>
-          </div>
-        </div>
-        <div>
-          <div class="periods-title">請公假時段（可複選）</div>
-          <div class="checkbox-wrap">
-            ${generatePeriodCheckboxes(data.periods || [])}
+            <div class="text-xs font-extrabold text-slate-600 mb-2">請公假時段（可複選）</div>
+            <div class="checkbox-wrap flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
+              ${generatePeriodCheckboxes(data.periods || [])}
+            </div>
           </div>
         </div>
       `;
@@ -472,6 +304,12 @@
       }
     }
 
+    function setHeaderBadge(text, iconClass) {
+      const badge = document.getElementById('headerActBadge');
+      if (!badge) return;
+      badge.innerHTML = `<i class="${escapeHtml(iconClass)}"></i><span>${escapeHtml(text)}</span>`;
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         const res = await callApi({ action: 'getAllActivities', onlyActive: true });
@@ -484,8 +322,10 @@
           actSelect.innerHTML = '<option value="">-- 請選擇活動 --</option>';
           if (activeActivities.length === 0) {
             actSelect.innerHTML = '<option value="">目前暫無開放中的活動</option>';
+            setHeaderBadge('開放中活動：0 項', 'fa-solid fa-circle-info text-slate-400 text-[10px]');
             return;
           }
+          setHeaderBadge(`開放中活動：${activeActivities.length} 項`, 'fa-solid fa-circle text-emerald-400 text-[8px]');
           activeActivities.forEach(act => {
             const opt = document.createElement('option');
             opt.value = act.name;
@@ -493,10 +333,12 @@
             actSelect.appendChild(opt);
           });
         } else {
+          setHeaderBadge('連線異常', 'fa-solid fa-triangle-exclamation text-rose-400 text-[10px]');
           alert('載入失敗：' + res.message);
         }
       } catch (err) {
-        document.getElementById('loading').innerText = '試算表連線失敗：' + err.message;
+        setHeaderBadge('連線失敗', 'fa-solid fa-triangle-exclamation text-rose-400 text-[10px]');
+        document.getElementById('loading').innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-500 text-2xl"></i><p class="text-sm font-bold text-rose-600 mt-2">試算表連線失敗：${escapeHtml(err.message)}</p>`;
       }
     });
 
@@ -523,7 +365,7 @@
       currentAct = activeActivities.find(a => a.name === actName);
       if (!currentAct) return;
 
-      let timeText = '🕒 填寫期限：';
+      let timeText = '填寫期限：';
       if (currentAct.startTime && currentAct.endTime) {
         timeText += `${currentAct.startTime} ~ ${currentAct.endTime}`;
       } else if (currentAct.endTime) {
@@ -531,8 +373,8 @@
       } else {
         timeText += `進行中（無特定截止限制）`;
       }
-      timeInfo.innerText = timeText;
-      timeInfo.style.display = 'inline-block';
+      timeInfo.innerHTML = `<i class="fa-regular fa-clock"></i><span>${escapeHtml(timeText)}</span>`;
+      timeInfo.style.display = 'inline-flex';
 
       if (currentAct.notice) {
         noticeBox.innerHTML = parseNoticeFormat(currentAct.notice);
@@ -567,7 +409,7 @@
         return;
       }
 
-      statusDiv.style.color = '#2563eb';
+      statusDiv.className = 'text-xs font-bold text-blue-600';
       statusDiv.innerText = `⏳ 查詢「${clubName}」資料中...`;
 
       try {
@@ -582,28 +424,28 @@
           document.getElementById('studentList').innerHTML = '';
           if (res.students && res.students.length > 0) {
             res.students.forEach(s => addStudentCard(s));
-            statusDiv.style.color = '#10b981';
+            statusDiv.className = 'text-xs font-bold text-emerald-600';
             statusDiv.innerText = `✅ 共 ${res.students.length} 位。`;
           } else {
             addStudentCard();
-            statusDiv.style.color = '#64748b';
+            statusDiv.className = 'text-xs font-bold text-slate-500';
             statusDiv.innerText = `📝 目前尚無資料。`;
           }
         }
       } catch (err) {
-        statusDiv.style.color = '#ef4444';
+        statusDiv.className = 'text-xs font-bold text-rose-600';
         statusDiv.innerText = '連線錯誤：' + err.message;
       }
     });
 
     document.getElementById('leaveForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      
+
       const submitBtn = document.getElementById('submitBtn');
       const msgDiv = document.getElementById('msg');
       const statusDiv = document.getElementById('clubStatus');
       const clubName = document.getElementById('clubSelect').value;
-      
+
       const studentCards = document.querySelectorAll('.student-card');
       const students = [];
       let missingPeriod = false;
@@ -625,13 +467,13 @@
       });
 
       if (missingPeriod) {
-        msgDiv.style.color = '#ef4444';
+        msgDiv.className = 'text-center text-sm font-bold text-rose-600 min-h-[1.25rem]';
         msgDiv.innerText = '請確保每位學生至少勾選了一個公假時段！';
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.innerText = '資料更新中...';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>資料更新中...</span>';
       msgDiv.innerText = '';
 
       try {
@@ -644,24 +486,25 @@
         });
 
         if (res.success) {
-          msgDiv.style.color = '#10b981';
+          msgDiv.className = 'text-center text-sm font-bold text-emerald-600 min-h-[1.25rem]';
           msgDiv.innerText = `✅ 登記成功！共 ${res.count} 位。`;
-          statusDiv.style.color = '#10b981';
+          statusDiv.className = 'text-xs font-bold text-emerald-600';
           statusDiv.innerText = `✅ 共 ${res.count} 位。`;
         } else {
-          msgDiv.style.color = '#ef4444';
+          msgDiv.className = 'text-center text-sm font-bold text-rose-600 min-h-[1.25rem]';
           msgDiv.innerText = '❌ ' + res.message;
         }
       } catch (err) {
-        msgDiv.style.color = '#ef4444';
+        msgDiv.className = 'text-center text-sm font-bold text-rose-600 min-h-[1.25rem]';
         msgDiv.innerText = '連線錯誤：' + err.message;
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = '確認送出';
+        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>確認送出</span>';
       }
     });
 
     document.getElementById('addStudentBtn').addEventListener('click', () => addStudentCard());
   </script>
+  <script src="../terms/consent-gate.js"></script>
 </body>
 </html>

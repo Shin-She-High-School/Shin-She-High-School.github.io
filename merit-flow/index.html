@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,8 +21,8 @@
       }
     }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
   <style>
 * {
   box-sizing: border-box;
@@ -273,6 +273,81 @@ html, body {
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800 font-sans flex flex-col">
+  <div id="authWorkspace" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto print:hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);">
+    <div id="authCard" class="w-full max-w-[390px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5">
+      <div>
+        <div class="flex justify-center mb-4">
+          <div class="p-3 bg-white rounded-2xl shadow-md border border-slate-100">
+            <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-16 w-16 object-contain">
+          </div>
+        </div>
+        <h2 class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">系統登入</h2>
+        <p class="text-xs text-center text-slate-500 font-bold">學生獎懲建議系統</p>
+      </div>
+      <div class="space-y-3">
+        <button type="button" id="googleLoginBtn" onclick="handleGoogleLogin()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-400 font-black py-3.5 px-4 rounded-2xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-center gap-2.5 cursor-pointer">
+          <i class="fa-brands fa-google text-base text-rose-500"></i>
+          <span>使用學校 Google 帳號登入</span>
+        </button>
+        <div id="googleLoginRetryWrap" class="hidden text-center">
+          <button type="button" onclick="retryGoogleLogin()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right text-[11px]"></i>
+            <span>重新嘗試</span>
+          </button>
+        </div>
+      </div>
+      <div class="mt-6 border-t border-slate-100 pt-4 text-center space-y-1.5">
+        <div class="text-[11px] text-slate-400 font-semibold tracking-wide">© 臺中市立新社高級中學 學務處 ＆ 開發團隊 版權所有</div>
+        <div class="text-[11px] text-slate-400">登入即表示同意 <a href="../terms/" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-bold">服務條款與隱私安全政策</a></div>
+      </div>
+    </div>
+
+    <div id="adminAuthCard" class="hidden w-full max-w-[390px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5">
+      <div>
+        <div class="flex justify-center mb-4">
+          <div class="p-3 bg-white rounded-2xl shadow-md border border-slate-100">
+            <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-16 w-16 object-contain">
+          </div>
+        </div>
+        <h2 class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">系統登入</h2>
+        <p class="text-xs text-center text-slate-500 font-bold">學生獎懲建議系統</p>
+      </div>
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">管理員帳號</label>
+          <div class="flex rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 overflow-hidden shadow-sm bg-white">
+            <span class="bg-slate-50 text-slate-400 text-xs flex items-center px-3 border-r border-slate-200"><i class="fa-solid fa-user-gear"></i></span>
+            <input type="text" id="adminAccountInput" placeholder="請輸入管理員帳號" required autocomplete="username" class="w-full px-3 py-2.5 text-sm outline-none font-mono font-bold text-slate-800">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">管理員密碼</label>
+          <div class="relative flex rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 overflow-hidden shadow-sm bg-white">
+            <span class="bg-slate-50 text-slate-400 text-xs flex items-center px-3 border-r border-slate-200"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" id="adminPasswordInput" placeholder="請輸入管理員密碼" autocomplete="current-password" class="w-full px-3 py-2.5 text-sm outline-none font-mono text-slate-800">
+            <button type="button" onclick="toggleAdminLoginPasswordVisibility()" class="px-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" title="切換顯示密碼">
+              <i id="adminPasswordEye" class="fa-solid fa-eye text-xs"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="adminLoginBtn" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+          <span>登入管理後台</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+      <div class="text-center">
+        <button type="button" onclick="exitAdminLoginView()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">
+          ← 返回教職員 Google 登入
+        </button>
+      </div>
+      <div class="border-t border-slate-100 pt-4 text-center space-y-1.5">
+        <div class="text-[11px] text-slate-400 font-semibold tracking-wide">© 臺中市立新社高級中學 學務處 ＆ 開發團隊 版權所有</div>
+        <div class="text-[11px] text-slate-400">登入即表示同意 <a href="../terms/" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-bold">服務條款與隱私安全政策</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appWorkspace" class="hidden min-h-screen flex-col flex-1 print:hidden">
   <header class="bg-slate-900 text-white shrink-0 py-3 px-4 sm:px-8 shadow-md sticky top-0 z-40 border-b border-slate-800 print:hidden">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3 min-w-0">
@@ -336,63 +411,6 @@ html, body {
   </div>
 
   <main class="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-6 flex-1 print:hidden">
-    <div id="authCard" class="max-w-md mx-auto my-8 bg-white p-7 sm:p-9 rounded-3xl shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600"></div>
-      <div class="text-center space-y-2">
-        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-16 h-16 object-contain mx-auto drop-shadow-md">
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">系統登入</h2>
-      </div>
-      <div class="space-y-3">
-        <button type="button" id="googleLoginBtn" onclick="handleGoogleLogin()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-400 font-black py-3.5 px-4 rounded-2xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-center gap-2.5 cursor-pointer">
-          <i class="fa-brands fa-google text-base text-rose-500"></i>
-          <span>使用學校 Google 帳號登入</span>
-        </button>
-        <div id="googleLoginRetryWrap" class="hidden text-center">
-          <button type="button" onclick="retryGoogleLogin()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
-            <i class="fa-solid fa-rotate-right text-[11px]"></i>
-            <span>重新嘗試</span>
-          </button>
-        </div>
-        <div class="text-center text-[11px] font-bold text-slate-400 font-mono">@sshs.tc.edu.tw</div>
-      </div>
-    </div>
-
-    <div id="adminAuthCard" class="hidden max-w-md mx-auto my-8 bg-white p-7 sm:p-9 rounded-3xl shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800"></div>
-      <div class="text-center space-y-2">
-        <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-16 h-16 object-contain mx-auto drop-shadow-md">
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">系統管理員登入</h2>
-      </div>
-      <form id="adminLoginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">管理員帳號</label>
-          <div class="flex rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 overflow-hidden shadow-sm bg-white">
-            <span class="bg-slate-50 text-slate-400 text-xs flex items-center px-3 border-r border-slate-200"><i class="fa-solid fa-user-gear"></i></span>
-            <input type="text" id="adminAccountInput" placeholder="請輸入管理員帳號" required autocomplete="username" class="w-full px-3 py-2.5 text-sm outline-none font-mono font-bold text-slate-800">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">管理員密碼</label>
-          <div class="relative flex rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 overflow-hidden shadow-sm bg-white">
-            <span class="bg-slate-50 text-slate-400 text-xs flex items-center px-3 border-r border-slate-200"><i class="fa-solid fa-lock"></i></span>
-            <input type="password" id="adminPasswordInput" placeholder="請輸入管理員密碼" autocomplete="current-password" class="w-full px-3 py-2.5 text-sm outline-none font-mono text-slate-800">
-            <button type="button" onclick="toggleAdminLoginPasswordVisibility()" class="px-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer" title="切換顯示密碼">
-              <i id="adminPasswordEye" class="fa-solid fa-eye text-xs"></i>
-            </button>
-          </div>
-        </div>
-        <button type="submit" id="adminLoginBtn" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
-          <span>登入管理後台</span>
-          <i class="fa-solid fa-arrow-right text-xs"></i>
-        </button>
-      </form>
-      <div class="pt-2 border-t border-slate-100 text-center">
-        <button type="button" onclick="exitAdminLoginView()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">
-          ← 返回教職員 Google 登入
-        </button>
-      </div>
-    </div>
-
     <div id="tabContentMenu" class="tab-pane hidden space-y-5">
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-5 sm:p-6 shadow-xl border border-indigo-900/40">
         <div class="absolute -right-16 -top-16 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -944,12 +962,15 @@ html, body {
     </div>
   </main>
 
-  <footer class="bg-slate-900 text-slate-400 py-4 text-center text-xs border-t border-slate-800 print:hidden mt-auto">
-    <div class="flex items-center justify-center gap-2 font-medium">
+  <footer class="bg-slate-900 text-slate-400 py-4 px-4 text-center text-xs border-t border-slate-800 print:hidden mt-auto">
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium">
       <img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="w-4 h-4 object-contain opacity-80">
       <span>© 臺中市立新社高級中學 學務處 ＆ 開發團隊 版權所有</span>
+      <span class="text-slate-600 hidden sm:inline">｜</span>
+      <a href="../terms/" target="_blank" rel="noopener" class="text-slate-300 hover:text-white underline underline-offset-2 transition">服務條款與隱私安全政策</a>
     </div>
   </footer>
+  </div>
 
   <div id="appDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 print:hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
@@ -2226,6 +2247,16 @@ function showAuth() {
   document.getElementById('btnRolePreview')?.classList.add('hidden');
   document.getElementById('rolePreviewModal')?.classList.add('hidden');
   const showAdmin = isAdminLoginHash();
+  const authWs = document.getElementById('authWorkspace');
+  const appWs = document.getElementById('appWorkspace');
+  if (authWs) {
+    authWs.classList.remove('hidden');
+    authWs.classList.add('flex');
+  }
+  if (appWs) {
+    appWs.classList.add('hidden');
+    appWs.classList.remove('flex');
+  }
   document.getElementById('authCard')?.classList.toggle('hidden', showAdmin);
   document.getElementById('adminAuthCard')?.classList.toggle('hidden', !showAdmin);
   document.getElementById('userSection')?.classList.add('hidden');
@@ -2482,6 +2513,16 @@ function exitRolePreview() {
 }
 
 function renderDashboard() {
+  const authWs = document.getElementById('authWorkspace');
+  const appWs = document.getElementById('appWorkspace');
+  if (authWs) {
+    authWs.classList.add('hidden');
+    authWs.classList.remove('flex');
+  }
+  if (appWs) {
+    appWs.classList.remove('hidden');
+    appWs.classList.add('flex');
+  }
   document.getElementById('authCard')?.classList.add('hidden');
   document.getElementById('adminAuthCard')?.classList.add('hidden');
   document.getElementById('userSection')?.classList.remove('hidden');
@@ -7252,85 +7293,6 @@ const ADMIN_TAB_NAMES = {
   course_assignments: '配課名冊'
 };
 
-const DEFAULT_1151_STAFFS = [
-  ['principallin', '林怡君', 'principallin@sshs.tc.edu.tw'], ['t269', '陳聰儀', 't269@sshs.tc.edu.tw'], ['s047', '鄭瓊慧', 's047@sshs.tc.edu.tw'],
-  ['r1176', '林溫惠', 'r1176@sshs.tc.edu.tw'], ['t040', '郭茗榮', 't040@sshs.tc.edu.tw'], ['t285', '謝岱樺', 't285@sshs.tc.edu.tw'],
-  ['s036', '姚德輝', 's036@sshs.tc.edu.tw'], ['st001', '蔡采言', 'st001@sshs.tc.edu.tw'], ['t035', '李盈蓁', 't035@sshs.tc.edu.tw'],
-  ['t283', '吳宜珊', 't283@sshs.tc.edu.tw'], ['s008', '王文革', 's008@sshs.tc.edu.tw'], ['st002', '廖建凱', 'st002@sshs.tc.edu.tw'],
-  ['t078', '林伯翰', 't078@sshs.tc.edu.tw'], ['t017', '林均頤', 't017@sshs.tc.edu.tw'], ['t202', '陳怡萱', 't202@sshs.tc.edu.tw'],
-  ['t010', '吳文欽', 't010@sshs.tc.edu.tw'], ['t265', '王景濬', 't265@sshs.tc.edu.tw'], ['t093', '黃美評', 't093@sshs.tc.edu.tw'],
-  ['t020', '董文章', 't020@sshs.tc.edu.tw'], ['t242', '王金龍', 't242@sshs.tc.edu.tw'], ['t216', '鍾玉玲', 't216@sshs.tc.edu.tw'],
-  ['t201', '陳富貴', 't201@sshs.tc.edu.tw'], ['t266', '葉俊賢', 't266@sshs.tc.edu.tw'], ['t246', '陳良昇', 't246@sshs.tc.edu.tw'],
-  ['t050', '陳怡妏', 't050@sshs.tc.edu.tw'], ['t256', '林庭聿', 't256@sshs.tc.edu.tw'], ['s038', '徐沛妤', 's038@sshs.tc.edu.tw'],
-  ['t284', '陳佶彣', 't284@sshs.tc.edu.tw'], ['r035', '林琦芳', 'r035@sshs.tc.edu.tw'], ['t075', '張雅筑', 't075@sshs.tc.edu.tw'],
-  ['t009', '曾慧怡', 't009@sshs.tc.edu.tw'], ['2017r001', '陳家欽', '2017r001@sshs.tc.edu.tw'], ['s005', '鄭淑如', 's005@sshs.tc.edu.tw'],
-  ['t215', '謝森騰', 't215@sshs.tc.edu.tw'], ['t058', '凃佩瑜', 't058@sshs.tc.edu.tw'], ['s034', '江珮慈', 's034@sshs.tc.edu.tw'],
-  ['t025', '李逸華', 't025@sshs.tc.edu.tw'], ['t282', '邱鈺智', 't282@sshs.tc.edu.tw'], ['t103', '戴彩雲', 't103@sshs.tc.edu.tw'],
-  ['t004', '徐岳文', 't004@sshs.tc.edu.tw'], ['t280', '徐珞芸', 't280@sshs.tc.edu.tw'], ['t259', '田宜加', 't259@sshs.tc.edu.tw'],
-  ['t277', '柳冠賢', 't277@sshs.tc.edu.tw'], ['t018', '陳櫻桑', 't018@sshs.tc.edu.tw'], ['t102', '張碧珠', 't102@sshs.tc.edu.tw'],
-  ['t292', '賴宥吉', 't292@sshs.tc.edu.tw'], ['2017r012', '施博文', '2017r012@sshs.tc.edu.tw'], ['t119', '李明潔', 't119@sshs.tc.edu.tw'],
-  ['t300', '林佑儒', 't300@sshs.tc.edu.tw'], ['t053', '宋依頻', 't053@sshs.tc.edu.tw'], ['s001', '江啟明', 's001@sshs.tc.edu.tw'],
-  ['t286', '王心怡', 't286@sshs.tc.edu.tw'], ['t247', '廖恩羽', 't247@sshs.tc.edu.tw'], ['s009', '賴怡君', 's009@sshs.tc.edu.tw'],
-  ['t204', '羅翊甄', 't204@sshs.tc.edu.tw'], ['t235', '朱宛茹', 't235@sshs.tc.edu.tw'], ['s017', '賴郁琪', 's017@sshs.tc.edu.tw'],
-  ['t278', '鍾佩倫', 't278@sshs.tc.edu.tw'], ['t014', '陳明秀', 't014@sshs.tc.edu.tw'], ['s051', '楊麗寛', 's051@sshs.tc.edu.tw'],
-  ['p005', '劉姸綾', 'p005@sshs.tc.edu.tw'], ['2019r03', '林昱彤', '2019r03@sshs.tc.edu.tw'], ['2014r015', '李麗絲', '2014r015@sshs.tc.edu.tw'],
-  ['t213', '汪築宜', 't213@sshs.tc.edu.tw'], ['t257', '鄭安婷', 't257@sshs.tc.edu.tw'], ['s030', '朱惠君', 's030@sshs.tc.edu.tw'],
-  ['t288', '張肇育', 't288@sshs.tc.edu.tw'], ['t221', '吳芳諭', 't221@sshs.tc.edu.tw'], ['s002', '劉佳霙', 's002@sshs.tc.edu.tw'],
-  ['t234', '陳宜蓁', 't234@sshs.tc.edu.tw'], ['t039', '莊靜茹', 't039@sshs.tc.edu.tw'], ['s022', '廖珮妤', 's022@sshs.tc.edu.tw'],
-  ['t248', '何美慶', 't248@sshs.tc.edu.tw'], ['t252', '劉信宏', 't252@sshs.tc.edu.tw'], ['s023', '古俊釗', 's023@sshs.tc.edu.tw'],
-  ['2018r016', '劉韋志', '2018r016@sshs.tc.edu.tw'], ['t099', '林浩江', 't099@sshs.tc.edu.tw'], ['s018', '陳威豪', 's018@sshs.tc.edu.tw'],
-  ['t051', '范美娜', 't051@sshs.tc.edu.tw'], ['t239', '李嘉妮', 't239@sshs.tc.edu.tw'], ['s031', '蘇志明', 's031@sshs.tc.edu.tw'],
-  ['t052', '詹敬強', 't052@sshs.tc.edu.tw'], ['t272', '簡群恩', 't272@sshs.tc.edu.tw'], ['r1020', '王慧卿', 'r1020@sshs.tc.edu.tw'],
-  ['t271', '周奕廷', 't271@sshs.tc.edu.tw'], ['t008', '曾晏祝', 't008@sshs.tc.edu.tw'], ['s042', '張雯慈', 's042@sshs.tc.edu.tw'],
-  ['t264', '黃盈潔', 't264@sshs.tc.edu.tw'], ['t042', '許恩綝', 't042@sshs.tc.edu.tw'], ['s046', '林人傑', 's046@sshs.tc.edu.tw'],
-  ['t011', '吳盈昇', 't011@sshs.tc.edu.tw'], ['t036', '吳淑萍', 't036@sshs.tc.edu.tw'], ['2019r08', '曾意航', '2019r08@sshs.tc.edu.tw'],
-  ['t022', '蔡佳伶', 't022@sshs.tc.edu.tw'], ['t080', '張雅華', 't080@sshs.tc.edu.tw'], ['r1184', '徐溫雅', 'r1184@sshs.tc.edu.tw'],
-  ['t091', '周筱瑄', 't091@sshs.tc.edu.tw'], ['t027', '吳麗靜', 't027@sshs.tc.edu.tw'], ['r0901', '吳兆蕙', 'r0901@sshs.tc.edu.tw'],
-  ['t030', '俞若婷', 't030@sshs.tc.edu.tw'], ['t082', '張培珍', 't082@sshs.tc.edu.tw'], ['s029', '劉漢宗', 's029@sshs.tc.edu.tw'],
-  ['t013', '王薈喬', 't013@sshs.tc.edu.tw'], ['t079', '蘇幼芳', 't079@sshs.tc.edu.tw'], ['r1170', '翁增宇', 'r1170@sshs.tc.edu.tw'],
-  ['t219', '賴宇信', 't219@sshs.tc.edu.tw'], ['t275', '劉夙澧', 't275@sshs.tc.edu.tw'], ['t206', '湯佩儒', 't206@sshs.tc.edu.tw'],
-  ['t220', '康玉琳', 't220@sshs.tc.edu.tw'], ['r1172', '李榕津', 'r1172@sshs.tc.edu.tw'], ['t210', '蔡衣婷', 't210@sshs.tc.edu.tw'],
-  ['t229', '施晶晶', 't229@sshs.tc.edu.tw'], ['r1117', 'ANDREW', 'r1117@sshs.tc.edu.tw'], ['t016', '洪銘蔚', 't016@sshs.tc.edu.tw'],
-  ['t029', '韓正琪', 't029@sshs.tc.edu.tw'], ['t087', '詹婉容', 't087@sshs.tc.edu.tw'], ['p002', '張欣蓓', 'p002@sshs.tc.edu.tw'],
-  ['2013r007', '張茵婷', '2013r007@sshs.tc.edu.tw'], ['t115', '賈淑芬', 't115@sshs.tc.edu.tw'], ['t048', '劉俐君', 't048@sshs.tc.edu.tw'],
-  ['r1106', '蔡欣怡', 'r1106@sshs.tc.edu.tw'], ['t033', '王雅筑', 't033@sshs.tc.edu.tw'], ['t060', '謝翠瑜', 't060@sshs.tc.edu.tw'],
-  ['2019r01', '張鈺芳', '2019r01@sshs.tc.edu.tw'], ['t045', '洪瑞美', 't045@sshs.tc.edu.tw'], ['t067', '廖雅慧', 't067@sshs.tc.edu.tw'],
-  ['r1131', '陳仲軒', 'r1131@sshs.tc.edu.tw'], ['t092', '黃春偵', 't092@sshs.tc.edu.tw'], ['t065', '劉怡青', 't065@sshs.tc.edu.tw'],
-  ['r1014', '陳慧如', 'r1014@sshs.tc.edu.tw'], ['t031', '李奇霖', 't031@sshs.tc.edu.tw'], ['t085', '劉俊合', 't085@sshs.tc.edu.tw'],
-  ['s033', '沈冠伶', 's033@sshs.tc.edu.tw'], ['t019', '黃文貞', 't019@sshs.tc.edu.tw'], ['t260', '盧惠君', 't260@sshs.tc.edu.tw'],
-  ['2016r009', '張家豪', '2016r009@sshs.tc.edu.tw'], ['t230', '江政泉', 't230@sshs.tc.edu.tw'], ['t298', '黃小柚', 't298@sshs.tc.edu.tw'],
-  ['2016r004', '黃伊蕾', '2016r004@sshs.tc.edu.tw'], ['t273', '卓芳廷', 't273@sshs.tc.edu.tw'], ['t294', '姚蘭香', 't294@sshs.tc.edu.tw'],
-  ['r1142', '林佩宜', 'r1142@sshs.tc.edu.tw'], ['t255', '王心怡', 't255@sshs.tc.edu.tw'], ['t296', '王琦緣', 't296@sshs.tc.edu.tw'],
-  ['r1138', '蘇彥郎', 'r1138@sshs.tc.edu.tw'], ['t274', '李璟業', 't274@sshs.tc.edu.tw'], ['t218', '蔡秉師', 't218@sshs.tc.edu.tw'],
-  ['r034', '張淑婷', 'r034@sshs.tc.edu.tw'], ['t212', '施郅芹', 't212@sshs.tc.edu.tw'], ['2016r008', '陳麗惠', '2016r008@sshs.tc.edu.tw'],
-  ['r1123', '游雅鈞', 'r1123@sshs.tc.edu.tw'], ['r1120', '李雅婷', 'r1120@sshs.tc.edu.tw'], ['2017r009', '劉翰文', '2017r009@sshs.tc.edu.tw'],
-  ['t015', '廖邦伶', 't015@sshs.tc.edu.tw'], ['r1119', '高邦傑', 'r1119@sshs.tc.edu.tw'], ['r1008', '郭璧輝', 'r1008@sshs.tc.edu.tw'],
-  ['2015r009', '簡雪如', '2015r009@sshs.tc.edu.tw'], ['t061', '許祐鵬', 't061@sshs.tc.edu.tw'], ['r1181', '呂張榕', 'r1181@sshs.tc.edu.tw'],
-  ['r1132', '賴顗文', 'r1132@sshs.tc.edu.tw'], ['t081', '譚茗文', 't081@sshs.tc.edu.tw'], ['r1178', '詹弘祥', 'r1178@sshs.tc.edu.tw'],
-  ['t113', '朱文詳', 't113@sshs.tc.edu.tw'], ['t290', '李嘉盈', 't290@sshs.tc.edu.tw'], ['r1146', '洪晟皓', 'r1146@sshs.tc.edu.tw'],
-  ['t241', '謝芳鈴', 't241@sshs.tc.edu.tw'], ['r013', '黃姿雯', 'r013@sshs.tc.edu.tw'], ['r1183', '林子鈞', 'r1183@sshs.tc.edu.tw'],
-  ['t262', '宋鎮宇', 't262@sshs.tc.edu.tw'], ['r1182', '蔡育儒', 'r1182@sshs.tc.edu.tw']
-];
-
-const DEFAULT_1151_TUTORS = [
-  ['101', '吳盈昇', 't011@sshs.tc.edu.tw'], ['102', '蔡佳伶', 't022@sshs.tc.edu.tw'], ['103', '周筱瑄', 't091@sshs.tc.edu.tw'],
-  ['104', '俞若婷', 't030@sshs.tc.edu.tw'], ['105', '王薈喬', 't013@sshs.tc.edu.tw'], ['201', '賴宇信', 't219@sshs.tc.edu.tw'],
-  ['202', '湯佩儒', 't206@sshs.tc.edu.tw'], ['203', '蔡衣婷', 't210@sshs.tc.edu.tw'], ['204', '洪銘蔚', 't016@sshs.tc.edu.tw'],
-  ['205', '詹婉容', 't087@sshs.tc.edu.tw'], ['206', '賈淑芬', 't115@sshs.tc.edu.tw'], ['301', '王雅筑', 't033@sshs.tc.edu.tw'],
-  ['302', '洪瑞美', 't045@sshs.tc.edu.tw'], ['303', '黃春偵', 't092@sshs.tc.edu.tw'], ['304', '李奇霖', 't031@sshs.tc.edu.tw'],
-  ['305', '黃文貞', 't019@sshs.tc.edu.tw'], ['306', '江政泉', 't230@sshs.tc.edu.tw'], ['401', '王心怡', 't255@sshs.tc.edu.tw'],
-  ['402', '李璟業', 't274@sshs.tc.edu.tw'], ['403', '施郅芹', 't212@sshs.tc.edu.tw'], ['404', '李雅婷', 'r1120@sshs.tc.edu.tw'],
-  ['405', '廖邦伶', 't015@sshs.tc.edu.tw'], ['406', '簡雪如', '2015r009@sshs.tc.edu.tw'], ['407', '賴顗文', 'r1132@sshs.tc.edu.tw'],
-  ['408', '朱文詳', 't113@sshs.tc.edu.tw'], ['409', '謝芳鈴', 't241@sshs.tc.edu.tw'], ['410', '宋鎮宇', 't262@sshs.tc.edu.tw'],
-  ['501', '陳聰儀', 't269@sshs.tc.edu.tw'], ['502', '謝岱樺', 't285@sshs.tc.edu.tw'], ['503', '吳宜珊', 't283@sshs.tc.edu.tw'],
-  ['504', '林均頤', 't017@sshs.tc.edu.tw'], ['505', '王景濬', 't265@sshs.tc.edu.tw'], ['506', '王金龍', 't242@sshs.tc.edu.tw'],
-  ['507', '葉俊賢', 't266@sshs.tc.edu.tw'], ['508', '林庭聿', 't256@sshs.tc.edu.tw'], ['509', '林琦芳', 'r035@sshs.tc.edu.tw'],
-  ['510', '陳家欽', '2017r001@sshs.tc.edu.tw'], ['601', '凃佩瑜', 't058@sshs.tc.edu.tw'], ['602', '邱鈺智', 't282@sshs.tc.edu.tw'],
-  ['603', '徐珞芸', 't280@sshs.tc.edu.tw'], ['604', '陳櫻桑', 't018@sshs.tc.edu.tw'], ['605', '施博文', '2017r012@sshs.tc.edu.tw'],
-  ['606', '宋依頻', 't053@sshs.tc.edu.tw'], ['607', '廖恩羽', 't247@sshs.tc.edu.tw'], ['608', '朱宛茹', 't235@sshs.tc.edu.tw'],
-  ['609', '陳明秀', 't014@sshs.tc.edu.tw'], ['610', '林昱彤', '2019r03@sshs.tc.edu.tw']
-];
-
 function extractStaffCode(raw) {
   const val = String(raw || '').trim().toLowerCase();
   if (!val) return '';
@@ -7465,9 +7427,6 @@ function buildTutorRecordFromPair(className, teacherName, semesterCode, explicit
     const matched = findStaffByEmailOrUniqueName('', teacher);
     if (matched) {
       resolvedEmail = matched.email || (matched.staff_no ? `${matched.staff_no}@sshs.tc.edu.tw` : null);
-    } else {
-      const defHit = DEFAULT_1151_TUTORS.find(([c, t]) => c === cls && t === teacher);
-      if (defHit && defHit[2]) resolvedEmail = defHit[2];
     }
   }
   return {
@@ -7481,16 +7440,12 @@ function buildTutorRecordFromPair(className, teacherName, semesterCode, explicit
 
 function onAdminTutorTeacherInput() {
   const teacher = document.getElementById('field_tu_teacher')?.value.trim() || '';
-  const cls = document.getElementById('field_tu_cls')?.value.trim().replace(/班$/, '') || '';
   const emailEl = document.getElementById('field_tu_email');
   if (!emailEl || !teacher) return;
   const matched = findStaffByEmailOrUniqueName('', teacher);
   if (matched) {
     emailEl.value = matched.staff_no || extractStaffCode(matched.email);
-    return;
   }
-  const defHit = DEFAULT_1151_TUTORS.find(([c, t]) => (!cls || c === cls) && t === teacher);
-  if (defHit && defHit[2]) emailEl.value = extractStaffCode(defHit[2]);
 }
 
 function isSignInSheet(sheet) {
@@ -7611,23 +7566,6 @@ function extractTutorsFromSheetRows(rows, semesterCode) {
     map.set(cls.replace(/班$/, ''), buildTutorRecordFromPair(cls, teacher, String(r['學期代碼'] || semesterCode).trim(), explicitEmail));
   });
   return [...map.values()].sort((a, b) => a.class_name.localeCompare(b.class_name, 'zh-Hant', { numeric: true }));
-}
-
-async function seedDefault1151Tutors() {
-  if (!isSysAdmin()) return alert('權限不足！');
-  const acad = getAdminTargetAcademic();
-  const prevCnt = getTutorAssignments().length;
-  if (!confirm(`確定要匯入 115-1 學期全校 47 班預設導師名單嗎？\n（適用學期：${acad.semesterCode}，將自動對應教職員編號與 Email，不會影響既有配課名冊）`)) return;
-  try {
-    const rows = DEFAULT_1151_TUTORS.map(([cls, teacher, email]) => buildTutorRecordFromPair(cls, teacher, acad.semesterCode, email));
-    const res = await overwriteCourseSubset(true, rows);
-    await loadCourseAssignments();
-    renderAdminTable();
-    await logAdminAction('IMPORT_TAB', `單表覆蓋匯入「導師名單」（原 ${prevCnt} 筆 → ${res.count} 筆｜檔名：115-1預設導師名單）`);
-    alert(`✅ 已成功匯入 ${res.count} 班導師名單！`);
-  } catch (err) {
-    alert(`匯入失敗：${err.message}`);
-  }
 }
 
 function getAdminTargetAcademic() {
@@ -7909,10 +7847,7 @@ function renderAdminTable() {
       );
     }
     if (!list.length) {
-      const emptySeedBtn = tutorListAll.length === 0
-        ? `<div class="mt-3"><button type="button" onclick="seedDefault1151Tutors()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">📥 一鍵載入 115-1 學期全校 47 班導師名單</button></div>`
-        : '';
-      tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-xs text-slate-400"><div>${tutorListAll.length === 0 ? '目前尚未建立各班導師名單（可按上方「📥 匯入本表」上傳 Excel，或直接一鍵匯入 115-1 名單）' : '查無符合條件的導師資料'}</div>${emptySeedBtn}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-xs text-slate-400"><div>${tutorListAll.length === 0 ? '目前尚未建立各班導師名單（可按上方「📥 匯入本表」或「同步基礎資料」上傳 Excel）' : '查無符合條件的導師資料'}</div></td></tr>`;
       return;
     }
     tbody.innerHTML = list.map(ca => {
@@ -8598,14 +8533,14 @@ function downloadFullMasterExcel() {
   const tutorsList = getTutorAssignments();
   const tutorRows = tutorsList.length
     ? tutorsList.map(ca => ({ '班級': ca.class_name, '導師姓名': ca.teacher_name, '教職員編號': resolveCourseStaffCode(ca) }))
-    : DEFAULT_1151_TUTORS.map(([cls, name, email]) => ({ '班級': cls, '導師姓名': name, '教職員編號': extractStaffCode(email) }));
+    : [{ '班級': '401', '導師姓名': '王大明', '教職員編號': 't001' }];
   XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(tutorRows), '導師名單');
   const subjectCourses = getSubjectCourseAssignments();
   const courseRows = subjectCourses.length ? subjectCourses.map(ca => ({ '班級': ca.class_name, '學科名稱': ca.subject_name, '任課教師': ca.teacher_name })) : [{ '班級': '101', '學科名稱': '公民與社會', '任課教師': '王薈喬' }];
   XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(courseRows), '配課名冊');
   const staffRows = allStaffs.length
     ? allStaffs.map(st => ({ '教職員編號': st.staff_no || '', '姓名': st.name || '' }))
-    : DEFAULT_1151_STAFFS.map(([staffNo, name]) => ({ '教職員編號': staffNo, '姓名': name }));
+    : [{ '教職員編號': 't001', '姓名': '王大明' }];
   XLSX.utils.book_append_sheet(wb, createSafeJsonSheet(staffRows), '教師名冊');
   const rules = getSelectableRules();
   const ruleRows = rules.length ? rules.map(r => ({ '代碼': r.code, '巨耀代碼': r.legacy_code || '', '獎懲類別': r.level, '額度': r.points, '事由': r.description })) : [{ '代碼': '6-1', '巨耀代碼': '1001', '獎懲類別': '嘉獎', '額度': 1, '事由': '服裝儀容整潔' }];
@@ -9418,5 +9353,6 @@ bindMode1FormEvent();
 bindAdminFormEvent();
 initApp();
   </script>
+  <script src="../terms/consent-gate.js"></script>
 </body>
 </html>
