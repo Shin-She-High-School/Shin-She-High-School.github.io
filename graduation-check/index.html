@@ -898,9 +898,6 @@ html, body {
 									<label class="flex items-center gap-2 p-1.5 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700">
 										<input type="checkbox" value="counselor" class="ms-opt-role text-indigo-600 focus:ring-indigo-500 rounded" onchange="handleMSOpt('role')"> 💜 輔導教師
 									</label>
-									<label class="flex items-center gap-2 p-1.5 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700">
-										<input type="checkbox" value="admin" class="ms-opt-role text-indigo-600 focus:ring-indigo-500 rounded" onchange="handleMSOpt('role')"> 👑 管理員
-									</label>
 								</div>
 							</div>
 							<div class="relative flex-1 min-w-[130px]" id="ms-wrap-year">
@@ -1421,16 +1418,16 @@ html, body {
 				<label id="profAccountLabel">帳號</label>
 				<input type="text" id="profAccount" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;">
 			</div>
-			<div class="input-group">
-				<label id="profEmailLabel">Email（學校信箱）</label>
+			<div id="profEmailGroup" class="input-group">
+				<label id="profEmailLabel">Email</label>
 				<input type="email" id="profEmail" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b; font-family: monospace;">
 			</div>
 			<div class="input-group">
 				<label>姓名</label>
 				<input type="text" id="profName" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;">
 			</div>
-			<div class="input-group"><label id="profYearLabel">入學年</label><select id="profEntryYear" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;"></select></div>
-			<div class="input-group"><label id="profDeptLabel">科別-班級</label><select id="profEntryDept" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;"></select></div>
+			<div id="profEntryYearGroup" class="input-group"><label id="profYearLabel">入學年</label><select id="profEntryYear" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;"></select></div>
+			<div id="profEntryDeptGroup" class="input-group"><label id="profDeptLabel">科別-班級</label><select id="profEntryDept" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;"></select></div>
 			<div id="profStudentTutorArea" class="input-group">
 				<label id="profTutorLabel">導師 (系統自動對應)</label>
 				<input type="text" id="profTutor" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;">
@@ -1747,6 +1744,13 @@ const INITIAL_OAUTH_CALLBACK = (() => {
 	const h = window.location.hash || '';
 	return sp.has('code') || h.includes('access_token=') || h.includes('refresh_token=');
 })();
+const INITIAL_OAUTH_ERROR = (() => {
+	const sp = new URLSearchParams(window.location.search || '');
+	const hp = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+	const err = sp.get('error') || hp.get('error') || '';
+	const desc = sp.get('error_description') || hp.get('error_description') || '';
+	return err ? { error: err, description: desc } : null;
+})();
 let dbClient = null;
 window.ensureDbClient = function() {
 	if (dbClient) return dbClient;
@@ -1992,6 +1996,33 @@ window.addEventListener('beforeunload', function(e) {
 		e.returnValue = '';
 	}
 });
+window.getDeptClassOrder = function(dept) {
+	const d = String(dept || '').trim();
+	if (!d || d === '未設定') return 9999;
+	const match = d.match(/[-－](\d+)\s*$/);
+	if (match) return parseInt(match[1], 10);
+	const idx = (typeof CurriculumService !== 'undefined' && Array.isArray(CurriculumService.departments))
+		? CurriculumService.departments.indexOf(d)
+		: -1;
+	return idx !== -1 ? 1000 + idx : 9998;
+};
+window.compareDeptName = function(deptA, deptB) {
+	const ordA = window.getDeptClassOrder(deptA);
+	const ordB = window.getDeptClassOrder(deptB);
+	if (ordA !== ordB) return ordA - ordB;
+	return String(deptA || '').trim().localeCompare(String(deptB || '').trim(), 'zh-Hant', { numeric: true });
+};
+window.compareYearAndDept = function(yearA, deptA, yearB, deptB) {
+	const rawYA = String(yearA || '').trim();
+	const rawYB = String(yearB || '').trim();
+	const unsetA = !rawYA || rawYA === '未設定';
+	const unsetB = !rawYB || rawYB === '未設定';
+	if (unsetA !== unsetB) return unsetA ? 1 : -1;
+	if (!unsetA && rawYA !== rawYB) {
+		return rawYA.localeCompare(rawYB, 'zh-Hant', { numeric: true });
+	}
+	return window.compareDeptName(deptA, deptB);
+};
 const CurriculumService = {
 	years: ["113", "114", "115"],
 	departments: [
@@ -2039,6 +2070,7 @@ const CurriculumService = {
 				}
 			}
 		});
+		this.departments.sort(window.compareDeptName);
 	},
 	getCurriculum(year, dept) {
 		return this.data[`${year}_${dept}`] || [];
@@ -2720,8 +2752,9 @@ window.handleGoogleLogin = async function(roleType = 'student') {
 	} catch (err) {
 		sessionStorage.removeItem('gradAdminGoogleLoginIntent');
 		sessionStorage.removeItem('gradPendingLoginAudit');
-		showMsg(`Google 登入目前無法啟動：${translateError(err.message)}`, 'error', { skipAudit: true });
 		resetGoogleLoginBtnUI();
+		const errMsg = `Google 登入目前無法啟動：${translateError(err.message)}`;
+		setTimeout(() => alert(errMsg), 50);
 	}
 };
 window.retryGoogleLogin = function() {
@@ -2854,7 +2887,7 @@ window.submitGoogleOnboarding = async function() {
 				MISSING_FIELDS: '請完整填寫必填欄位！',
 				MISSING_CLASS: '請選擇入學年與科別班級！'
 			};
-			showMsg(reasonMap[res?.reason] || '建檔失敗，請再試一次或聯繫管理員！', 'error', { skipAudit: true });
+			alert(reasonMap[res?.reason] || '建檔失敗，請再試一次或聯繫管理員！');
 			return;
 		}
 		userDBRecord = res.profile;
@@ -2877,7 +2910,7 @@ window.submitGoogleOnboarding = async function() {
 		showMsg(res.bound_existing ? '已成功綁定既有帳號並保留原本學分紀錄！' : '註冊完成，歡迎使用畢業自我檢核系統！');
 	} catch (err) {
 		updateSyncStatusIndicator('offline');
-		showMsg(`建檔失敗：${translateError(err.message)}`, 'error', { skipAudit: true });
+		alert(`建檔失敗：${translateError(err.message)}`);
 	} finally {
 		if (btn) {
 			btn.disabled = false;
@@ -3035,17 +3068,34 @@ window.openProfile = function() {
 	const curData = userDBRecord || currentUser.user_metadata, role = curData.role || 'student';
 	const isAdmin = (role === 'admin');
 	const isNonAdminOAuth = !isAdmin && isGoogleOAuthUser(currentUser);
+	const isTutor = (role === 'teacher' && curData.entry_year && curData.entry_year !== '未設定' && curData.entry_dept && curData.entry_dept !== '未設定' && !String(curData.entry_dept).startsWith('['));
+	const hasClassFields = (role === 'student' || isTutor);
 	initDropdowns(isAdmin);
 	document.getElementById('profAccount').value = curData.student_id || '';
+	const profEmailGroup = document.getElementById('profEmailGroup');
+	if (profEmailGroup) profEmailGroup.style.display = isAdmin ? 'none' : 'block';
 	const profEmailEl = document.getElementById('profEmail');
 	if (profEmailEl) {
 		const resolvedEmail = (curData.email || '').trim().toLowerCase() || (isGoogleOAuthUser(currentUser) ? (currentUser.email || '').trim().toLowerCase() : '');
 		profEmailEl.value = resolvedEmail || '尚未綁定';
 	}
-	document.getElementById('profName').value = curData.full_name || '';
-	document.getElementById('profEntryYear').value = curData.entry_year || '未設定';
-	const isCounselorDept = String(curData.entry_dept || '').startsWith('[');
-	document.getElementById('profEntryDept').value = isCounselorDept ? '未設定' : (curData.entry_dept || '未設定');
+	const profNameEl = document.getElementById('profName');
+	if (profNameEl) {
+		profNameEl.value = curData.full_name || '';
+		profNameEl.disabled = !isAdmin;
+		profNameEl.style.background = isAdmin ? '#ffffff' : '#f1f5f9';
+		profNameEl.style.border = '1px solid #cbd5e1';
+		profNameEl.style.color = isAdmin ? '#0f172a' : '#64748b';
+	}
+	const profYearGroup = document.getElementById('profEntryYearGroup');
+	const profDeptGroup = document.getElementById('profEntryDeptGroup');
+	if (profYearGroup) profYearGroup.style.display = hasClassFields ? 'block' : 'none';
+	if (profDeptGroup) profDeptGroup.style.display = hasClassFields ? 'block' : 'none';
+	if (hasClassFields) {
+		document.getElementById('profEntryYear').value = curData.entry_year || '未設定';
+		const isCounselorDept = String(curData.entry_dept || '').startsWith('[');
+		document.getElementById('profEntryDept').value = isCounselorDept ? '未設定' : (curData.entry_dept || '未設定');
+	}
 	document.getElementById('profStudentTutorArea').style.display = role === 'student' ? 'block' : 'none';
 	if (role === 'student') document.getElementById('profTutor').value = curData.tutor || '未設定';
 	document.getElementById('profPassword').value = '';
@@ -3058,12 +3108,18 @@ window.openProfile = function() {
 	if (contactAdminWrap) contactAdminWrap.style.display = isAdmin ? 'none' : 'block';
 	if (pwdGroup) pwdGroup.style.display = isNonAdminOAuth ? 'none' : 'block';
 	if (saveBtnWrap) saveBtnWrap.style.display = isNonAdminOAuth ? 'none' : 'flex';
-	if (tipEl) tipEl.innerText = isAdmin ? '※ 您目前為系統管理員，可在此綁定 Google 帳號或更改管理員密碼。' : '※ 帳號資料有誤請洽管理員更正。';
+	if (tipEl) tipEl.innerText = isAdmin ? '※ 您目前為系統管理員，可在此修改姓名、綁定 Google 帳號或更改管理員密碼。' : '※ 帳號資料有誤請洽管理員更正。';
 	if (isAdmin) refreshProfAdminGoogleUI();
 	toggleUIModal(true, 'profileModal');
 };
 window.updateProfile = async function() {
-	const n = document.getElementById('profName').value, p = document.getElementById('profPassword').value, d = { data: { full_name: n } };
+	const newName = (document.getElementById('profName')?.value || '').trim();
+	const p = document.getElementById('profPassword')?.value || '';
+	if (!newName) {
+		showMsg("請輸入姓名！", "error", { skipAudit: true });
+		return;
+	}
+	const d = { data: { full_name: newName } };
 	if (p) {
 		if (p.length < 6) {
 			showMsg("密碼長度至少需 6 個字元！", "error");
@@ -3073,13 +3129,34 @@ window.updateProfile = async function() {
 	}
 	const client = ensureDbClient();
 	if (!client) return;
+	const curData = userDBRecord || currentUser.user_metadata;
+	const isAdmin = (curData?.role === 'admin');
+	const origName = String(curData?.full_name || '').trim();
+	const nameChanged = (newName !== origName);
+	if (!nameChanged && !p) {
+		showMsg("未偵測到需要更新的變更。");
+		toggleUIModal(false, 'profileModal');
+		return;
+	}
 	try {
-		const curData = userDBRecord || currentUser.user_metadata;
 		updateSyncStatusIndicator('saving');
-		await client.auth.updateUser(d);
+		if (isAdmin && nameChanged && userDBRecord?.id) {
+			const { error: dbErr } = await client.from('grad_checks').update({ full_name: newName }).eq('id', userDBRecord.id);
+			if (dbErr) throw dbErr;
+			userDBRecord.full_name = newName;
+			if (typeof renderUserStatusDisplay === 'function') renderUserStatusDisplay();
+		}
+		const { error: authErr } = await client.auth.updateUser(d);
+		if (authErr) throw authErr;
 		updateSyncStatusIndicator('success');
 		showMsg("個人資料已更新！");
-		logAuditRecord("更新個人資料", curData.student_id, curData.full_name, { passwordChanged: !!p });
+		const auditDetails = { passwordChanged: !!p };
+		if (nameChanged) {
+			auditDetails.nameChanged = true;
+			auditDetails.old_name = origName;
+			auditDetails.new_name = newName;
+		}
+		logAuditRecord("更新個人資料", curData.student_id, newName, auditDetails);
 		toggleUIModal(false, 'profileModal');
 	} catch (err) {
 		updateSyncStatusIndicator('offline'); showMsg(translateError(err.message), 'error');
@@ -3283,7 +3360,7 @@ window.applyFilters = function() {
 	const role = userDBRecord?.role || currentUser?.user_metadata?.role || 'student';
 	const myYear = userDBRecord?.entry_year || currentUser?.user_metadata?.entry_year || '未設定';
 	const myDept = userDBRecord?.entry_dept || currentUser?.user_metadata?.entry_dept || '未設定';
-	let filtered = [...adminListData];
+	let filtered = adminListData.filter(s => s.role !== 'admin');
 	if (role === 'teacher' && myYear !== '未設定' && myDept !== '未設定') {
 		filtered = filtered.filter(s => String(s.entry_year).trim() === String(myYear).trim() && String(s.entry_dept).trim() === String(myDept).trim() && s.role === 'student');
 	} else if (role === 'counselor') {
@@ -3303,7 +3380,6 @@ window.applyFilters = function() {
 	if (filterRoles.length > 0 && !filterRoles.includes('all')) {
 		filtered = filtered.filter(s => {
 			if (filterRoles.includes('student') && s.role === 'student') return true;
-			if (filterRoles.includes('admin') && s.role === 'admin') return true;
 			if (filterRoles.includes('counselor') && s.role === 'counselor') return true;
 			const isTutor = (s.role === 'teacher' && s.entry_year !== '未設定' && s.entry_dept !== '未設定');
 			if (filterRoles.includes('tutor') && isTutor) return true;
@@ -3326,22 +3402,11 @@ window.applyFilters = function() {
 		});
 	}
 	const roleOrder = { admin: 1, counselor: 2, teacher: 3, student: 4 };
-	const getDeptNumber = (dept) => {
-		if (!dept || dept === '未設定') return 999;
-		const match = String(dept).match(/-(\d+)$/);
-		if (match) return parseInt(match[1], 10);
-		const idx = CurriculumService.departments.indexOf(dept);
-		return idx !== -1 ? idx + 1 : 999;
-	};
 	filtered.sort((a, b) => {
 		const orderA = roleOrder[a.role] || 5, orderB = roleOrder[b.role] || 5;
 		if (orderA !== orderB) return orderA - orderB;
-		const yA = a.entry_year || '999';
-		const yB = b.entry_year || '999';
-		if (yA !== yB) return String(yA).localeCompare(String(yB), undefined, { numeric: true });
-		const deptNumA = getDeptNumber(a.entry_dept);
-		const deptNumB = getDeptNumber(b.entry_dept);
-		if (deptNumA !== deptNumB) return deptNumA - deptNumB;
+		const ydCmp = window.compareYearAndDept(a.entry_year, a.entry_dept, b.entry_year, b.entry_dept);
+		if (ydCmp !== 0) return ydCmp;
 		return (a.student_id || '').localeCompare(b.student_id || '', undefined, { numeric: true });
 	});
 	return filtered;
@@ -3467,11 +3532,11 @@ window.deleteStudentData = function(id, name) {
 		}
 	}, "確認刪除資料", "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)");
 };
-window.toggleAdminUserRoleFields = function(roleVal) {
+window.toggleAdminUserRoleFields = function(roleVal, currentTutor = '') {
 	const standardGroup = document.getElementById('editUserStandardClassGroup');
 	const yrLabel = document.getElementById('editUserEntryYearLabel');
 	const deptLabel = document.getElementById('editUserEntryDeptLabel');
-	if (roleVal === 'counselor') {
+	if (roleVal === 'counselor' || roleVal === 'admin') {
 		if (standardGroup) standardGroup.style.display = 'none';
 	} else {
 		if (standardGroup) standardGroup.style.display = 'block';
@@ -3483,7 +3548,7 @@ window.toggleAdminUserRoleFields = function(roleVal) {
 			if (deptLabel) deptLabel.innerText = "負責科別-班級 (導師需設定)";
 		}
 	}
-	toggleAdminTutorField(roleVal);
+	toggleAdminTutorField(roleVal, currentTutor);
 };
 window.openAdminUserEdit = function(index) {
 	const s = applyFilters()[index];
@@ -3507,7 +3572,7 @@ window.openAdminUserEdit = function(index) {
 		roleSelect.appendChild(opt);
 	}
 	roleSelect.value = s.role || 'student';
-	toggleAdminUserRoleFields(s.role || 'student');
+	toggleAdminUserRoleFields(s.role || 'student', s.tutor || '未設定');
 	toggleUIModal(true, 'adminUserModal');
 };
 window.toggleAdminTutorField = function(roleVal, currentTutor = '') {
@@ -3545,6 +3610,9 @@ window.saveAdminUserEdit = async function() {
 		year = '未設定';
 		dept = targetRecord?.entry_dept || '[]';
 		if (!String(dept).startsWith('[')) dept = '[]';
+	} else if (role === 'admin') {
+		year = '未設定';
+		dept = '未設定';
 	}
 	try {
 		updateSyncStatusIndicator('saving');
@@ -3692,7 +3760,7 @@ window.switchRosterSubTab = function(tabKey) {
 	});
 	const placeholderMap = {
 		students: '搜尋姓名、學號、信箱、班級...',
-		tutors: '搜尋導師姓名、編號、班級、科別...',
+		tutors: '搜尋導師姓名、編號、信箱、入學年、科別...',
 		staffs: '搜尋教職員編號、姓名、信箱...',
 		curriculums: '搜尋入學年度、科別、課綱代碼...'
 	};
@@ -3743,16 +3811,24 @@ window.loadRosterData = async function(force = false) {
 	try {
 		const [stuRes, staffRes, curRes] = await Promise.all([
 			client.from('grad_student_emails').select('student_id,email,class_name,seat_no,full_name,entry_year,entry_dept').order('class_name', { ascending: true }).order('seat_no', { ascending: true }).order('student_id', { ascending: true }).range(0, 4999),
-			client.from('grad_staff_emails').select('staff_no,email,full_name,is_tutor,class_name,entry_year,entry_dept').order('is_tutor', { ascending: false }).order('class_name', { ascending: true }).order('staff_no', { ascending: true }).range(0, 4999),
+			client.from('grad_staff_emails').select('staff_no,email,full_name,is_tutor,entry_year,entry_dept').order('is_tutor', { ascending: false }).order('entry_year', { ascending: true }).order('entry_dept', { ascending: true }).order('staff_no', { ascending: true }).range(0, 4999),
 			client.from('curriculums').select('curriculum_key,courses').order('curriculum_key', { ascending: true }).range(0, 999)
 		]);
 		const errMsgs = [];
 		if (stuRes.error) errMsgs.push(`學生名冊：${stuRes.error.message}`);
 		if (staffRes.error) errMsgs.push(`教職員名冊：${staffRes.error.message}`);
 		if (curRes.error) errMsgs.push(`課綱：${curRes.error.message}`);
-		rosterStudentsData = Array.isArray(stuRes.data) ? stuRes.data : [];
+		rosterStudentsData = (Array.isArray(stuRes.data) ? stuRes.data : []).sort((a, b) =>
+			window.compareYearAndDept(a.entry_year, a.entry_dept, b.entry_year, b.entry_dept) ||
+			((Number(a.seat_no ?? 9999)) - (Number(b.seat_no ?? 9999))) ||
+			String(a.student_id || '').localeCompare(String(b.student_id || ''), 'zh-Hant', { numeric: true })
+		);
 		rosterStaffsData = Array.isArray(staffRes.data) ? staffRes.data : [];
-		rosterCurriculumsData = Array.isArray(curRes.data) ? curRes.data : [];
+		rosterCurriculumsData = (Array.isArray(curRes.data) ? curRes.data : []).sort((a, b) => {
+			const pA = splitCurriculumKey(a.curriculum_key);
+			const pB = splitCurriculumKey(b.curriculum_key);
+			return window.compareYearAndDept(pA.year, pA.dept, pB.year, pB.dept);
+		});
 		if (!curRes.error && rosterCurriculumsData.length > 0) {
 			syncCurriculumServiceFromRoster();
 		}
@@ -3815,9 +3891,12 @@ window.renderRosterTable = function() {
 			</tr>
 		`).join('');
 	} else if (currentRosterSubTab === 'tutors') {
-		thead.innerHTML = `<tr><th class="p-3">導師班級</th><th class="p-3">導師姓名</th><th class="p-3 font-mono">教職員編號</th><th class="p-3">學校信箱</th><th class="p-3">入學年 / 科別</th><th class="p-3 text-right">操作</th></tr>`;
+		thead.innerHTML = `<tr><th class="p-3">入學年 / 科別</th><th class="p-3">導師姓名</th><th class="p-3 font-mono">教職員編號</th><th class="p-3">學校信箱</th><th class="p-3 text-right">操作</th></tr>`;
 		const allTutors = rosterStaffsData.filter(r => !!r.is_tutor)
-			.sort((a, b) => String(a.class_name || '').localeCompare(String(b.class_name || ''), 'zh-Hant', { numeric: true }));
+			.sort((a, b) =>
+				window.compareYearAndDept(a.entry_year, a.entry_dept, b.entry_year, b.entry_dept) ||
+				String(a.staff_no || '').localeCompare(String(b.staff_no || ''), 'zh-Hant', { numeric: true })
+			);
 		const totalCount = allTutors.length;
 		let list = allTutors;
 		if (filterVal) list = list.filter(r => String(r.entry_year || '').trim() === filterVal);
@@ -3826,22 +3905,21 @@ window.renderRosterTable = function() {
 				String(r.staff_no || '').toLowerCase().includes(searchKey) ||
 				String(r.full_name || '').toLowerCase().includes(searchKey) ||
 				String(r.email || '').toLowerCase().includes(searchKey) ||
-				String(r.class_name || '').toLowerCase().includes(searchKey) ||
+				String(r.entry_year || '').toLowerCase().includes(searchKey) ||
 				String(r.entry_dept || '').toLowerCase().includes(searchKey)
 			);
 		}
 		if (badge) badge.innerText = `顯示 ${list.length} / 共 ${totalCount} 筆`;
 		if (!list.length) {
-			tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs font-bold text-slate-400">查無符合條件的導師名單</td></tr>`;
+			tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs font-bold text-slate-400">查無符合條件的導師名單</td></tr>`;
 			return;
 		}
 		tbody.innerHTML = list.map(r => `
 			<tr class="hover:bg-slate-50 transition">
-				<td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(r.class_name || '-')}</td>
+				<td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(r.entry_year || '未設定')} / ${escapeHtml(r.entry_dept || '未設定')}</td>
 				<td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.full_name || '-')}</td>
 				<td class="p-3 font-mono font-bold text-blue-700 whitespace-nowrap">${escapeHtml(r.staff_no)}</td>
 				<td class="p-3 font-mono text-slate-700 text-xs whitespace-nowrap">${escapeHtml(r.email || '-')}</td>
-				<td class="p-3 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(r.entry_year || '未設定')} / ${escapeHtml(r.entry_dept || '未設定')}</td>
 				<td class="p-3 text-right space-x-1 whitespace-nowrap">
 					<button type="button" data-key="${escapeHtml(r.staff_no)}" onclick="openRosterEditModal(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-bold transition cursor-pointer">✏️ 編輯</button>
 					<button type="button" data-key="${escapeHtml(r.staff_no)}" onclick="deleteRosterEntry(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-bold transition cursor-pointer">🗑️ 解除導師</button>
@@ -3990,24 +4068,18 @@ window.openRosterEditModal = function(key, copyFromKey = null) {
 					<input type="text" id="rosterFieldName" value="${escapeHtml(row?.full_name || '')}" placeholder="選填（若已建檔會自動保留）" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
 				</div>
 			</div>
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-				<div>
-					<label class="block text-xs font-bold text-slate-700 mb-1">學校信箱</label>
-					<input type="email" id="rosterFieldEmail" value="${escapeHtml(row?.email || '')}" placeholder="留白自動帶入 編號@sshs.tc.edu.tw" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-				</div>
-				<div>
-					<label class="block text-xs font-bold text-slate-700 mb-1">導師班級 <span class="text-rose-500">*</span></label>
-					<input type="text" id="rosterFieldClass" value="${escapeHtml(row?.class_name || '')}" required placeholder="例如 401" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-				</div>
+			<div>
+				<label class="block text-xs font-bold text-slate-700 mb-1">學校信箱</label>
+				<input type="email" id="rosterFieldEmail" value="${escapeHtml(row?.email || '')}" placeholder="留白自動帶入 編號@sshs.tc.edu.tw" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500 bg-white">
 			</div>
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 				<div>
-					<label class="block text-xs font-bold text-slate-700 mb-1">入學年度</label>
-					<select id="rosterFieldYear" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${yearOpts}</select>
+					<label class="block text-xs font-bold text-slate-700 mb-1">入學年度 <span class="text-rose-500">*</span></label>
+					<select id="rosterFieldYear" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${yearOpts}</select>
 				</div>
 				<div>
-					<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級</label>
-					<select id="rosterFieldDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${deptOpts}</select>
+					<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級 <span class="text-rose-500">*</span></label>
+					<select id="rosterFieldDept" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${deptOpts}</select>
 				</div>
 			</div>
 		`;
@@ -4040,17 +4112,13 @@ window.openRosterEditModal = function(key, copyFromKey = null) {
 				<span>設為高中部班級導師（儲存後將移至「導師名單」分頁）</span>
 			</label>
 			<div id="rosterStaffTutorFields" class="${tutorChecked ? '' : 'hidden'} space-y-3 p-3 bg-indigo-50/50 border border-indigo-100 rounded-lg">
-				<div>
-					<label class="block text-xs font-bold text-slate-700 mb-1">導師班級</label>
-					<input type="text" id="rosterFieldClass" value="${escapeHtml(row?.class_name || '')}" placeholder="例如 401" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-				</div>
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<div>
-						<label class="block text-xs font-bold text-slate-700 mb-1">入學年度</label>
+						<label class="block text-xs font-bold text-slate-700 mb-1">入學年度 <span class="text-rose-500">*</span></label>
 						<select id="rosterFieldYear" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${yearOpts}</select>
 					</div>
 					<div>
-						<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級</label>
+						<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級 <span class="text-rose-500">*</span></label>
 						<select id="rosterFieldDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${deptOpts}</select>
 					</div>
 				</div>
@@ -4139,47 +4207,45 @@ window.saveRosterEntry = async function(event) {
 			const nameVal = (document.getElementById('rosterFieldName')?.value || '').trim() || existing?.full_name || '';
 			const rawEmail = (document.getElementById('rosterFieldEmail')?.value || '').trim().toLowerCase();
 			const emailVal = rawEmail || String(existing?.email || `${idVal.toLowerCase()}@sshs.tc.edu.tw`).toLowerCase();
-			const classVal = (document.getElementById('rosterFieldClass')?.value || '').trim();
-			const yearVal = document.getElementById('rosterFieldYear')?.value || existing?.entry_year || '未設定';
-			const deptVal = document.getElementById('rosterFieldDept')?.value || existing?.entry_dept || '未設定';
-			if (!idVal || !classVal) { updateSyncStatusIndicator('success'); showMsg('請填寫教職員編號與導師班級！', 'error'); return; }
+			const yearVal = document.getElementById('rosterFieldYear')?.value || '未設定';
+			const deptVal = document.getElementById('rosterFieldDept')?.value || '未設定';
+			if (!idVal) { updateSyncStatusIndicator('success'); showMsg('請填寫教職員編號！', 'error'); return; }
+			if (!yearVal || yearVal === '未設定' || !deptVal || deptVal === '未設定') { updateSyncStatusIndicator('success'); showMsg('請選擇入學年度與科別-班級！', 'error'); return; }
 			if (!isValidRosterEmail(emailVal)) { updateSyncStatusIndicator('success'); showMsg('請輸入正確的 Email 格式！', 'error'); return; }
 			const payload = {
 				staff_no: existing?.staff_no || idVal,
 				email: emailVal,
 				full_name: nameVal || null,
 				is_tutor: true,
-				class_name: classVal,
 				entry_year: yearVal,
 				entry_dept: deptVal
 			};
 			const { error } = await client.from('grad_staff_emails').upsert([payload], { onConflict: 'staff_no' });
 			if (error) throw error;
-			logAuditRecord('基礎資料庫維護', payload.staff_no, nameVal || payload.staff_no, { table: 'grad_staff_emails', action: editingRosterKey ? '編輯導師' : '新增導師', class_name: classVal, entry_year: yearVal, entry_dept: deptVal });
-			showMsg(`已成功儲存導師「${nameVal || payload.staff_no}（${classVal}）」！`);
+			logAuditRecord('基礎資料庫維護', payload.staff_no, nameVal || payload.staff_no, { table: 'grad_staff_emails', action: editingRosterKey ? '編輯導師' : '新增導師', entry_year: yearVal, entry_dept: deptVal });
+			showMsg(`已成功儲存導師「${nameVal || payload.staff_no}（${yearVal} / ${deptVal}）」！`);
 		} else if (tab === 'staffs') {
 			const idVal = (document.getElementById('rosterFieldId')?.value || '').trim();
 			const nameVal = (document.getElementById('rosterFieldName')?.value || '').trim();
 			const rawEmail = (document.getElementById('rosterFieldEmail')?.value || '').trim().toLowerCase();
 			const emailVal = rawEmail || (idVal ? `${idVal.toLowerCase()}@sshs.tc.edu.tw` : '');
 			const isTutor = !!document.getElementById('rosterFieldIsTutor')?.checked;
-			const classVal = isTutor ? (document.getElementById('rosterFieldClass')?.value || '').trim() : '';
 			const yearVal = isTutor ? (document.getElementById('rosterFieldYear')?.value || '未設定') : '未設定';
 			const deptVal = isTutor ? (document.getElementById('rosterFieldDept')?.value || '未設定') : '未設定';
 			if (!idVal) { updateSyncStatusIndicator('success'); showMsg('請填寫教職員編號！', 'error'); return; }
+			if (isTutor && (yearVal === '未設定' || deptVal === '未設定')) { updateSyncStatusIndicator('success'); showMsg('設為導師請選擇入學年度與科別-班級！', 'error'); return; }
 			if (!isValidRosterEmail(emailVal)) { updateSyncStatusIndicator('success'); showMsg('請輸入正確的 Email 格式！', 'error'); return; }
 			const payload = {
 				staff_no: idVal,
 				email: emailVal,
 				full_name: nameVal || null,
 				is_tutor: isTutor,
-				class_name: classVal || null,
 				entry_year: yearVal,
 				entry_dept: deptVal
 			};
 			const { error } = await client.from('grad_staff_emails').upsert([payload], { onConflict: 'staff_no' });
 			if (error) throw error;
-			logAuditRecord('基礎資料庫維護', idVal, nameVal || idVal, { table: 'grad_staff_emails', action: editingRosterKey ? '編輯' : '新增', email: emailVal, is_tutor: isTutor, class_name: classVal });
+			logAuditRecord('基礎資料庫維護', idVal, nameVal || idVal, { table: 'grad_staff_emails', action: editingRosterKey ? '編輯' : '新增', email: emailVal, is_tutor: isTutor, entry_year: yearVal, entry_dept: deptVal });
 			showMsg(`已成功儲存「${nameVal || idVal}」名冊資料${isTutor ? '（已移至「導師名單」）' : ''}！`);
 		} else if (tab === 'curriculums') {
 			const yearVal = (document.getElementById('rosterFieldYear')?.value || '').trim();
@@ -4226,7 +4292,7 @@ window.deleteRosterEntry = function(key) {
 			try {
 				updateSyncStatusIndicator('saving');
 				const { error } = await client.from('grad_staff_emails')
-					.update({ is_tutor: false, class_name: null, entry_year: '未設定', entry_dept: '未設定' })
+					.update({ is_tutor: false, entry_year: '未設定', entry_dept: '未設定' })
 					.eq('staff_no', pk);
 				if (error) throw error;
 				updateSyncStatusIndicator('success');
@@ -4327,9 +4393,10 @@ window.handleRosterImport = async function(event) {
 			const map = new Map();
 			rows.forEach(r => {
 				const staff_no = getCol(r, ['教職員編號', '編號', '帳號', 'staff_no', 'teacher_id']);
-				const class_name = getCol(r, ['導師班級', '班級', 'class_name']);
-				if (!staff_no || !class_name) { skipped++; return; }
 				const existing = existingStaffMap.get(staff_no.toLowerCase());
+				const entry_year = getCol(r, ['入學年度', '入學年', 'entry_year']) || existing?.entry_year || '未設定';
+				const entry_dept = getCol(r, ['科別-班級', '科別', 'entry_dept']) || existing?.entry_dept || '未設定';
+				if (!staff_no || entry_year === '未設定' || entry_dept === '未設定') { skipped++; return; }
 				const rawEmail = getCol(r, ['學校信箱', '信箱', '電子郵件', 'email', 'Email']).toLowerCase();
 				const email = rawEmail || String(existing?.email || `${staff_no.toLowerCase()}@sshs.tc.edu.tw`).toLowerCase();
 				if (!isValidRosterEmail(email)) { skipped++; return; }
@@ -4338,9 +4405,8 @@ window.handleRosterImport = async function(event) {
 					email,
 					full_name: getCol(r, ['導師姓名', '姓名', 'full_name', 'name']) || existing?.full_name || null,
 					is_tutor: true,
-					class_name,
-					entry_year: getCol(r, ['入學年度', '入學年', 'entry_year']) || existing?.entry_year || '未設定',
-					entry_dept: getCol(r, ['科別-班級', '科別', 'entry_dept']) || existing?.entry_dept || '未設定'
+					entry_year,
+					entry_dept
 				});
 			});
 			list = [...map.values()];
@@ -4363,7 +4429,6 @@ window.handleRosterImport = async function(event) {
 					email,
 					full_name: getCol(r, ['姓名', 'full_name', 'name']) || existing?.full_name || null,
 					is_tutor,
-					class_name: getCol(r, ['導師班級', '班級', 'class_name']) || existing?.class_name || null,
 					entry_year: getCol(r, ['入學年度', '入學年', 'entry_year']) || existing?.entry_year || '未設定',
 					entry_dept: getCol(r, ['科別-班級', '科別', 'entry_dept']) || existing?.entry_dept || '未設定'
 				});
@@ -4440,13 +4505,17 @@ window.exportCurrentRosterTab = function() {
 		}));
 	} else if (tab === 'tutors') {
 		sheetName = '高中部導師名單'; tableName = 'grad_staff_emails';
-		rows = rosterStaffsData.filter(r => !!r.is_tutor).map(r => ({
-			'導師班級': sanitizeRosterExcelCell(r.class_name || ''),
+		rows = rosterStaffsData.filter(r => !!r.is_tutor)
+			.sort((a, b) =>
+				window.compareYearAndDept(a.entry_year, a.entry_dept, b.entry_year, b.entry_dept) ||
+				String(a.staff_no || '').localeCompare(String(b.staff_no || ''), 'zh-Hant', { numeric: true })
+			)
+			.map(r => ({
+			'入學年度': sanitizeRosterExcelCell(r.entry_year || '未設定'),
+			'科別-班級': sanitizeRosterExcelCell(r.entry_dept || '未設定'),
 			'導師姓名': sanitizeRosterExcelCell(r.full_name || ''),
 			'教職員編號': sanitizeRosterExcelCell(r.staff_no),
-			'學校信箱': sanitizeRosterExcelCell(r.email || ''),
-			'入學年度': sanitizeRosterExcelCell(r.entry_year || '未設定'),
-			'科別-班級': sanitizeRosterExcelCell(r.entry_dept || '未設定')
+			'學校信箱': sanitizeRosterExcelCell(r.email || '')
 		}));
 	} else if (tab === 'staffs') {
 		sheetName = '教職員名單'; tableName = 'grad_staff_emails';
@@ -4501,7 +4570,7 @@ window.clearCurrentRosterTab = function() {
 			try {
 				updateSyncStatusIndicator('saving');
 				const { error } = await client.from('grad_staff_emails')
-					.update({ is_tutor: false, class_name: null, entry_year: '未設定', entry_dept: '未設定' })
+					.update({ is_tutor: false, entry_year: '未設定', entry_dept: '未設定' })
 					.eq('is_tutor', true);
 				if (error) throw error;
 				updateSyncStatusIndicator('success');
@@ -6465,7 +6534,7 @@ window.initDropdowns = function(isAdmin = false) {
 		const currentVal = el.value;
 		let html = '';
 		if (id === 'onboardEntryYear') html += '<option value="">請選擇入學年</option>';
-		if (id === 'editUserEntryYear') {
+		if (id === 'editUserEntryYear' || id === 'profEntryYear') {
 			html += '<option value="未設定">未設定</option>';
 		}
 		CurriculumService.years.forEach(y => { html += `<option value="${y}">${y} 學年度</option>`; });
@@ -6479,7 +6548,7 @@ window.initDropdowns = function(isAdmin = false) {
 		const currentVal = el.value;
 		let html = '';
 		if (id === 'onboardEntryDept') html += '<option value="">請選擇科別-班級</option>';
-		if (id === 'editUserEntryDept') {
+		if (id === 'editUserEntryDept' || id === 'profEntryDept') {
 			html += '<option value="未設定">未設定</option>';
 		}
 		CurriculumService.departments.forEach(d => { html += `<option value="${d}">${d}</option>`; });
@@ -6504,9 +6573,6 @@ window.initDropdowns = function(isAdmin = false) {
 			</label>
 			<label class="flex items-center gap-2 p-1.5 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700">
 				<input type="checkbox" value="counselor" class="ms-opt-role text-indigo-600 focus:ring-indigo-500 rounded" onchange="handleMSOpt('role')"> 💜 輔導教師
-			</label>
-			<label class="flex items-center gap-2 p-1.5 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700">
-				<input type="checkbox" value="admin" class="ms-opt-role text-indigo-600 focus:ring-indigo-500 rounded" onchange="handleMSOpt('role')"> 👑 管理員
 			</label>
 		`;
 	}
@@ -6643,6 +6709,14 @@ window.addEventListener('keydown', function(e) {
 let consumedOAuthCallbackLogin = false;
 function startApplication() {
 	syncAuthCardVisibility();
+	if (INITIAL_OAUTH_ERROR) {
+		history.replaceState(null, '', window.location.pathname);
+		resetGoogleLoginBtnUI();
+		const rawDesc = String(INITIAL_OAUTH_ERROR.description || INITIAL_OAUTH_ERROR.error).replace(/\+/g, ' ');
+		let errDesc = rawDesc;
+		try { errDesc = decodeURIComponent(rawDesc); } catch (e) {}
+		setTimeout(() => alert(`Google 登入驗證未完成：${errDesc}`), 50);
+	}
 	const client = ensureDbClient();
 	if (client) {
 		client.auth.onAuthStateChange(async (event, session) => {
@@ -6692,17 +6766,17 @@ function startApplication() {
 						}
 						resetGoogleLoginBtnUI();
 						syncAuthCardVisibility(isAdminGoogleIntent ? 'admin' : 'google');
+						let errMsg = 'Google 登入驗證失敗，請再試一次。';
 						if (isAdminGoogleIntent && (gRes?.reason === 'NOT_IN_ROSTER' || gRes?.reason === 'INVALID_DOMAIN')) {
-							showMsg('此 Google 帳號尚未綁定管理員身分，請先使用管理員帳密登入並至「個人資料」綁定 Google 信箱。', 'error', { skipAudit: true });
+							errMsg = '此 Google 帳號尚未綁定管理員身分，請先使用管理員帳密登入並至「個人資料」綁定 Google 信箱。';
 						} else if (gRes?.reason === 'NOT_IN_ROSTER') {
-							showMsg(`您的信箱（${gRes.email || ''}）不在本校教職員生名冊內，無法進入系統！請確認是否使用正確的學校帳號登入，或聯繫教務處／管理員建檔。`, 'error', { skipAudit: true });
+							errMsg = `您的信箱（${gRes.email || ''}）不在本校教職員生名冊內，無法進入系統！\n請確認是否使用正確的學校帳號登入，或聯繫教務處／管理員建檔。`;
 						} else if (gRes?.reason === 'INVALID_DOMAIN') {
-							showMsg(`請使用學校帳號（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！目前信箱：${gRes.email || ''}`, 'error', { skipAudit: true });
+							errMsg = `請使用學校帳號（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！\n目前信箱：${gRes.email || ''}`;
 						} else if (gRes?.reason === 'TEACHER_NOT_WHITELISTED') {
-							showMsg(`您的教職員信箱（${gRes.email || ''}）不在本校教職員名冊內，請聯繫教務處／管理員建檔。`, 'error', { skipAudit: true });
-						} else {
-							showMsg('Google 登入驗證失敗，請再試一次。', 'error', { skipAudit: true });
+							errMsg = `您的教職員信箱（${gRes.email || ''}）不在本校教職員名冊內，\n請聯繫教務處／管理員建檔。`;
 						}
+						setTimeout(() => alert(errMsg), 50);
 						return;
 					}
 					if (isAdminGoogleIntent && (gRes.needs_onboarding || gRes.profile?.role !== 'admin')) {
@@ -6716,7 +6790,7 @@ function startApplication() {
 						}
 						resetGoogleLoginBtnUI();
 						syncAuthCardVisibility('admin');
-						showMsg('此入口僅限已綁定之管理員 Google 帳號登入，學生與教職員請返回主畫面登入！', 'error', { skipAudit: true });
+						setTimeout(() => alert('此入口僅限已綁定之管理員 Google 帳號登入，學生與教職員請返回主畫面登入！'), 50);
 						return;
 					}
 					if (gRes.needs_onboarding) {
@@ -6743,7 +6817,8 @@ function startApplication() {
 					}
 					resetGoogleLoginBtnUI();
 					syncAuthCardVisibility(isAdminGoogleIntent ? 'admin' : 'google');
-					showMsg(`Google 登入驗證發生錯誤：${translateError(gEx.message)}`, 'error', { skipAudit: true });
+					const errMsg = `Google 登入驗證發生錯誤：${translateError(gEx.message)}`;
+					setTimeout(() => alert(errMsg), 50);
 					return;
 				} finally {
 					isProcessingGoogleAuth = false;
