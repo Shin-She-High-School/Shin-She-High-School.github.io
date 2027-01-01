@@ -674,49 +674,48 @@ html, body {
 				<div class="text-[11px] text-slate-400">登入即表示同意 <a href="../terms/" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-bold">服務條款與隱私安全政策</a></div>
 			</div>
 		</div>
-		<div id="googleOnboardingCard" class="w-full max-w-[390px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5" style="display:none">
+		<div id="googleConfirmCard" class="w-full max-w-[420px] bg-white rounded-3xl p-8 shadow-2xl border border-slate-100 my-auto space-y-5" style="display:none">
 			<div>
 				<div class="flex justify-center mb-4">
 					<div class="p-3 bg-white rounded-2xl shadow-md border border-slate-100">
 						<img src="https://sshs.tc.edu.tw/var/file/69/1069/msys_1069_413586_22128.png" alt="新社高中校徽" class="h-16 w-16 object-contain">
 					</div>
 				</div>
-				<h2 class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">首次登入建檔</h2>
-				<p id="onboardSubtitle" class="text-xs text-center text-slate-500 font-bold">請補填基本資料以完成帳號建立</p>
+				<h2 class="text-2xl font-black text-center text-slate-800 tracking-tight mb-1">首次登入資料確認</h2>
+				<p class="text-xs text-center text-slate-500 font-bold">請確認以下資料無誤</p>
 			</div>
-			<div class="space-y-4">
-				<div>
-					<label class="block text-xs font-black text-slate-700 mb-1.5">已驗證 Google 信箱</label>
-					<input type="text" id="onboardEmail" readonly class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 outline-none font-bold bg-slate-100 text-slate-600 font-mono">
+			<div class="rounded-2xl border border-slate-200 bg-slate-50/80 divide-y divide-slate-200/80 text-sm">
+				<div class="flex items-center justify-between gap-3 px-4 py-3">
+					<span class="text-xs font-black text-slate-500 shrink-0">Google 信箱</span>
+					<span id="confirmEmail" class="text-xs font-mono font-bold text-slate-800 break-all text-right">-</span>
 				</div>
-				<div>
-					<label id="onboardSidLabel" class="block text-xs font-black text-slate-700 mb-1.5">學號</label>
-					<input type="text" id="onboardSid" placeholder="請輸入學號" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white">
+				<div class="flex items-center justify-between gap-3 px-4 py-3">
+					<span id="confirmSidLabel" class="text-xs font-black text-slate-500 shrink-0">學號</span>
+					<span id="confirmSid" class="text-sm font-mono font-black text-indigo-700 text-right">-</span>
 				</div>
-				<div>
-					<label class="block text-xs font-black text-slate-700 mb-1.5">真實姓名</label>
-					<input type="text" id="onboardName" placeholder="請輸入真實姓名" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white">
+				<div class="flex items-center justify-between gap-3 px-4 py-3">
+					<span class="text-xs font-black text-slate-500 shrink-0">姓名</span>
+					<span id="confirmName" class="text-sm font-black text-slate-900 text-right">-</span>
 				</div>
-				<div id="onboardTeacherRoleGroup" style="display:none">
-					<label class="block text-xs font-black text-slate-700 mb-1.5">請選擇身份</label>
-					<select id="onboardTeacherType" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white" onchange="handleOnboardTeacherTypeChange()">
-						<option value="">請選擇身份</option>
-						<option value="tutor">導師</option>
-						<option value="teacher">教師</option>
-					</select>
+				<div class="flex items-center justify-between gap-3 px-4 py-3">
+					<span class="text-xs font-black text-slate-500 shrink-0">身分別</span>
+					<span id="confirmRoleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-700 border border-indigo-200">-</span>
 				</div>
-				<div id="onboardYearGroup">
-					<label id="onboardYearLabel" class="block text-xs font-black text-slate-700 mb-1.5">入學年 (高三113、高二114、高一115)</label>
-					<select id="onboardEntryYear" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white"></select>
+				<div id="confirmClassRow" class="flex items-center justify-between gap-3 px-4 py-3">
+					<span class="text-xs font-black text-slate-500 shrink-0">入學年 / 科別-班級</span>
+					<span id="confirmClassText" class="text-xs font-bold text-slate-800 text-right">-</span>
 				</div>
-				<div id="onboardDeptGroup">
-					<label id="onboardDeptLabel" class="block text-xs font-black text-slate-700 mb-1.5">科別-班級 (數字代表目前班級)</label>
-					<select id="onboardEntryDept" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white"></select>
+				<div id="confirmTutorRow" class="flex items-center justify-between gap-3 px-4 py-3">
+					<span class="text-xs font-black text-slate-500 shrink-0">導師</span>
+					<span id="confirmTutorText" class="text-xs font-bold text-slate-800 text-right">-</span>
 				</div>
-				<button type="button" id="btnSubmitOnboard" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" onclick="submitGoogleOnboarding()">完成註冊並進入系統</button>
+			</div>
+			<div class="space-y-2.5">
+				<button type="button" id="btnConfirmFirstLogin" class="w-full bg-gradient-to-r from-indigo-600 to-slate-800 hover:from-indigo-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" onclick="confirmGoogleFirstLogin()">✅ 資料無誤，進入系統</button>
+				<a href="https://lin.ee/8lAX4cB5" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-extrabold rounded-xl shadow-sm transition">💬 資料有誤？聯絡管理員</a>
 			</div>
 			<div class="text-center">
-				<button type="button" onclick="cancelGoogleOnboarding()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">← 取消並切換其他 Google 帳號</button>
+				<button type="button" onclick="cancelGoogleFirstLogin()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">← 取消並切換其他 Google 帳號</button>
 			</div>
 			<div class="border-t border-slate-100 pt-4 text-center space-y-1.5">
 				<div class="text-[11px] text-slate-400 font-semibold tracking-wide">© 臺中市立新社高級中學 教務處 ＆ 開發團隊 版權所有</div>
@@ -818,7 +817,7 @@ html, body {
 							<div class="result-card" id="cell-prac"></div>
 						</div>
 						<div class="btn-group">
-							<button class="action-btn btn-help" onclick="toggleUIModal(true,'helpModal')">使用說明</button>
+							<button class="action-btn btn-help" onclick="openHelpModal(false)">使用說明</button>
 							<button class="action-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="showMissingCreditsModal()">未得學分清單</button>
 							<button class="action-btn" style="background: linear-gradient(135deg, #eab308, #ca8a04);" onclick="openIndependentPage('announceView')">📢 系統公告</button>
 							<button class="action-btn btn-feedback" onclick="openFeedbackModal()">💡 意見回饋</button>
@@ -1569,7 +1568,7 @@ html, body {
 		<div class="modal-content !max-w-xl !w-full !p-6 md:!p-8" onclick="event.stopPropagation()">
 			<div class="modal-header" style="border-bottom: none; margin-bottom: 8px; padding-bottom: 0;">
 				<span class="font-black text-slate-800 text-xl sm:text-2xl">畢業自我檢核系統說明</span>
-				<span class="close-modal-btn" onclick="toggleUIModal(false, 'helpModal')">&times;</span>
+				<span id="helpModalCloseBtn" class="close-modal-btn" onclick="toggleUIModal(false, 'helpModal')">&times;</span>
 			</div>
 			<div class="modal-body !text-base">
 				<div id="helpScrollContainer" class="max-h-[48dvh] overflow-y-auto p-2 custom-scrollbar mb-4">
@@ -1736,7 +1735,7 @@ const AUDIT_ACTION_OPTIONS = [
 	{ group: "📘 學分與課綱類", items: ["變更學分紀錄", "切換版本", "批次全部及格", "批次學分歸零", "單學期全選及格", "單學期學分歸零"] },
 	{ group: "📝 帳號與個人資料", items: ["更改帳號資料", "重設帳號密碼", "更新個人資料", "更新輔導教師授權", "送出系統回饋"] },
 	{ group: "📢 系統公告", items: ["發布系統公告", "編輯系統公告", "更新公告排序"] },
-	{ group: "🔑 系統登入與安全", items: ["使用者登入", "登入失敗", "使用者登出", "使用者註冊", "註冊失敗", "Google 帳號綁定", "忘記密碼"] },
+	{ group: "🔑 系統登入與安全", items: ["使用者登入", "登入失敗", "使用者登出", "使用者註冊", "註冊失敗", "Google 帳號綁定", "同意服務條款", "不同意服務條款", "取消首次登入確認", "詳閱使用說明", "忘記密碼"] },
 	{ group: "⚠️ 刪除與警示", items: ["系統錯誤", "刪除帳號", "刪除學生帳號"] }
 ];
 const INITIAL_OAUTH_CALLBACK = (() => {
@@ -2022,6 +2021,41 @@ window.compareYearAndDept = function(yearA, deptA, yearB, deptB) {
 		return rawYA.localeCompare(rawYB, 'zh-Hant', { numeric: true });
 	}
 	return window.compareDeptName(deptA, deptB);
+};
+window.getStudentClassSeat = function(record) {
+	let className = String(record?.class_name || '').trim();
+	const rawSeat = record?.seat_no;
+	let seatNo = (rawSeat !== null && rawSeat !== undefined && rawSeat !== '' && Number.isFinite(Number(rawSeat)))
+		? Number(rawSeat)
+		: null;
+	if ((!className || className === '未設定' || seatNo === null) && typeof rosterStudentBySidMap !== 'undefined' && rosterStudentBySidMap instanceof Map && record?.student_id) {
+		const rosterRec = rosterStudentBySidMap.get(String(record.student_id).trim().toLowerCase());
+		if (rosterRec) {
+			if (!className || className === '未設定') {
+				className = String(rosterRec.class_name || '').trim();
+			}
+			if (seatNo === null && rosterRec.seat_no !== null && rosterRec.seat_no !== undefined && rosterRec.seat_no !== '' && Number.isFinite(Number(rosterRec.seat_no))) {
+				seatNo = Number(rosterRec.seat_no);
+			}
+		}
+	}
+	return { class_name: className, seat_no: seatNo };
+};
+window.compareStudentClassSeat = function(a, b) {
+	const infoA = window.getStudentClassSeat(a);
+	const infoB = window.getStudentClassSeat(b);
+	const unsetClassA = !infoA.class_name || infoA.class_name === '未設定';
+	const unsetClassB = !infoB.class_name || infoB.class_name === '未設定';
+	if (unsetClassA !== unsetClassB) return unsetClassA ? 1 : -1;
+	if (!unsetClassA && infoA.class_name !== infoB.class_name) {
+		return infoA.class_name.localeCompare(infoB.class_name, 'zh-Hant', { numeric: true });
+	}
+	const seatA = infoA.seat_no !== null ? infoA.seat_no : 999999;
+	const seatB = infoB.seat_no !== null ? infoB.seat_no : 999999;
+	if (seatA !== seatB) return seatA - seatB;
+	const ydCmp = window.compareYearAndDept(a?.entry_year, a?.entry_dept, b?.entry_year, b?.entry_dept);
+	if (ydCmp !== 0) return ydCmp;
+	return String(a?.student_id || '').localeCompare(String(b?.student_id || ''), 'zh-Hant', { numeric: true });
 };
 const CurriculumService = {
 	years: ["113", "114", "115"],
@@ -2646,7 +2680,6 @@ window.togglePasswordVisibility = function(id, btn) {
 };
 let isProcessingGoogleAuth = false;
 let isProcessingAdminAuth = false;
-let onboardIsTeacher = false;
 let verifiedGoogleUsers = new Set();
 let verifiedAdminUsers = new Set();
 window.isGoogleOAuthUser = function(user) {
@@ -2662,12 +2695,12 @@ window.isAdminLoginHash = function(hashStr = window.location.hash) {
 };
 window.syncAuthCardVisibility = function(modeOverride = '') {
 	const googleCard = document.getElementById('googleAuthCard');
-	const onboardCard = document.getElementById('googleOnboardingCard');
+	const confirmCard = document.getElementById('googleConfirmCard');
 	const adminCard = document.getElementById('adminAuthCard');
-	const showOnboard = modeOverride === 'onboard';
-	const showAdmin = !showOnboard && (modeOverride === 'admin' || (modeOverride !== 'google' && isAdminLoginHash()));
-	if (googleCard) googleCard.style.display = (!showOnboard && !showAdmin) ? 'block' : 'none';
-	if (onboardCard) onboardCard.style.display = showOnboard ? 'block' : 'none';
+	const showConfirm = modeOverride === 'confirm';
+	const showAdmin = !showConfirm && (modeOverride === 'admin' || (modeOverride !== 'google' && isAdminLoginHash()));
+	if (googleCard) googleCard.style.display = (!showConfirm && !showAdmin) ? 'block' : 'none';
+	if (confirmCard) confirmCard.style.display = showConfirm ? 'block' : 'none';
 	if (adminCard) adminCard.style.display = showAdmin ? 'block' : 'none';
 };
 const GOOGLE_LOGIN_ROLES = {
@@ -2767,61 +2800,51 @@ window.exitAdminLoginView = function() {
 	}
 	syncAuthCardVisibility('google');
 };
-window.handleOnboardTeacherTypeChange = function() {
-	const teacherType = document.getElementById('onboardTeacherType')?.value;
-	const yearGroup = document.getElementById('onboardYearGroup');
-	const deptGroup = document.getElementById('onboardDeptGroup');
-	const hideYearDept = onboardIsTeacher && teacherType !== 'tutor';
-	if (yearGroup) yearGroup.style.display = hideYearDept ? 'none' : 'block';
-	if (deptGroup) deptGroup.style.display = hideYearDept ? 'none' : 'block';
-};
-window.openGoogleOnboarding = function(info) {
-	onboardIsTeacher = !!info?.is_teacher;
-	initDropdowns(false);
-	const emailEl = document.getElementById('onboardEmail');
-	const sidEl = document.getElementById('onboardSid');
-	const sidLabel = document.getElementById('onboardSidLabel');
-	const nameEl = document.getElementById('onboardName');
-	const teacherRoleGroup = document.getElementById('onboardTeacherRoleGroup');
-	const teacherTypeEl = document.getElementById('onboardTeacherType');
-	const yearEl = document.getElementById('onboardEntryYear');
-	const deptEl = document.getElementById('onboardEntryDept');
-	const subtitleEl = document.getElementById('onboardSubtitle');
-	const yearLabel = document.getElementById('onboardYearLabel');
-	const deptLabel = document.getElementById('onboardDeptLabel');
-	if (emailEl) emailEl.value = info?.email || '';
-	if (sidEl) {
-		sidEl.value = info?.suggested_id || '';
-		sidEl.readOnly = true;
-		sidEl.className = 'w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 outline-none font-bold bg-slate-100 text-slate-600 font-mono';
-		sidEl.placeholder = onboardIsTeacher ? '教職員編號' : '學號';
+window.openGoogleConfirm = function(info) {
+	const isTeacher = info?.role === 'teacher';
+	const isTutor = isTeacher && !!info?.is_tutor;
+	const hasClass = (!isTeacher) || isTutor;
+	const emailEl = document.getElementById('confirmEmail');
+	const sidLabelEl = document.getElementById('confirmSidLabel');
+	const sidEl = document.getElementById('confirmSid');
+	const nameEl = document.getElementById('confirmName');
+	const roleBadgeEl = document.getElementById('confirmRoleBadge');
+	const classRow = document.getElementById('confirmClassRow');
+	const classTextEl = document.getElementById('confirmClassText');
+	const tutorRow = document.getElementById('confirmTutorRow');
+	const tutorTextEl = document.getElementById('confirmTutorText');
+	if (emailEl) emailEl.textContent = info?.email || '-';
+	if (sidLabelEl) sidLabelEl.textContent = isTeacher ? '教職員編號' : '學號';
+	if (sidEl) sidEl.textContent = info?.student_id || '-';
+	if (nameEl) nameEl.textContent = info?.full_name || '-';
+	if (roleBadgeEl) roleBadgeEl.textContent = info?.role_label || (isTutor ? '導師' : (isTeacher ? '教師' : '學生'));
+	if (classRow) classRow.style.display = hasClass ? 'flex' : 'none';
+	if (hasClass && classTextEl) {
+		const yr = String(info?.entry_year || '').trim() || '未設定';
+		const dept = String(info?.entry_dept || '').trim() || '未設定';
+		classTextEl.textContent = (yr === '未設定' && dept === '未設定') ? '未設定' : `${yr} / ${dept}`;
 	}
-	if (sidLabel) sidLabel.innerText = onboardIsTeacher ? '教職員編號' : '學號';
-	if (nameEl) nameEl.value = info?.suggested_name || '';
-	if (subtitleEl) subtitleEl.innerText = onboardIsTeacher ? '已比對學校教職員名冊，請確認基本資料以完成註冊' : '已比對學校學生名冊，請確認學號、姓名與班級以完成註冊';
-	if (teacherRoleGroup) teacherRoleGroup.style.display = onboardIsTeacher ? 'block' : 'none';
-	if (teacherTypeEl) teacherTypeEl.value = onboardIsTeacher ? (info?.is_tutor ? 'tutor' : 'teacher') : '';
-	if (yearEl) {
-		const sugY = String(info?.suggested_year || '').trim();
-		yearEl.value = (sugY && yearEl.querySelector(`option[value="${sugY}"]`)) ? sugY : '';
-	}
-	if (deptEl) {
-		const sugD = String(info?.suggested_dept || '').trim();
-		deptEl.value = (sugD && deptEl.querySelector(`option[value="${sugD}"]`)) ? sugD : '';
-	}
-	if (yearLabel) yearLabel.innerText = onboardIsTeacher ? '負責班級入學年 (導師需設定)' : '入學年 (高三113、高二114、高一115)';
-	if (deptLabel) deptLabel.innerText = onboardIsTeacher ? '負責科別-班級 (導師需設定)' : '科別-班級 (數字代表目前班級)';
-	handleOnboardTeacherTypeChange();
+	if (tutorRow) tutorRow.style.display = isTeacher ? 'none' : 'flex';
+	if (!isTeacher && tutorTextEl) tutorTextEl.textContent = info?.tutor || '未設定';
 	const authWorkspace = document.getElementById('authWorkspace');
 	const appWorkspace = document.getElementById('appWorkspace');
 	if (authWorkspace) authWorkspace.style.display = 'flex';
 	if (appWorkspace) appWorkspace.style.display = 'none';
 	resetGoogleLoginBtnUI();
-	syncAuthCardVisibility('onboard');
+	syncAuthCardVisibility('confirm');
 };
-window.cancelGoogleOnboarding = async function() {
+window.cancelGoogleFirstLogin = async function() {
 	const client = ensureDbClient();
-	if (client) {
+	const confirmSid = (document.getElementById('confirmSid')?.textContent || '').trim();
+	const confirmName = (document.getElementById('confirmName')?.textContent || '').trim();
+	const confirmEmail = (document.getElementById('confirmEmail')?.textContent || '').trim();
+	if (client && currentUser) {
+		try {
+			await logAuditRecord('取消首次登入確認', confirmSid || confirmEmail || '無', confirmName || confirmEmail || '無', {
+				email: confirmEmail,
+				status: '使用者取消首次登入確認並登出'
+			});
+		} catch (e) {}
 		try { await client.auth.signOut(); } catch (e) {}
 	}
 	currentUser = null;
@@ -2834,60 +2857,31 @@ window.cancelGoogleOnboarding = async function() {
 	resetGoogleLoginBtnUI();
 	syncAuthCardVisibility('google');
 };
-window.submitGoogleOnboarding = async function() {
+window.confirmGoogleFirstLogin = async function() {
 	const client = ensureDbClient();
 	if (!client || !currentUser) return;
-	const sid = document.getElementById('onboardSid')?.value.trim() || '';
-	const name = document.getElementById('onboardName')?.value.trim() || '';
-	const teacherType = onboardIsTeacher ? (document.getElementById('onboardTeacherType')?.value || '') : '';
-	const entryYear = document.getElementById('onboardEntryYear')?.value || '未設定';
-	const entryDept = document.getElementById('onboardEntryDept')?.value || '未設定';
-	if (!sid || !name) {
-		showMsg('請完整填寫帳號與真實姓名！', 'error', { skipAudit: true });
-		return;
-	}
-	if (onboardIsTeacher) {
-		if (!teacherType) {
-			showMsg('請選擇教師身份（導師或教師）！', 'error', { skipAudit: true });
-			return;
-		}
-		if (teacherType === 'tutor' && (!entryYear || !entryDept || entryYear === '未設定' || entryDept === '未設定')) {
-			showMsg('擔任導師請選擇負責的入學年與科別班級！', 'error', { skipAudit: true });
-			return;
-		}
-	} else if (!entryYear || !entryDept || entryYear === '未設定' || entryDept === '未設定') {
-		showMsg('學生建檔請選擇正確的入學年與科別班級！', 'error', { skipAudit: true });
-		return;
-	}
-	const btn = document.getElementById('btnSubmitOnboard');
+	const btn = document.getElementById('btnConfirmFirstLogin');
 	if (btn) {
 		btn.disabled = true;
-		btn.innerText = '建檔處理中...';
+		btn.textContent = '正在建立帳號並進入系統...';
 	}
 	try {
 		updateSyncStatusIndicator('saving');
-		const { data: res, error } = await client.rpc('grad_complete_google_profile', {
-			p_student_id: sid,
-			p_full_name: name,
-			p_teacher_type: teacherType,
-			p_entry_year: onboardIsTeacher && teacherType !== 'tutor' ? '未設定' : entryYear,
-			p_entry_dept: onboardIsTeacher && teacherType !== 'tutor' ? '未設定' : entryDept
-		});
+		const { data: res, error } = await client.rpc('grad_confirm_first_login');
 		if (error) throw error;
 		if (!res || !res.ok || !res.profile) {
-			updateSyncStatusIndicator('offline');
-			const reasonMap = {
-				NOT_IN_ROSTER: '您的信箱不在本校教職員生名冊內，無法註冊！請聯繫教務處／管理員建檔。',
-				INVALID_DOMAIN: '請使用學校信箱（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！',
-				TEACHER_NOT_WHITELISTED: '此教職員帳號不在本校教職員名冊內，請聯繫教務處／管理員！',
-				ACCOUNT_CONFLICT: '此學號／編號的身分與目前 Google 帳號不符，請聯繫管理員！',
-				ALREADY_BOUND: '此學號／編號已綁定其他 Google 帳號，請聯繫管理員協助！',
-				EMAIL_ROSTER_MISMATCH: '此學號對應的學校學習帳號與目前登入的 Google 信箱不符，請確認是否登入正確的學習帳號或聯繫管理員！',
-				NAME_MISMATCH: '此學號已有舊資料，但您輸入的姓名與原資料不符，請確認後再試或聯繫管理員！',
-				MISSING_FIELDS: '請完整填寫必填欄位！',
-				MISSING_CLASS: '請選擇入學年與科別班級！'
-			};
-			alert(reasonMap[res?.reason] || '建檔失敗，請再試一次或聯繫管理員！');
+			try { await client.auth.signOut(); } catch (soErr) {}
+			currentUser = null;
+			userDBRecord = null;
+			if (window.location.search || window.location.hash) {
+				history.replaceState(null, '', window.location.pathname);
+			}
+			resetGoogleLoginBtnUI();
+			syncAuthCardVisibility('google');
+			const reasonMsg = res?.reason === 'NOT_IN_ROSTER'
+				? `您的信箱（${res?.email || ''}）不在本校教職員生名冊內，無法進入系統！\n請確認是否使用正確的學校帳號登入，或聯繫教務處／管理員建檔。`
+				: '建立帳號失敗，請重新登入或聯繫管理員。';
+			setTimeout(() => alert(reasonMsg), 50);
 			return;
 		}
 		userDBRecord = res.profile;
@@ -2900,21 +2894,32 @@ window.submitGoogleOnboarding = async function() {
 		}
 		const loadedOk = await loadFromCloud();
 		if (!loadedOk) return;
-		document.getElementById('authWorkspace').style.display = 'none';
-		document.getElementById('appWorkspace').style.display = 'flex';
+		const authWorkspace = document.getElementById('authWorkspace');
+		const appWorkspace = document.getElementById('appWorkspace');
+		if (authWorkspace) authWorkspace.style.display = 'none';
+		if (appWorkspace) appWorkspace.style.display = 'flex';
 		handleHashRouting();
 		setupRealtimeSubscriptions();
 		fetchAnnouncements();
 		updateUI();
 		updateSyncStatusIndicator('success');
-		showMsg(res.bound_existing ? '已成功綁定既有帳號並保留原本學分紀錄！' : '註冊完成，歡迎使用畢業自我檢核系統！');
+		showMsg('資料確認完成，歡迎使用畢業自我檢核系統！');
+		ensureAccountTermsAccepted(() => {
+			openHelpModal(true);
+		});
 	} catch (err) {
 		updateSyncStatusIndicator('offline');
-		alert(`建檔失敗：${translateError(err.message)}`);
+		try { await client.auth.signOut(); } catch (soErr) {}
+		currentUser = null;
+		userDBRecord = null;
+		resetGoogleLoginBtnUI();
+		syncAuthCardVisibility('google');
+		const errMsg = `建立帳號發生錯誤：${translateError(err.message)}`;
+		setTimeout(() => alert(errMsg), 50);
 	} finally {
 		if (btn) {
 			btn.disabled = false;
-			btn.innerText = '完成註冊並進入系統';
+			btn.textContent = '✅ 資料無誤，進入系統';
 		}
 	}
 };
@@ -3375,7 +3380,15 @@ window.applyFilters = function() {
 		filtered = filtered.filter(s => s.role === 'student');
 	}
 	if (searchText) {
-		filtered = filtered.filter(s => (s.full_name && String(s.full_name).toLowerCase().includes(searchText)) || (s.student_id && String(s.student_id).toLowerCase().includes(searchText)));
+		filtered = filtered.filter(s => {
+			if (s.full_name && String(s.full_name).toLowerCase().includes(searchText)) return true;
+			if (s.student_id && String(s.student_id).toLowerCase().includes(searchText)) return true;
+			if (s.role === 'student') {
+				const clsName = window.getStudentClassSeat(s).class_name;
+				if (clsName && clsName.toLowerCase().includes(searchText)) return true;
+			}
+			return false;
+		});
 	}
 	if (filterRoles.length > 0 && !filterRoles.includes('all')) {
 		filtered = filtered.filter(s => {
@@ -3405,6 +3418,9 @@ window.applyFilters = function() {
 	filtered.sort((a, b) => {
 		const orderA = roleOrder[a.role] || 5, orderB = roleOrder[b.role] || 5;
 		if (orderA !== orderB) return orderA - orderB;
+		if (a.role === 'student' && b.role === 'student') {
+			return window.compareStudentClassSeat(a, b);
+		}
 		const ydCmp = window.compareYearAndDept(a.entry_year, a.entry_dept, b.entry_year, b.entry_dept);
 		if (ydCmp !== 0) return ydCmp;
 		return (a.student_id || '').localeCompare(b.student_id || '', undefined, { numeric: true });
@@ -3449,6 +3465,12 @@ window.renderAdminTable = function() {
 			classInfo = `已授權 ${allowedCount} 班`;
 		}
 		const evalRes = s.role === 'student' ? evaluateStudentStatus(s) : null;
+		const studentClassSeat = s.role === 'student' ? window.getStudentClassSeat(s) : { class_name: '', seat_no: null };
+		const classSeatTag = (s.role === 'student' && studentClassSeat.class_name && studentClassSeat.class_name !== '未設定')
+			? `${studentClassSeat.class_name}${studentClassSeat.seat_no !== null ? ` ${studentClassSeat.seat_no}號` : ''}`
+			: '';
+		const classSeatDesktopHtml = classSeatTag ? `<span class="text-blue-600">${escapeHtml(classSeatTag)}</span> · ` : '';
+		const classSeatMobileHtml = classSeatTag ? `<span class="text-blue-600 font-semibold">${escapeHtml(classSeatTag)}</span> · ` : '';
 		const statusTagHtml = evalRes ? `<span class="text-xs font-black px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs ${evalRes.badgeClass}"><span>${escapeHtml(evalRes.statusText)}</span><span class="opacity-85 font-mono font-black">(${evalRes.total}學分)</span></span>` : '<span class="text-xs text-slate-400 font-semibold whitespace-nowrap">-</span>';
 		const tr = document.createElement('tr');
 		let btnsDesktop = '<div class="flex items-center w-full gap-1 flex-nowrap">';
@@ -3468,7 +3490,7 @@ window.renderAdminTable = function() {
 		btnsDesktop += '</div>';
 		tr.innerHTML = `<td class="whitespace-nowrap text-left">
 			<div class="font-black text-slate-900 text-sm leading-snug">${escapeHtml(s.full_name)}</div>
-			<div class="text-[11px] font-mono text-slate-400 font-bold leading-tight mt-0.5">${escapeHtml(s.student_id || '-')}</div>
+			<div class="text-[11px] font-mono text-slate-400 font-bold leading-tight mt-0.5">${classSeatDesktopHtml}${escapeHtml(s.student_id || '-')}</div>
 		</td><td class="text-center whitespace-nowrap"><span class="role-badge ${roleClass}">${escapeHtml(roleDisplayName)}</span></td><td class="whitespace-nowrap text-left"><span class="font-bold text-slate-800 whitespace-nowrap">${escapeHtml(classInfo)}</span></td><td class="whitespace-nowrap text-left">${statusTagHtml}</td><td>${btnsDesktop}</td>`;
 		tableBody.appendChild(tr);
 		const card = document.createElement('div');
@@ -3488,7 +3510,7 @@ window.renderAdminTable = function() {
 		}
 		card.innerHTML = `
 			<div class="flex justify-between items-start border-b border-slate-100 pb-2">
-				<div><div class="text-sm font-bold text-slate-800">${escapeHtml(s.full_name)}</div><div class="text-xs text-slate-500">帳號: ${escapeHtml(s.student_id || '-')}</div></div>
+				<div><div class="text-sm font-bold text-slate-800">${escapeHtml(s.full_name)}</div><div class="text-xs text-slate-500">${classSeatMobileHtml}帳號: ${escapeHtml(s.student_id || '-')}</div></div>
 				<span class="role-badge ${roleClass} text-xs py-1 px-2.5 rounded-full font-bold text-white shrink-0">${escapeHtml(roleDisplayName)}</span>
 			</div>
 			<div class="text-xs text-slate-600 flex justify-between items-center gap-2"><span>入學年 / 科別:</span><span class="font-semibold text-slate-800 text-right break-words">${escapeHtml(classInfo)}</span></div>
@@ -3657,6 +3679,7 @@ window.saveAdminUserEdit = async function() {
 };
 let currentRosterSubTab = 'students';
 let rosterStudentsData = [];
+let rosterStudentBySidMap = new Map();
 let rosterStaffsData = [];
 let rosterCurriculumsData = [];
 let rosterLoadedOnce = false;
@@ -3818,10 +3841,9 @@ window.loadRosterData = async function(force = false) {
 		if (stuRes.error) errMsgs.push(`學生名冊：${stuRes.error.message}`);
 		if (staffRes.error) errMsgs.push(`教職員名冊：${staffRes.error.message}`);
 		if (curRes.error) errMsgs.push(`課綱：${curRes.error.message}`);
-		rosterStudentsData = (Array.isArray(stuRes.data) ? stuRes.data : []).sort((a, b) =>
-			window.compareYearAndDept(a.entry_year, a.entry_dept, b.entry_year, b.entry_dept) ||
-			((Number(a.seat_no ?? 9999)) - (Number(b.seat_no ?? 9999))) ||
-			String(a.student_id || '').localeCompare(String(b.student_id || ''), 'zh-Hant', { numeric: true })
+		rosterStudentsData = (Array.isArray(stuRes.data) ? stuRes.data : []).sort(window.compareStudentClassSeat);
+		rosterStudentBySidMap = new Map(
+			rosterStudentsData.map(r => [String(r.student_id || '').trim().toLowerCase(), r])
 		);
 		rosterStaffsData = Array.isArray(staffRes.data) ? staffRes.data : [];
 		rosterCurriculumsData = (Array.isArray(curRes.data) ? curRes.data : []).sort((a, b) => {
@@ -3842,6 +3864,7 @@ window.loadRosterData = async function(force = false) {
 		if (errMsgs.length === 0) rosterLoadedOnce = true;
 		populateRosterFilter();
 		renderRosterTable();
+		if (Array.isArray(adminListData) && adminListData.length > 0) renderAdminTable();
 	} catch (err) {
 		if (notice) {
 			notice.classList.remove('hidden');
@@ -5301,6 +5324,10 @@ const AUDIT_ACTION_CONFIG = {
 	'使用者註冊': { icon: 'fa-solid fa-user-plus', class: 'bg-teal-50 text-teal-700 border-teal-200' },
 	'註冊失敗': { icon: 'fa-solid fa-ban', class: 'bg-amber-50 text-amber-800 border-amber-200' },
 	'Google 帳號綁定': { icon: 'fa-solid fa-link', class: 'bg-sky-50 text-sky-700 border-sky-200' },
+	'同意服務條款': { icon: 'fa-solid fa-file-contract', class: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+	'不同意服務條款': { icon: 'fa-solid fa-file-circle-xmark', class: 'bg-rose-50 text-rose-700 border-rose-200' },
+	'取消首次登入確認': { icon: 'fa-solid fa-user-xmark', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'詳閱使用說明': { icon: 'fa-solid fa-book-open-reader', class: 'bg-teal-50 text-teal-700 border-teal-200' },
 	'忘記密碼': { icon: 'fa-solid fa-unlock-keyhole', class: 'bg-amber-50 text-amber-800 border-amber-200' },
 	'系統錯誤': { icon: 'fa-solid fa-bug', class: 'bg-rose-50 text-rose-700 border-rose-200' },
 	'變更學分紀錄': { icon: 'fa-solid fa-book-open', class: 'bg-blue-50 text-blue-700 border-blue-200' },
@@ -5330,7 +5357,7 @@ const AUDIT_ACTION_CATEGORIES = {
 	accounts: ['更改帳號資料', '重設帳號密碼', '強制首次更改密碼', '更新個人資料', '更新輔導教師授權', '刪除帳號', '刪除學生帳號'],
 	roster: ['基礎資料庫維護'],
 	announce_fb: ['發布系統公告', '編輯系統公告', '更新公告排序', '送出系統回饋', '更新意見回饋狀態'],
-	auth_ops: ['使用者登入', '登入失敗', '使用者登出', '使用者註冊', '註冊失敗', 'Google 帳號綁定', '忘記密碼', '系統錯誤']
+	auth_ops: ['使用者登入', '登入失敗', '使用者登出', '使用者註冊', '註冊失敗', 'Google 帳號綁定', '同意服務條款', '不同意服務條款', '取消首次登入確認', '詳閱使用說明', '忘記密碼', '系統錯誤']
 };
 window.openAuditLogDetailModal = function(indexInFiltered) {
 	const log = window.currentViewingAuditFilteredList[indexInFiltered];
@@ -5694,6 +5721,14 @@ window.renderAuditLogList = function() {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'} border text-xs font-bold shadow-2xs">${escapeHtml(d.status || '忘記密碼')}${d.reason ? '｜' + escapeHtml(d.reason) : ''}${d.email ? '｜' + escapeHtml(d.email) : ''}</span>`);
 				} else if (log.action_type === 'Google 帳號綁定') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-link text-sky-600"></i> ${escapeHtml(d.new_email || d.email || d.status || '已綁定 Google 帳號')}</span>`);
+				} else if (log.action_type === '同意服務條款') {
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-file-contract text-indigo-600"></i> 條款版本：${escapeHtml(d.version || '-')}</span>`);
+				} else if (log.action_type === '不同意服務條款') {
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-file-circle-xmark text-rose-600"></i> 條款版本：${escapeHtml(d.version || '-')}｜${escapeHtml(d.action || '拒絕條款並強制登出')}</span>`);
+				} else if (log.action_type === '取消首次登入確認') {
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-user-xmark text-amber-600"></i> ${escapeHtml(d.status || '取消首次登入確認並登出')}${d.email ? '｜' + escapeHtml(d.email) : ''}</span>`);
+				} else if (log.action_type === '詳閱使用說明') {
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-book-open-reader text-teal-600"></i> ${escapeHtml(d.status || '閱讀完成')}</span>`);
 				} else if (log.action_type === '使用者登出') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs"><i class="fa-solid fa-right-from-bracket text-slate-500"></i> ${escapeHtml(d.status || '登出成功')}</span>`);
 				} else if (log.action_type === '使用者註冊') {
@@ -6526,14 +6561,13 @@ window.isUserAuthorizedForStudent = function(studentRec) {
 	return false;
 };
 window.initDropdowns = function(isAdmin = false) {
-	const yearSelects = ['onboardEntryYear', 'dashSelectYear', 'profEntryYear', 'editUserEntryYear'];
-	const deptSelects = ['onboardEntryDept', 'dashSelectDept', 'profEntryDept', 'editUserEntryDept'];
+	const yearSelects = ['dashSelectYear', 'profEntryYear', 'editUserEntryYear'];
+	const deptSelects = ['dashSelectDept', 'profEntryDept', 'editUserEntryDept'];
 	yearSelects.forEach(id => {
 		const el = document.getElementById(id);
 		if (!el) return;
 		const currentVal = el.value;
 		let html = '';
-		if (id === 'onboardEntryYear') html += '<option value="">請選擇入學年</option>';
 		if (id === 'editUserEntryYear' || id === 'profEntryYear') {
 			html += '<option value="未設定">未設定</option>';
 		}
@@ -6547,7 +6581,6 @@ window.initDropdowns = function(isAdmin = false) {
 		if (!el) return;
 		const currentVal = el.value;
 		let html = '';
-		if (id === 'onboardEntryDept') html += '<option value="">請選擇科別-班級</option>';
 		if (id === 'editUserEntryDept' || id === 'profEntryDept') {
 			html += '<option value="未設定">未設定</option>';
 		}
@@ -6672,9 +6705,93 @@ window.unlockConfirmButton = function() {
 	btn.className = "action-btn btn-pass-all w-full py-3.5 text-base font-extrabold rounded-xl shadow-md transition duration-150 cursor-pointer opacity-100";
 	btn.style.pointerEvents = "auto";
 };
+window.isHelpModalMandatory = false;
+window.openHelpModal = function(isMandatory = false) {
+	window.isHelpModalMandatory = !!isMandatory;
+	const closeBtn = document.getElementById('helpModalCloseBtn');
+	if (closeBtn) closeBtn.style.display = window.isHelpModalMandatory ? 'none' : '';
+	const btn = document.getElementById('btnConfirmHelp');
+	if (window.isHelpModalMandatory) {
+		if (btn) {
+			btn.disabled = true;
+			btn.className = "w-full py-3.5 text-base font-extrabold rounded-xl shadow-md transition duration-150 bg-slate-300 text-slate-500 cursor-not-allowed opacity-60 pointer-events-none";
+			btn.style.pointerEvents = "none";
+		}
+	} else {
+		unlockConfirmButton();
+	}
+	toggleUIModal(true, 'helpModal');
+	requestAnimationFrame(() => {
+		const container = document.getElementById('helpScrollContainer');
+		if (!container || container.scrollHeight <= container.clientHeight + 12) {
+			unlockConfirmButton();
+		}
+	});
+};
 window.confirmReadHelp = function() {
-	sessionStorage.setItem('helpModalShown', 'true');
+	const wasMandatory = window.isHelpModalMandatory;
+	window.isHelpModalMandatory = false;
 	toggleUIModal(false, 'helpModal');
+	if (currentUser) {
+		logAuditRecord('詳閱使用說明', userDBRecord?.student_id || '無', userDBRecord?.full_name || '無', {
+			status: wasMandatory ? '首次閱讀完成' : '手動檢視完成'
+		});
+	}
+};
+window.ensureAccountTermsAccepted = function(afterAcceptedCallback) {
+	const requiredVer = String(window.SSHS_TERMS_VERSION || '2026-12-31').trim();
+	if (!userDBRecord || String(userDBRecord.terms_accepted_version || '').trim() === requiredVer) {
+		if (typeof afterAcceptedCallback === 'function') afterAcceptedCallback();
+		return;
+	}
+	if (typeof window.requireSshsTermsConsent !== 'function') {
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', () => {
+				window.ensureAccountTermsAccepted(afterAcceptedCallback);
+			}, { once: true });
+		}
+		return;
+	}
+	const client = ensureDbClient();
+	if (!client) return;
+	const currentUserId = currentUser?.id;
+	window.requireSshsTermsConsent({
+		declineLabel: '不同意並登出',
+		onAccept: async ({ version }) => {
+			const { data, error } = await client.rpc('grad_accept_terms', { p_version: version });
+			if (error) throw new Error(translateError(error.message));
+			if (!data || !data.ok) {
+				throw new Error(data?.reason === 'NOT_FOUND' ? '找不到對應的使用者帳號資料' : '無法儲存條款同意紀錄');
+			}
+			if (userDBRecord) {
+				userDBRecord.terms_accepted_version = data.terms_accepted_version || version;
+				userDBRecord.terms_accepted_at = data.terms_accepted_at || new Date().toISOString();
+			}
+			if (typeof afterAcceptedCallback === 'function') afterAcceptedCallback();
+		},
+		onDecline: async ({ version }) => {
+			try { await client.rpc('grad_decline_terms', { p_version: version }); } catch (e) {}
+			try { await client.auth.signOut(); } catch (soErr) {}
+			if (currentUserId) {
+				verifiedGoogleUsers.delete(currentUserId);
+				verifiedAdminUsers.delete(currentUserId);
+			}
+			currentUser = null;
+			userDBRecord = null;
+			lastUserId = null;
+			hasLoadedInitialData = false;
+			sessionStorage.removeItem('gradPendingLoginAudit');
+			sessionStorage.removeItem('gradRecordedSessionUid');
+			cleanupRealtimeSubscriptions();
+			window.clearAppRuntimeState();
+			const authWorkspace = document.getElementById('authWorkspace');
+			const appWorkspace = document.getElementById('appWorkspace');
+			if (authWorkspace) authWorkspace.style.display = 'flex';
+			if (appWorkspace) appWorkspace.style.display = 'none';
+			resetGoogleLoginBtnUI();
+			syncAuthCardVisibility();
+		}
+	});
 };
 window.initCopyrightYear = function() {
 	const currentYear = new Date().getFullYear();
@@ -6701,6 +6818,7 @@ window.addEventListener('keydown', function(e) {
 				toggleUIModal(false, 'confirmModal');
 			} else {
 				const lastModal = openModals[openModals.length - 1];
+				if (lastModal.id === 'helpModal' && window.isHelpModalMandatory) return;
 				toggleUIModal(false, lastModal.id);
 			}
 		}
@@ -6738,7 +6856,6 @@ function startApplication() {
 				if (appWorkspace) appWorkspace.style.display = 'none';
 				resetGoogleLoginBtnUI();
 				syncAuthCardVisibility();
-				sessionStorage.removeItem('helpModalShown');
 				currentIndependentPage = null;
 				return;
 			}
@@ -6756,7 +6873,10 @@ function startApplication() {
 				consumedOAuthCallbackLogin = true;
 				try {
 					setGoogleLoginLoadingUI(isAdminGoogleIntent ? '正在驗證管理員 Google 帳號...' : '正在驗證學校帳號...', isAdminGoogleIntent ? 'admin' : 'student');
-					const { data: gRes, error: gErr } = await client.rpc('grad_google_login', { p_record_login: shouldRecordLogin });
+					const { data: gRes, error: gErr } = await client.rpc('grad_google_login', {
+						p_record_login: shouldRecordLogin,
+						p_admin_only: isAdminGoogleIntent
+					});
 					if (gErr) throw gErr;
 					if (!gRes || !gRes.ok) {
 						try { await client.auth.signOut(); } catch (soErr) {}
@@ -6767,7 +6887,9 @@ function startApplication() {
 						resetGoogleLoginBtnUI();
 						syncAuthCardVisibility(isAdminGoogleIntent ? 'admin' : 'google');
 						let errMsg = 'Google 登入驗證失敗，請再試一次。';
-						if (isAdminGoogleIntent && (gRes?.reason === 'NOT_IN_ROSTER' || gRes?.reason === 'INVALID_DOMAIN')) {
+						if (gRes?.reason === 'ADMIN_ONLY') {
+							errMsg = '此入口僅限已綁定之管理員 Google 帳號登入，學生與教職員請返回主畫面登入！';
+						} else if (isAdminGoogleIntent && (gRes?.reason === 'NOT_IN_ROSTER' || gRes?.reason === 'INVALID_DOMAIN')) {
 							errMsg = '此 Google 帳號尚未綁定管理員身分，請先使用管理員帳密登入並至「個人資料」綁定 Google 信箱。';
 						} else if (gRes?.reason === 'NOT_IN_ROSTER') {
 							errMsg = `您的信箱（${gRes.email || ''}）不在本校教職員生名冊內，無法進入系統！\n請確認是否使用正確的學校帳號登入，或聯繫教務處／管理員建檔。`;
@@ -6779,7 +6901,7 @@ function startApplication() {
 						setTimeout(() => alert(errMsg), 50);
 						return;
 					}
-					if (isAdminGoogleIntent && (gRes.needs_onboarding || gRes.profile?.role !== 'admin')) {
+					if (isAdminGoogleIntent && (gRes.needs_confirm || gRes.profile?.role !== 'admin')) {
 						const rejectedEmail = gRes?.email || currentUser?.email || 'Google OAuth';
 						try { await client.rpc('grad_log_auth_failure', { p_account: rejectedEmail, p_reason: 'ADMIN_ONLY (Google 登入)' }); } catch (logErr) {}
 						try { await client.auth.signOut(); } catch (soErr) {}
@@ -6793,11 +6915,11 @@ function startApplication() {
 						setTimeout(() => alert('此入口僅限已綁定之管理員 Google 帳號登入，學生與教職員請返回主畫面登入！'), 50);
 						return;
 					}
-					if (gRes.needs_onboarding) {
+					if (gRes.needs_confirm) {
 						if (window.location.search || window.location.hash) {
 							history.replaceState(null, '', window.location.pathname);
 						}
-						openGoogleOnboarding(gRes);
+						openGoogleConfirm(gRes);
 						return;
 					}
 					verifiedGoogleUsers.add(currentUser.id);
@@ -6905,6 +7027,7 @@ function startApplication() {
 			setupRealtimeSubscriptions();
 			fetchAnnouncements();
 			updateUI();
+			ensureAccountTermsAccepted();
 		});
 	} else {
 		setTimeout(() => {
@@ -7315,6 +7438,6 @@ window.executeApplyPdfCredits = async function() {
 	showMsg(`🎉 成功匯入 ${escapeHtml(studentName || '學生')} 的成績單！共取得 ${totalEarned} 學分！`);
 };
 </script>
-<script src="../terms/consent-gate.js"></script>
+<script src="../terms/consent-gate.js" data-mode="account"></script>
 </body>
 </html>

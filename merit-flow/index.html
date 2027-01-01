@@ -2143,6 +2143,50 @@ async function handleLogout() {
   showAuth();
 }
 
+function ensureMeritFlowTermsAccepted(afterAcceptedCallback) {
+  const requiredVer = String(window.SSHS_TERMS_VERSION || '2026-12-31').trim();
+  if (!currentStaff || String(currentStaff.terms_accepted_version || '').trim() === requiredVer) {
+    if (typeof afterAcceptedCallback === 'function') afterAcceptedCallback();
+    return;
+  }
+  if (typeof window.requireSshsTermsConsent !== 'function') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        ensureMeritFlowTermsAccepted(afterAcceptedCallback);
+      }, { once: true });
+    }
+    return;
+  }
+  window.requireSshsTermsConsent({
+    declineLabel: '不同意並登出',
+    onAccept: async ({ version }) => {
+      const { data, error } = await sb.rpc('meritflow_accept_terms', {
+        p_token: getSessionToken(),
+        p_version: version
+      });
+      if (error) throw new Error(error.message || '伺服器連線失敗');
+      if (!data || !data.ok) {
+        throw new Error(data?.reason || '無法儲存條款同意紀錄');
+      }
+      if (currentStaff) {
+        currentStaff.terms_accepted_version = data.terms_accepted_version || version;
+        currentStaff.terms_accepted_at = data.terms_accepted_at || new Date().toISOString();
+        localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
+      }
+      if (typeof afterAcceptedCallback === 'function') afterAcceptedCallback();
+    },
+    onDecline: async ({ version }) => {
+      try {
+        await sb.rpc('meritflow_decline_terms', {
+          p_token: getSessionToken(),
+          p_version: version
+        });
+      } catch (e) {}
+      await handleLogout();
+    }
+  });
+}
+
 function isAdminLoginHash(hashStr = window.location.hash) {
   const raw = String(hashStr || '').replace(/^#\/?/, '').trim().toLowerCase();
   const main = raw.split('/')[0];
@@ -2219,7 +2263,9 @@ function bindAdminLoginEvents() {
         name: loginRes.staff.name,
         role: 'ADMIN',
         email: loginRes.staff.email,
-        auth_method: 'password'
+        auth_method: 'password',
+        terms_accepted_version: loginRes.staff.terms_accepted_version || '',
+        terms_accepted_at: loginRes.staff.terms_accepted_at || ''
       };
       localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
       const pwdEl = document.getElementById('adminPasswordInput');
@@ -2232,9 +2278,11 @@ function bindAdminLoginEvents() {
       await logAdminAction('LOGIN', `登入成功（帳號：${currentStaff.staff_no}）`);
       renderDashboard();
       await resolveAndApplyRoute();
-      if (!loginRes.staff.has_password) {
-        openUserPasswordModal(true);
-      }
+      ensureMeritFlowTermsAccepted(() => {
+        if (!loginRes.staff.has_password) {
+          openUserPasswordModal(true);
+        }
+      });
     } finally {
       resetBtn();
     }
@@ -2922,7 +2970,9 @@ async function initApp() {
           name: sessRes.staff.name,
           email: sessRes.staff.email,
           role: normalizeStaffRole(sessRes.staff.role, sessRes.staff.staff_no),
-          auth_method: resolvedAuthMethod
+          auth_method: resolvedAuthMethod,
+          terms_accepted_version: sessRes.staff.terms_accepted_version || '',
+          terms_accepted_at: sessRes.staff.terms_accepted_at || ''
         };
         localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
         needsForcePwd = isSuperAdminAcc && resolvedAuthMethod !== 'google' && !sessRes.staff.has_password;
@@ -2937,9 +2987,11 @@ async function initApp() {
     }
     renderDashboard();
     await resolveAndApplyRoute();
-    if (needsForcePwd) {
-      openUserPasswordModal(true);
-    }
+    ensureMeritFlowTermsAccepted(() => {
+      if (needsForcePwd) {
+        openUserPasswordModal(true);
+      }
+    });
     return;
   }
 
@@ -2989,7 +3041,9 @@ async function initApp() {
           name: gRes.staff.name,
           email: gRes.staff.email,
           role: normalizeStaffRole(gRes.staff.role, gRes.staff.staff_no),
-          auth_method: 'google'
+          auth_method: 'google',
+          terms_accepted_version: gRes.staff.terms_accepted_version || '',
+          terms_accepted_at: gRes.staff.terms_accepted_at || ''
         };
         localStorage.setItem('meritflow_staff', JSON.stringify(currentStaff));
         history.replaceState(null, '', window.location.pathname + '#menu');
@@ -2997,6 +3051,7 @@ async function initApp() {
         await logAdminAction('LOGIN', `登入成功（帳號：${currentStaff.staff_no}${currentStaff.email ? `｜信箱：${currentStaff.email}` : ''}）`);
         renderDashboard();
         await resolveAndApplyRoute();
+        ensureMeritFlowTermsAccepted();
         return;
       } else {
         try { await sb.auth.signOut(); } catch (e) {}
@@ -8771,7 +8826,7 @@ function getAuditFilteredLogs() {
     data_ops: ['IMPORT_EXCEL', 'IMPORT_TAB', 'CREATE_DATA', 'EDIT_DATA', 'DELETE_DATA'],
     merit_flow: ['SUBMIT', 'EXPORT', 'UNLOCK', 'EDIT', 'DELETE_APP', 'PRINT_PDF', 'TRANSFER_CHIEF', 'APPROVE', 'REJECT', 'PENDING_CHIEF', 'APPROVED', 'REJECTED'],
     export_ops: ['EXPORT_EXCEL', 'EXPORT_TAB', 'DOWNLOAD_EXCEL'],
-    auth_ops: ['LOGIN', 'ADMIN_LOGIN', 'LOGOUT', 'ADMIN_CONFIG', 'LOGIN_FAILED', 'ACCESS_DENIED'],
+    auth_ops: ['LOGIN', 'ADMIN_LOGIN', 'LOGOUT', 'ADMIN_CONFIG', 'LOGIN_FAILED', 'ACCESS_DENIED', 'ACCEPT_TERMS', 'DECLINE_TERMS'],
     clear_ops: ['CLEAR_TABLE']
   };
   return (allAuditLogs || []).filter(l => {
@@ -9255,6 +9310,8 @@ function renderAuditLogList() {
     ADMIN_LOGIN: { text: '管理員登入', cls: 'bg-purple-50 text-purple-700 border-purple-200', icon: 'fa-solid fa-user-shield' },
     ADMIN_CONFIG: { text: '權限／密碼', cls: 'bg-purple-50 text-purple-700 border-purple-200', icon: 'fa-solid fa-user-shield' },
     LOGIN_FAILED: { text: '登入失敗', cls: 'bg-rose-50 text-rose-700 border-rose-200', icon: 'fa-solid fa-triangle-exclamation' },
+    ACCEPT_TERMS: { text: '同意條款', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', icon: 'fa-solid fa-file-contract' },
+    DECLINE_TERMS: { text: '不同意條款', cls: 'bg-rose-50 text-rose-700 border-rose-200', icon: 'fa-solid fa-file-circle-xmark' },
     ACCESS_DENIED: { text: '無權限', cls: 'bg-amber-50 text-amber-800 border-amber-200', icon: 'fa-solid fa-ban' },
     LOGOUT: { text: '登出', cls: 'bg-slate-100 text-slate-600 border-slate-300', icon: 'fa-solid fa-right-from-bracket' },
     IMPORT_EXCEL: { text: '整批匯入', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', icon: 'fa-solid fa-file-import' },
@@ -9353,6 +9410,6 @@ bindMode1FormEvent();
 bindAdminFormEvent();
 initApp();
   </script>
-  <script src="../terms/consent-gate.js"></script>
+  <script src="../terms/consent-gate.js" data-mode="account"></script>
 </body>
 </html>

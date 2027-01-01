@@ -6,6 +6,7 @@
   var CONSENT_PREFIX = 'sshs_terms_consent_v1::';
 
   var scriptEl = document.currentScript;
+  var gateMode = (scriptEl && scriptEl.getAttribute('data-mode')) ? String(scriptEl.getAttribute('data-mode')).trim().toLowerCase() : 'browser';
   var termsUrl = '../terms/index.html';
   try {
     if (scriptEl && scriptEl.src) {
@@ -166,8 +167,16 @@
 
   var activeHost = null;
 
-  function showModal(mandatory) {
+  function showModal(mandatory, options) {
     if (activeHost || document.getElementById('sshsTermsConsentHost')) return;
+
+    var opts = (options && typeof options === 'object') ? options : {};
+    var hasCustomAccept = typeof opts.onAccept === 'function';
+    var hasCustomDecline = typeof opts.onDecline === 'function';
+    var resolveFn = typeof opts._resolve === 'function' ? opts._resolve : null;
+    var declineDefaultText = (mandatory && opts.declineLabel) ? String(opts.declineLabel) : (mandatory ? '不同意' : '關閉');
+    var acceptDefaultText = '同意並開始使用';
+    var isBusy = false;
 
     var prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
@@ -208,8 +217,8 @@
       + '    </label>'
       + '    <div class="decline-note" id="declineNote">本系統僅提供同意上述條款之使用者存取；若不同意，請直接關閉此分頁即可。</div>'
       + '    <div class="actions">'
-      + '      <button type="button" class="btn btn-secondary" id="declineBtn">' + (mandatory ? '不同意' : '關閉') + '</button>'
-      + '      <button type="button" class="btn btn-primary" id="acceptBtn" disabled>同意並開始使用</button>'
+      + '      <button type="button" class="btn btn-secondary" id="declineBtn">' + declineDefaultText.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</button>'
+      + '      <button type="button" class="btn btn-primary" id="acceptBtn" disabled>' + acceptDefaultText + '</button>'
       + '    </div>'
       + '  </div>'
       + '</div>';
@@ -228,9 +237,10 @@
     var loaded = false;
 
     function syncButtons() {
-      agreeCheckbox.disabled = !hasScrolledToBottom;
-      agreeLabel.classList.toggle('disabled', !hasScrolledToBottom);
-      acceptBtn.disabled = !(hasScrolledToBottom && agreeCheckbox.checked);
+      agreeCheckbox.disabled = !hasScrolledToBottom || isBusy;
+      agreeLabel.classList.toggle('disabled', !hasScrolledToBottom || isBusy);
+      declineBtn.disabled = isBusy;
+      acceptBtn.disabled = isBusy || !(hasScrolledToBottom && agreeCheckbox.checked);
     }
 
     function updateScrollState() {
@@ -282,15 +292,63 @@
     });
 
     declineBtn.addEventListener('click', function () {
+      if (isBusy) return;
       if (!mandatory) {
         closeModal();
+        if (resolveFn) resolveFn(false);
+        return;
+      }
+      if (hasCustomDecline) {
+        isBusy = true;
+        declineBtn.textContent = '處理中...';
+        syncButtons();
+        Promise.resolve()
+          .then(function () { return opts.onDecline({ version: TERMS_VERSION, system: systemKey }); })
+          .then(function () {
+            closeModal();
+            if (resolveFn) resolveFn(false);
+          })
+          .catch(function (err) {
+            isBusy = false;
+            declineBtn.textContent = declineDefaultText;
+            declineNote.textContent = '操作失敗，請稍後再試：' + ((err && err.message) ? err.message : String(err || '未知錯誤'));
+            declineNote.classList.add('show');
+            syncButtons();
+          });
         return;
       }
       declineNote.classList.add('show');
     });
 
     acceptBtn.addEventListener('click', function () {
-      if (!hasScrolledToBottom || !agreeCheckbox.checked) return;
+      if (isBusy || !hasScrolledToBottom || !agreeCheckbox.checked) return;
+      if (hasCustomAccept) {
+        isBusy = true;
+        declineNote.classList.remove('show');
+        acceptBtn.textContent = '儲存同意紀錄中...';
+        syncButtons();
+        Promise.resolve()
+          .then(function () {
+            return opts.onAccept({ version: TERMS_VERSION, system: systemKey });
+          })
+          .then(function () {
+            closeModal();
+            try {
+              window.dispatchEvent(new CustomEvent('sshs:terms-accepted', {
+                detail: { version: TERMS_VERSION, system: systemKey }
+              }));
+            } catch (e) {}
+            if (resolveFn) resolveFn(true);
+          })
+          .catch(function (err) {
+            isBusy = false;
+            acceptBtn.textContent = acceptDefaultText;
+            declineNote.textContent = '儲存同意紀錄失敗，請稍後再試：' + ((err && err.message) ? err.message : String(err || '未知錯誤'));
+            declineNote.classList.add('show');
+            syncButtons();
+          });
+        return;
+      }
       writeConsent();
       closeModal();
       try {
@@ -298,6 +356,7 @@
           detail: { version: TERMS_VERSION, system: systemKey }
         }));
       } catch (e) {}
+      if (resolveFn) resolveFn(true);
     });
 
     if (!mandatory) {
@@ -418,13 +477,24 @@
 
   function boot() {
     ensureFooterLink();
-    if (!hasValidConsent()) {
+    if (gateMode !== 'account' && !hasValidConsent()) {
       showModal(true);
     }
   }
 
+  window.SSHS_TERMS_VERSION = TERMS_VERSION;
   window.openSshsTermsConsent = function () {
     showModal(false);
+  };
+  window.requireSshsTermsConsent = function (options) {
+    if (activeHost || document.getElementById('sshsTermsConsentHost')) {
+      return Promise.resolve(false);
+    }
+    return new Promise(function (resolve) {
+      var opts = Object.assign({}, options || {});
+      opts._resolve = resolve;
+      showModal(true, opts);
+    });
   };
 
   if (document.body) {
