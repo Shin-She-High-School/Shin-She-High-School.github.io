@@ -22,6 +22,7 @@
 		}
 	</script>
 	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 		<style>
 *, *::before, *::after {
 	box-sizing: border-box;
@@ -469,8 +470,6 @@ html, body {
 	font-weight: 800;
 	margin-bottom: 20px;
 	color: #0f172a;
-	border-left: 6px solid #4f46e5;
-	padding-left: 15px;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -714,7 +713,7 @@ html, body {
 					<label id="onboardDeptLabel" class="block text-xs font-black text-slate-700 mb-1.5">科別-班級 (數字代表目前班級)</label>
 					<select id="onboardEntryDept" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white"></select>
 				</div>
-				<button type="button" id="btnSubmitOnboard" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" onclick="submitGoogleOnboarding()">完成建檔並進入系統</button>
+				<button type="button" id="btnSubmitOnboard" class="w-full bg-gradient-to-r from-purple-600 via-indigo-600 to-slate-800 hover:from-purple-700 hover:to-slate-900 text-white font-bold py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" onclick="submitGoogleOnboarding()">完成註冊並進入系統</button>
 			</div>
 			<div class="text-center">
 				<button type="button" onclick="cancelGoogleOnboarding()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">← 取消並切換其他 Google 帳號</button>
@@ -757,6 +756,15 @@ html, body {
 					<i class="fa-solid fa-arrow-right text-xs"></i>
 				</button>
 			</form>
+			<div class="relative flex items-center">
+				<div class="flex-grow border-t border-slate-200"></div>
+				<span class="shrink mx-3 text-[11px] font-bold text-slate-400">或</span>
+				<div class="flex-grow border-t border-slate-200"></div>
+			</div>
+			<button type="button" id="googleAdminLoginBtn" onclick="handleGoogleLogin('admin')" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-400 font-black py-3 px-4 rounded-2xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-center gap-2.5 cursor-pointer">
+				<i class="fa-brands fa-google text-base text-rose-500"></i>
+				<span>使用已綁定 Google 帳號登入</span>
+			</button>
 			<div class="text-center">
 				<button type="button" onclick="exitAdminLoginView()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition cursor-pointer">
 					← 返回學校 Google 登入
@@ -849,17 +857,23 @@ html, body {
 				<div class="app-container mt-2">
 					<div id="adminBackend" class="admin-backend">
 						<div class="admin-header">
-							<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-								<div class="flex items-center gap-2">
-									<span id="backendTitle">資料管理</span>
-									<span id="adminTotalCountText" class="text-xs sm:text-sm font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg shadow-sm" style="display:none;">共 0 筆帳號</span>
-								</div>
-								<button id="backToTrialBtn" class="btn-mini" style="background:#6c757d; display:none;" onclick="handleReturnToTrial()">返回檢核表試算</button>
-								<button id="auditLogHeaderBtn" class="btn-mini" style="background:#4f46e5; display:none;" onclick="openIndependentPage('auditLogView')">📜 歷史異動紀錄</button>
-								<button id="feedbackListHeaderBtn" class="btn-mini" style="background:#8b5cf6; display:none;" onclick="openIndependentPage('feedbackListView')">💡 檢視意見回饋</button>
-								<button id="announceMgmtHeaderBtn" class="btn-mini" style="background:#f59e0b; display:none;" onclick="openIndependentPage('announceMgmtView')">📢 公告管理</button>
+							<div class="flex items-center gap-2 flex-wrap">
+								<span class="w-2.5 h-6 rounded-full bg-purple-600"></span>
+								<span id="backendTitle">資料管理</span>
+								<span id="adminTotalCountText" class="text-xs sm:text-sm font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg shadow-sm" style="display:none;">共 0 筆帳號</span>
+							</div>
+							<div class="flex items-center gap-2 flex-wrap">
+								<nav id="adminMgmtTabs" class="hidden flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold flex-wrap">
+									<button type="button" id="adminTabBtnAccounts" onclick="switchAdminMgmtTab('accounts')" class="px-3 py-1.5 rounded-lg transition bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/80 flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-users-gear text-xs"></i> <span>帳號與學分</span></button>
+									<button type="button" id="adminTabBtnRoster" onclick="switchAdminMgmtTab('rosterMgmtView')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-database text-xs"></i> <span>基礎資料庫</span></button>
+									<button type="button" id="adminTabBtnAnnounce" onclick="switchAdminMgmtTab('announceMgmtView')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-bullhorn text-xs"></i> <span>公告管理</span></button>
+									<button type="button" id="adminTabBtnFeedback" onclick="switchAdminMgmtTab('feedbackListView')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-comments text-xs"></i> <span>意見回饋</span></button>
+									<button type="button" id="adminTabBtnAudit" onclick="switchAdminMgmtTab('auditLogView')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-scroll text-xs"></i> <span>操作紀錄</span></button>
+								</nav>
+								<button type="button" id="backToTrialBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer" style="display:none;" onclick="handleReturnToTrial()"><i class="fa-solid fa-arrow-left text-[11px]"></i> <span>返回檢核表試算</span></button>
 							</div>
 						</div>
+						<div id="adminTabAccounts">
 						<div id="adminStatsPanel" class="mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 						<div class="admin-toolbar">
 							<input type="text" id="adminSearchInput" class="admin-filter-input" placeholder="搜尋姓名或帳號" oninput="fetchAdminList(true)">
@@ -949,201 +963,50 @@ html, body {
 							</table>
 						</div>
 						<div id="adminCardsContainer" class="admin-cards-grid"></div>
-					</div>
-					<div id="unsetNoticeBox" class="hidden app-container my-6">
-						<div class="bg-white border-2 border-amber-300 rounded-2xl p-8 text-center shadow-md max-w-xl mx-auto">
-							<div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-black">⚠️</div>
-							<h3 class="text-xl font-black text-slate-800 mb-2">帳號資料未設定，請聯絡管理員更改！</h3>
-							<p class="text-slate-600 text-sm mb-6 font-semibold leading-relaxed">
-								您目前的入學年或科別班級尚未設定，無法進行學分試算。<br>請點擊下方按鈕聯繫管理員協助更正帳號設定。
-							</p>
-							<a href="https://lin.ee/8lAX4cB5" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#06C755] hover:bg-[#05b34c] text-white text-sm font-extrabold rounded-xl shadow-md transition-all">
-								<span>💬 聯絡管理員</span>
-							</a>
 						</div>
-					</div>
-					<div id="underConstructionBox" class="hidden bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm my-6">
-						<h3 class="text-xl font-bold text-slate-800 mb-2">課程資料建置中！</h3>
-						<p class="text-slate-500 text-sm">目前選擇的年度與科別（<span id="constYearDept" class="font-bold text-[#059669]"></span>）課程資料建置中！</p>
-					</div>
-					<div id="mobileCardsContainer" class="mobile-cards-grid"></div>
-				</div>
-			</div>
-			<div id="pageAnnounceView" class="app-container mt-4 hidden">
-				<div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-					<div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-						<span class="font-black text-slate-800 text-xl flex items-center gap-2">
-							<span class="w-2.5 h-5 rounded-full bg-amber-500"></span>
-							📢 系統公告歷史消息
-						</span>
-						<button type="button" class="btn-mini bg-slate-600 hover:bg-slate-700 text-white font-extrabold px-3" onclick="closeIndependentPage()">← 返回上一頁</button>
-					</div>
-					<div id="independentAnnounceList" class="space-y-3"></div>
-				</div>
-			</div>
-			<div id="pageAuditLogView" class="app-container mt-4 hidden pb-12">
-				<div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-					<div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-						<span class="font-black text-slate-800 text-xl flex items-center gap-2">
-							<span class="w-2.5 h-5 rounded-full bg-indigo-600"></span>
-							📜 全域稽核日誌 (Audit Log) 進階分析
-						</span>
-						<button type="button" class="btn-mini bg-slate-600 hover:bg-slate-700 text-white font-extrabold px-3" onclick="closeIndependentPage()">← 返回管理後台</button>
-					</div>
-					<div class="mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
-						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-							<input type="text" id="auditSearchInput" class="admin-filter-input w-full text-xs" placeholder="🔍 搜尋姓名、學號或 IP" oninput="renderAuditLogList()">
-							<div class="relative flex-1 min-w-[130px]" id="ms-wrap-audit-action">
-								<div class="sort-select flex justify-between items-center cursor-pointer bg-white h-full text-xs" onclick="toggleMS(event, 'audit-action')">
-									<span class="truncate pr-2 font-bold text-slate-700" id="ms-text-audit-action">所有異動項目</span>
-									<span class="text-[10px] text-slate-400">▼</span>
+						<div id="pageRosterMgmtView" class="hidden">
+							<div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3 mb-4 gap-3">
+								<div class="flex items-center gap-2.5 flex-wrap">
+									<h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
+										<span class="w-2 h-5 rounded-full bg-blue-600"></span>
+										<span>🗄️ 基礎資料庫線上維護</span>
+									</h2>
+									<span id="rosterCountBadge" class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-lg">共 0 筆</span>
+									<div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold gap-1 flex-wrap">
+										<button type="button" id="rosterSubTabStudents" onclick="switchRosterSubTab('students')" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition cursor-pointer">🧑‍🎓 學生信箱名冊</button>
+										<button type="button" id="rosterSubTabTutors" onclick="switchRosterSubTab('tutors')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">👩‍🏫 導師名單</button>
+										<button type="button" id="rosterSubTabStaffs" onclick="switchRosterSubTab('staffs')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">👨‍🏫 教職員名單</button>
+										<button type="button" id="rosterSubTabCurriculums" onclick="switchRosterSubTab('curriculums')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">📚 課綱與學分</button>
+									</div>
 								</div>
-								<div id="ms-drop-audit-action" class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg hidden max-h-60 overflow-y-auto custom-scrollbar p-1.5 flex-col gap-0.5">
-									<label class="flex items-center gap-2 p-1.5 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700 border-b border-slate-100 pb-1.5 mb-1">
-										<input type="checkbox" value="all" class="ms-all-audit-action text-indigo-600 focus:ring-indigo-500 rounded" onchange="handleMSAll('audit-action', this)" checked> (全選所有異動項目)
-									</label>
-									<div class="text-[10px] font-black text-slate-400 px-1 pt-1">📘 學分與課綱類</div>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="變更學分紀錄" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 變更學分紀錄</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="切換版本" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 切換版本</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="批次全部及格" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 批次全部及格</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="批次學分歸零" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 批次學分歸零</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="單學期全選及格" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 單學期全選及格</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="單學期學分歸零" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 單學期學分歸零</label>
-									<div class="text-[10px] font-black text-slate-400 px-1 pt-1.5 border-t border-slate-100">📝 帳號與個人資料</div>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="更改帳號資料" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 更改帳號資料</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="重設帳號密碼" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 重設帳號密碼</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="更新個人資料" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 更新個人資料</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="更新輔導教師授權" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 更新輔導教師授權</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="送出系統回饋" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 送出系統回饋</label>
-									<div class="text-[10px] font-black text-slate-400 px-1 pt-1.5 border-t border-slate-100">📢 系統公告</div>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="發布系統公告" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 發布系統公告</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="編輯系統公告" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 編輯系統公告</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="更新公告排序" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 更新公告排序</label>
-									<div class="text-[10px] font-black text-slate-400 px-1 pt-1.5 border-t border-slate-100">🔑 系統登入與安全</div>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="使用者登入" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 使用者登入</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="登入失敗" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 登入失敗</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="使用者登出" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 使用者登出</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="使用者註冊" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 使用者註冊</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="註冊失敗" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 註冊失敗</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="忘記密碼" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 忘記密碼</label>
-									<div class="text-[10px] font-black text-slate-400 px-1 pt-1.5 border-t border-slate-100">⚠️ 刪除與警示</div>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="系統錯誤" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 系統錯誤</label>
-									<label class="flex items-center gap-2 p-1 hover:bg-slate-50 cursor-pointer rounded text-xs font-bold text-slate-700"><input type="checkbox" value="刪除帳號" class="ms-opt-audit-action rounded text-indigo-600" onchange="handleMSOpt('audit-action')"> 刪除帳號</label>
+								<div class="flex items-center gap-2 flex-wrap">
+									<select id="rosterFilterSelect" onchange="renderRosterTable()" class="border border-slate-300 bg-white text-xs px-2.5 py-1.5 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold text-slate-700 cursor-pointer"></select>
+									<input type="text" id="rosterSearchInput" oninput="renderRosterTable()" placeholder="搜尋姓名、學號/編號、信箱、班級..." class="border border-slate-300 text-xs px-3 py-1.5 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 w-44 sm:w-56 bg-white">
+									<input type="file" id="rosterImportInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleRosterImport(event)">
+									<button type="button" onclick="document.getElementById('rosterImportInput').click()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-sm cursor-pointer">📥 匯入本表</button>
+									<button type="button" onclick="exportCurrentRosterTab()" class="text-xs bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-sm cursor-pointer">📤 匯出本表</button>
+									<button type="button" onclick="openRosterEditModal(null)" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-sm cursor-pointer">➕ 單筆新增</button>
+									<button type="button" onclick="loadRosterData(true)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">🔄 重新整理</button>
+									<button type="button" onclick="clearCurrentRosterTab()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">🧹 清空本表</button>
 								</div>
 							</div>
-							<select id="auditFilterOperatorRole" class="sort-select text-xs bg-white" onchange="renderAuditLogList()">
-								<option value="all">所有操作身分</option>
-								<option value="admin">👑 管理員</option>
-								<option value="counselor">💜 輔導教師</option>
-								<option value="teacher">👩‍🏫 教師/導師</option>
-								<option value="student">🎓 學生</option>
-							</select>
-						</div>
-						<div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
-							<div class="flex items-center gap-2 w-full sm:w-auto">
-								<span class="text-xs font-bold text-slate-500 shrink-0">日期區間:</span>
-								<input type="date" id="auditStartDate" class="admin-filter-input text-xs py-1 px-2 bg-white" onchange="renderAuditLogList()">
-								<span class="text-xs text-slate-400">至</span>
-								<input type="date" id="auditEndDate" class="admin-filter-input text-xs py-1 px-2 bg-white" onchange="renderAuditLogList()">
-							</div>
-							<div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-								<button type="button" class="text-xs font-extrabold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer" onclick="resetAuditFilters()">重設篩選</button>
-								<button type="button" class="text-xs font-extrabold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer" onclick="exportAuditLogsToCsv()">
-									<i class="fa-solid fa-file-csv"></i>
-									<span>匯出 CSV</span>
-								</button>
-								<span id="auditCountText" class="text-xs font-bold text-slate-500">共 0 筆紀錄</span>
+							<div id="rosterPolicyNotice" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800"></div>
+							<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white min-h-[280px]">
+								<table class="w-full text-left text-xs sm:text-sm min-w-[760px]">
+									<thead id="rosterTableHeader" class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs whitespace-nowrap"></thead>
+									<tbody id="rosterTableBody" class="divide-y divide-slate-100"></tbody>
+								</table>
 							</div>
 						</div>
-					</div>
-					<div id="auditLogTableContainer" class="overflow-x-auto overflow-y-auto w-full custom-scrollbar max-h-[60dvh] border border-slate-200 rounded-xl relative">
-						<table class="w-full border-collapse text-left text-xs">
-							<thead class="sticky top-0 z-20 bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200 shadow-xs">
-								<tr>
-									<th class="p-3 w-36 bg-slate-100 font-mono">異動時間</th>
-									<th class="p-3 w-28 bg-slate-100">操作者 (IP)</th>
-									<th class="p-3 w-28 bg-slate-100">目標對象</th>
-									<th class="p-3 w-24 bg-slate-100">異動項目</th>
-									<th class="p-3 bg-slate-100">前後比對與詳細變更紀錄</th>
-								</tr>
-							</thead>
-							<tbody id="auditLogListBody" class="divide-y divide-slate-100 font-semibold text-slate-800"></tbody>
-						</table>
-					</div>
-				</div>
-			</div>
-			<div id="pageFeedbackListView" class="app-container mt-4 hidden">
-				<div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-					<div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-						<span class="font-black text-slate-800 text-xl flex items-center gap-2">
-							<span class="w-2.5 h-5 rounded-full bg-violet-600"></span>
-							💡 意見回饋紀錄管理
-						</span>
-						<button type="button" class="btn-mini bg-slate-600 hover:bg-slate-700 text-white font-extrabold px-3" onclick="closeIndependentPage()">← 返回管理後台</button>
-					</div>
-					<div class="mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-							<input type="text" id="fbSearchInput" class="admin-filter-input w-full text-xs" placeholder="🔍 搜尋姓名、學號或內容" oninput="renderFeedbackList()">
-							<select id="fbFilterCategory" class="sort-select text-xs bg-white" onchange="renderFeedbackList()">
-								<option value="all">所有回饋類別</option>
-								<option value="功能建議">💡 功能建議</option>
-								<option value="操作問題">⚠️ 操作問題</option>
-								<option value="學分資料疑義">📘 學分資料疑義</option>
-								<option value="其他">💬 其他寶貴意見</option>
-							</select>
-							<select id="fbFilterRole" class="sort-select text-xs bg-white" onchange="renderFeedbackList()">
-								<option value="all">所有提交身分</option>
-								<option value="student">🎓 學生</option>
-								<option value="teacher">👩‍🏫 教師/導師</option>
-								<option value="counselor">💜 輔導教師</option>
-								<option value="admin">👑 管理員</option>
-							</select>
-						</div>
-						<div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
-							<button type="button" class="text-xs font-extrabold text-violet-600 hover:text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1 rounded-lg transition" onclick="refreshFeedbackList()">🔄 重新整理</button>
-							<span id="fbCountText" class="text-xs font-bold text-slate-500">共 0 筆回饋</span>
-						</div>
-					</div>
-					<div class="overflow-x-hidden w-full custom-scrollbar max-h-[60dvh] border border-slate-200 rounded-xl">
-						<table class="w-full border-collapse text-left text-xs table-fixed">
-							<colgroup>
-								<col class="w-[22%] sm:w-[18%]">
-								<col class="w-[20%] sm:w-[18%]">
-								<col class="w-[18%] sm:w-[16%]">
-								<col class="w-[28%] sm:w-[36%]">
-								<col class="w-[12%] sm:w-[12%]">
-							</colgroup>
-							<thead>
-								<tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
-									<th class="p-2.5 font-mono">提交時間</th>
-									<th class="p-2.5">提交者</th>
-									<th class="p-2.5">類別</th>
-									<th class="p-2.5">回饋內容與寶貴建言</th>
-									<th class="p-2.5 text-center">操作</th>
-								</tr>
-							</thead>
-							<tbody id="feedbackListBody" class="divide-y divide-slate-100 font-semibold text-slate-800"></tbody>
-						</table>
-					</div>
-				</div>
-			</div>
-			<div id="pageAnnounceMgmtView" class="app-container mt-4 hidden pb-28">
+						<div id="pageAnnounceMgmtView" class="hidden">
 				<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6 gap-3 flex-wrap">
-					<div class="flex items-center gap-3">
-						<button type="button" class="btn-table-action bg-slate-700 hover:bg-slate-800 text-white rounded-xl transition shadow-xs" onclick="closeIndependentPage()" title="返回管理後台">
-							<i class="fa-solid fa-arrow-left text-xs"></i>
-						</button>
-						<div>
-							<h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
-								<span class="w-2.5 h-6 rounded-full bg-amber-500"></span>
-								系統公告發布與管理
-							</h2>
-							<p class="text-xs text-slate-500 font-bold mt-0.5">即時發布檢核規範、教務時程與重要提醒，支援跑馬燈同步與排程展示</p>
-						</div>
+					<div>
+						<h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+							<span class="w-2.5 h-6 rounded-full bg-amber-500"></span>
+							系統公告發布與管理
+						</h2>
+						<p class="text-xs text-slate-500 font-bold mt-0.5">即時發布檢核規範、教務時程與重要提醒，支援跑馬燈同步與排程展示</p>
 					</div>
-					<button type="button" class="px-4 py-2 text-xs font-black rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 transition" onclick="closeIndependentPage()">
-						返回管理後台
-					</button>
 				</div>
 				<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 					<div class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-4">
@@ -1220,6 +1083,137 @@ html, body {
 						</div>
 						<div id="adminAnnounceList" class="space-y-3"></div>
 					</div>
+				</div>
+						</div>
+						<div id="pageFeedbackListView" class="hidden">
+					<div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+						<span class="font-black text-slate-800 text-base sm:text-lg flex items-center gap-2">
+							<span class="w-2 h-5 rounded-full bg-violet-600"></span>
+							💡 意見回饋紀錄管理
+						</span>
+					</div>
+					<div class="mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+						<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+							<input type="text" id="fbSearchInput" class="admin-filter-input w-full text-xs" placeholder="🔍 搜尋姓名、學號或內容" oninput="renderFeedbackList()">
+							<select id="fbFilterCategory" class="sort-select text-xs bg-white" onchange="renderFeedbackList()">
+								<option value="all">所有回饋類別</option>
+								<option value="功能建議">💡 功能建議</option>
+								<option value="操作問題">⚠️ 操作問題</option>
+								<option value="學分資料疑義">📘 學分資料疑義</option>
+								<option value="其他">💬 其他寶貴意見</option>
+							</select>
+							<select id="fbFilterRole" class="sort-select text-xs bg-white" onchange="renderFeedbackList()">
+								<option value="all">所有提交身分</option>
+								<option value="student">🎓 學生</option>
+								<option value="teacher">👩‍🏫 教師/導師</option>
+								<option value="counselor">💜 輔導教師</option>
+								<option value="admin">👑 管理員</option>
+							</select>
+							<select id="fbFilterStatus" class="sort-select text-xs bg-white" onchange="renderFeedbackList()">
+								<option value="all">所有處理狀態</option>
+								<option value="pending">⏳ 待處理</option>
+								<option value="resolved">✅ 已處理</option>
+							</select>
+						</div>
+						<div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+							<button type="button" class="text-xs font-extrabold text-violet-600 hover:text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1 rounded-lg transition" onclick="refreshFeedbackList()">🔄 重新整理</button>
+							<span id="fbCountText" class="text-xs font-bold text-slate-500">共 0 筆回饋</span>
+						</div>
+					</div>
+					<div class="overflow-x-hidden w-full custom-scrollbar max-h-[60dvh] border border-slate-200 rounded-xl">
+						<table class="w-full border-collapse text-left text-xs table-fixed">
+							<colgroup>
+								<col class="w-[15%]">
+								<col class="w-[15%]">
+								<col class="w-[13%]">
+								<col class="w-[13%]">
+								<col class="w-[29%]">
+								<col class="w-[15%]">
+							</colgroup>
+							<thead>
+								<tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
+									<th class="p-2.5 font-mono">提交時間</th>
+									<th class="p-2.5">提交者</th>
+									<th class="p-2.5">類別</th>
+									<th class="p-2.5 text-center">狀態</th>
+									<th class="p-2.5">回饋內容與寶貴建言</th>
+									<th class="p-2.5 text-center">操作</th>
+								</tr>
+							</thead>
+							<tbody id="feedbackListBody" class="divide-y divide-slate-100 font-semibold text-slate-800"></tbody>
+						</table>
+					</div>
+						</div>
+						<div id="pageAuditLogView" class="hidden space-y-3">
+							<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span class="w-2.5 h-6 rounded-full bg-indigo-600"></span>
+									<h3 class="text-sm font-black text-slate-800">系統操作紀錄</h3>
+									<span id="auditCountText" class="text-xs font-bold text-slate-400 ml-2">共 0 筆紀錄</span>
+								</div>
+								<div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+									<select id="auditActionFilter" onchange="renderAuditLogList()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+										<option value="all">全部紀錄</option>
+										<option value="credits">學分與課綱異動</option>
+										<option value="accounts">帳號與個人資料</option>
+										<option value="roster">基礎資料庫維護</option>
+										<option value="announce_fb">公告與意見回饋</option>
+										<option value="auth_ops">登入／登出與安全</option>
+									</select>
+									<input type="text" id="auditSearchInput" oninput="renderAuditLogList()" placeholder="搜尋執行人、目標對象、IP、修改內容..." class="flex-1 sm:w-52 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+									<button type="button" onclick="resetAuditFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer">清除篩選</button>
+									<button type="button" onclick="exportAuditLogsToCsv()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer">📥 匯出 CSV</button>
+									<button type="button" onclick="refreshAuditLogs()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer">重新整理</button>
+								</div>
+							</div>
+							<div id="auditLogTableContainer" class="hidden md:block overflow-x-auto overflow-y-auto custom-scrollbar max-h-[65dvh] border border-slate-200 rounded-2xl">
+								<table class="w-full text-xs text-left border-collapse table-auto">
+									<thead class="sticky top-0 z-20 bg-slate-50 text-slate-600 font-black border-b border-slate-200">
+										<tr>
+											<th class="p-3 w-36 whitespace-nowrap">操作時間</th>
+											<th class="p-3 w-28 whitespace-nowrap">執行人</th>
+											<th class="p-3 w-32 whitespace-nowrap">動作類型</th>
+											<th class="p-3 w-28 whitespace-nowrap">連線 IP</th>
+											<th class="p-3">事件詳細資訊</th>
+										</tr>
+									</thead>
+									<tbody id="auditLogListBody" class="divide-y divide-slate-100 font-bold text-slate-700">
+										<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">載入紀錄中...</td></tr>
+									</tbody>
+								</table>
+							</div>
+							<div id="auditLogCardsView" class="md:hidden space-y-3"></div>
+						</div>
+					</div>
+					<div id="unsetNoticeBox" class="hidden app-container my-6">
+						<div class="bg-white border-2 border-amber-300 rounded-2xl p-8 text-center shadow-md max-w-xl mx-auto">
+							<div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-black">⚠️</div>
+							<h3 class="text-xl font-black text-slate-800 mb-2">帳號資料未設定，請聯絡管理員更改！</h3>
+							<p class="text-slate-600 text-sm mb-6 font-semibold leading-relaxed">
+								您目前的入學年或科別班級尚未設定，無法進行學分試算。<br>請點擊下方按鈕聯繫管理員協助更正帳號設定。
+							</p>
+							<a href="https://lin.ee/8lAX4cB5" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#06C755] hover:bg-[#05b34c] text-white text-sm font-extrabold rounded-xl shadow-md transition-all">
+								<span>💬 聯絡管理員</span>
+							</a>
+						</div>
+					</div>
+					<div id="underConstructionBox" class="hidden bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm my-6">
+						<h3 class="text-xl font-bold text-slate-800 mb-2">課程資料建置中！</h3>
+						<p class="text-slate-500 text-sm">目前選擇的年度與科別（<span id="constYearDept" class="font-bold text-[#059669]"></span>）課程資料建置中！</p>
+					</div>
+					<div id="mobileCardsContainer" class="mobile-cards-grid"></div>
+				</div>
+			</div>
+			<div id="pageAnnounceView" class="app-container mt-4 hidden">
+				<div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+					<div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+						<span class="font-black text-slate-800 text-xl flex items-center gap-2">
+							<span class="w-2.5 h-5 rounded-full bg-amber-500"></span>
+							📢 系統公告歷史消息
+						</span>
+						<button type="button" class="btn-mini bg-slate-600 hover:bg-slate-700 text-white font-extrabold px-3" onclick="closeIndependentPage()">← 返回上一頁</button>
+					</div>
+					<div id="independentAnnounceList" class="space-y-3"></div>
 				</div>
 			</div>
 			<footer class="bg-slate-900 text-slate-400 py-4 px-4 text-center text-xs border-t border-slate-800 space-y-1 print:hidden mt-12">
@@ -1376,32 +1370,6 @@ html, body {
 			</div>
 		</div>
 	</div>
-	<div id="forceChangePasswordModal" class="modal-overlay" style="display: none; z-index: 999999 !important;">
-		<div class="modal-content !max-w-md !w-full !p-6" onclick="event.stopPropagation()">
-			<div class="modal-header !mb-3 !pb-3 border-b border-amber-200">
-				<span class="font-black text-slate-800 text-lg flex items-center gap-2">
-					<span class="w-2.5 h-5 rounded-full bg-amber-500"></span>
-					⚠️ 請立即設定新密碼
-				</span>
-			</div>
-			<div class="modal-body space-y-4">
-				<p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
-					您的帳號密碼已被管理員重設，為保障個人資料安全，<b class="text-amber-700">首次登入必須設定新密碼</b>後方可繼續使用系統。
-				</p>
-				<div class="input-group mb-2">
-					<label class="text-xs font-black text-slate-700 mb-1">新密碼 (至少 6 碼)</label>
-					<input type="password" id="forceNewPassword" placeholder="請輸入新密碼" class="w-full">
-				</div>
-				<div class="input-group mb-4">
-					<label class="text-xs font-black text-slate-700 mb-1">確認新密碼</label>
-					<input type="password" id="forceConfirmPassword" placeholder="請再次輸入新密碼" class="w-full">
-				</div>
-				<button type="button" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md transition" onclick="submitForceChangePassword()">
-					確認修改並進入系統
-				</button>
-			</div>
-		</div>
-	</div>
 	<div id="courseNoteModal" class="modal-overlay" onclick="handleOutsideClick(event)">
 		<div class="modal-content !max-w-md !w-full !p-6" onclick="event.stopPropagation()">
 			<div class="modal-header !mb-3 !pb-3">
@@ -1454,6 +1422,10 @@ html, body {
 				<input type="text" id="profAccount" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;">
 			</div>
 			<div class="input-group">
+				<label id="profEmailLabel">Email（學校信箱）</label>
+				<input type="email" id="profEmail" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b; font-family: monospace;">
+			</div>
+			<div class="input-group">
 				<label>姓名</label>
 				<input type="text" id="profName" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;">
 			</div>
@@ -1464,13 +1436,25 @@ html, body {
 				<input type="text" id="profTutor" disabled style="background:#f1f5f9; border: 1px solid #cbd5e1; color: #64748b;">
 			</div>
 			<p id="profTipMessage" style="font-size:0.85rem; color:#d946ef; margin-bottom:10px; font-weight:bold;">※ 帳號資料有誤請洽管理員更正，僅能修改密碼。</p>
-			<div class="mb-4">
+			<div id="profContactAdminWrap" class="mb-4">
 				<a href="https://lin.ee/8lAX4cB5" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition-all w-full text-center">
 					<span>💬 聯絡管理員</span>
 				</a>
 			</div>
-			<div class="input-group"><label>更改密碼 (不更改保持空白)</label><input type="password" id="profPassword"></div>
-			<div class="flex gap-2">
+			<div id="profAdminGoogleSection" class="mb-4 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5" style="display:none;">
+				<div class="flex items-center justify-between gap-2">
+					<span class="text-xs font-black text-indigo-900 flex items-center gap-1.5"><i class="fa-brands fa-google text-rose-500"></i><span>管理員 Google 帳號綁定</span></span>
+					<span id="profAdminGoogleStatusBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">尚未綁定</span>
+				</div>
+				<input type="email" id="profAdminGoogleEmail" placeholder="請輸入 Google 信箱（支援學校帳號或 Gmail）" class="w-full p-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl outline-none focus:border-indigo-500 font-mono font-bold bg-white">
+				<div class="flex items-center gap-2">
+					<button type="button" id="btnSaveMyAdminGoogle" onclick="saveMyAdminGoogleEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm cursor-pointer">💾 儲存 Google 綁定</button>
+					<button type="button" id="btnUnbindMyAdminGoogle" onclick="unbindMyAdminGoogleEmail()" class="py-2 px-3 rounded-xl text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer" style="display:none;">解除綁定</button>
+				</div>
+				<p class="text-[11px] text-slate-600 font-semibold leading-relaxed">綁定後可直接透過 Google 登入管理後台（若綁定個人 Gmail，請從 #admin 頁面點選 Google 登入）。</p>
+			</div>
+			<div id="profPasswordGroup" class="input-group"><label>更改密碼 (不更改保持空白)</label><input type="password" id="profPassword"></div>
+			<div id="profSaveBtnWrap" class="flex gap-2">
 				<button class="action-btn btn-admin" style="width:100%;" onclick="updateProfile()">儲存修改</button>
 			</div>
 		</div>
@@ -1481,6 +1465,10 @@ html, body {
 			<input type="hidden" id="editUserId">
 			<div class="input-group"><label>帳號</label><input type="text" id="editUserSid"></div>
 			<div class="input-group"><label>姓名</label><input type="text" id="editUserName"></div>
+			<div class="input-group">
+				<label>Email <span class="text-rose-500">*</span></label>
+				<input type="email" id="editUserEmail" required placeholder="請輸入 Email（如 xxx@st.tc.edu.tw 或 xxx@sshs.tc.edu.tw）" class="font-mono">
+			</div>
 			<div class="input-group">
 				<label>身份</label>
 				<select id="editUserRole" onchange="toggleAdminUserRoleFields(this.value)">
@@ -1503,19 +1491,6 @@ html, body {
 			<div id="editTutorSection" class="input-group">
 				<label id="editTutorLabel">導師</label>
 				<div id="editTutorWrapper"></div>
-			</div>
-			<div class="input-group" style="border-top: 1px solid #f1f5f9; padding-top: 15px; margin-top: 15px;">
-				<label style="color: #6366f1; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; display: block;">密碼重設選項</label>
-				<div class="flex flex-col sm:flex-row gap-2 items-center">
-					<div class="flex gap-1.5 flex-grow w-full sm:w-auto min-w-0">
-						<input type="password" id="editUserCustomPassword" placeholder="自訂新密碼" class="flex-grow p-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-indigo-500 font-semibold min-w-0">
-						<button type="button" class="px-2.5 py-1.5 text-xs font-bold text-white bg-slate-800 hover:bg-slate-900 rounded-lg shrink-0 transition shadow-sm whitespace-nowrap" onclick="customResetPassword()">確認重設</button>
-					</div>
-					<button type="button" class="action-btn shrink-0 w-full sm:w-auto" style="border-radius: 8px; background: linear-gradient(135deg, #6366f1, #4f46e5); font-size: 0.8rem; padding: 9px 10px; margin: 0; white-space: nowrap;" onclick="directResetPasswordToSid()">
-						⚡ 重設為「帳號」
-					</button>
-				</div>
-				<p style="font-size: 0.78rem; color: #64748b; margin-top: 8px; line-height: 1.4;">※ 點擊任意重設按鈕後，系統會立即將該使用者的登入密碼覆寫，並要求其下次登入時強制更改密碼。</p>
 			</div>
 			<button class="action-btn btn-admin" style="width:100%; margin-top: 15px;" onclick="saveAdminUserEdit()">儲存帳號修改</button>
 		</div>
@@ -1576,6 +1551,21 @@ html, body {
 				<button class="action-btn btn-fail-all" style="background:#6c757d;" onclick="toggleUIModal(false,'confirmModal')"><b>取消</b></button>
 				<button class="action-btn btn-pass-all" style="background:#dc3545;" onclick="triggerConfirmAction()"><b>確認</b></button>
 			</div>
+		</div>
+	</div>
+	<div id="rosterEditModal" class="modal-overlay">
+		<div id="rosterEditModalBox" class="modal-content !max-w-lg !w-full" onclick="event.stopPropagation()">
+			<div class="modal-header">
+				<span id="rosterEditModalTitle" class="font-black text-slate-800 text-base">編輯名冊資料</span>
+				<span class="close-modal-btn" onclick="toggleUIModal(false, 'rosterEditModal')">&times;</span>
+			</div>
+			<form id="rosterEditForm" onsubmit="saveRosterEntry(event)" class="space-y-3.5 text-xs sm:text-sm">
+				<div id="rosterEditFields" class="space-y-3"></div>
+				<div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+					<button type="button" onclick="toggleUIModal(false, 'rosterEditModal')" class="px-3.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg font-bold transition cursor-pointer">取消</button>
+					<button type="submit" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm transition cursor-pointer">💾 儲存送出</button>
+				</div>
+			</form>
 		</div>
 	</div>
 	<div id="helpModal" class="modal-overlay">
@@ -1752,6 +1742,11 @@ const AUDIT_ACTION_OPTIONS = [
 	{ group: "🔑 系統登入與安全", items: ["使用者登入", "登入失敗", "使用者登出", "使用者註冊", "註冊失敗", "Google 帳號綁定", "忘記密碼"] },
 	{ group: "⚠️ 刪除與警示", items: ["系統錯誤", "刪除帳號", "刪除學生帳號"] }
 ];
+const INITIAL_OAUTH_CALLBACK = (() => {
+	const sp = new URLSearchParams(window.location.search || '');
+	const h = window.location.hash || '';
+	return sp.has('code') || h.includes('access_token=') || h.includes('refresh_token=');
+})();
 let dbClient = null;
 window.ensureDbClient = function() {
 	if (dbClient) return dbClient;
@@ -1791,7 +1786,6 @@ let confirmAction = null;
 let lastUserId = null;
 let hasLoadedInitialData = false;
 let lastLoadedStudentId = null;
-const teacherCache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000;
 window.escapeHtml = function(str) {
 	if (str === null || str === undefined) return '';
@@ -1911,22 +1905,20 @@ window.handleMSAll = function(type, chk) {
 		document.querySelectorAll(`.ms-opt-${type}`).forEach(c => { c.checked = false; });
 	}
 	updateMSText(type);
-	if (type === 'audit-action') renderAuditLogList();
-	else fetchAdminList(true);
+	fetchAdminList(true);
 };
 window.handleMSOpt = function(type) {
 	const opts = document.querySelectorAll(`.ms-opt-${type}:checked`);
 	const allBox = document.querySelector(`.ms-all-${type}`);
 	if (allBox) allBox.checked = (opts.length === 0);
 	updateMSText(type);
-	if (type === 'audit-action') renderAuditLogList();
-	else fetchAdminList(true);
+	fetchAdminList(true);
 };
 window.updateMSText = function(type) {
 	const opts = document.querySelectorAll(`.ms-opt-${type}:checked`);
 	const textEl = document.getElementById(`ms-text-${type}`);
 	if (!textEl) return;
-	const allText = { role: '所有身份', year: '所有年度', dept: '所有科別', status: '所有畢業狀態', 'audit-action': '所有異動項目' };
+	const allText = { role: '所有身份', year: '所有年度', dept: '所有科別', status: '所有畢業狀態' };
 	if (opts.length === 0) {
 		textEl.innerText = allText[type] || '所有項目';
 		textEl.classList.remove('text-indigo-700');
@@ -1963,7 +1955,6 @@ window.getUserCounselorClasses = function(record) {
 	return Array.isArray(allowedClasses) ? allowedClasses : [];
 };
 window.clearAppRuntimeState = function() {
-	teacherCache.clear();
 	adminListData = [];
 	auditLogsData = [];
 	userFeedbacksData = [];
@@ -2002,7 +1993,7 @@ window.addEventListener('beforeunload', function(e) {
 	}
 });
 const CurriculumService = {
-	years: ["113", "114"],
+	years: ["113", "114", "115"],
 	departments: [
 		"普通科(理工生醫群)-1",
 		"普通科(理工生醫群)-2",
@@ -2034,6 +2025,18 @@ const CurriculumService = {
 			}
 			if (item.curriculum_key && Array.isArray(parsedCourses)) {
 				this.data[item.curriculum_key] = parsedCourses;
+				const sepIdx = String(item.curriculum_key).indexOf('_');
+				if (sepIdx > 0) {
+					const yr = String(item.curriculum_key).slice(0, sepIdx).trim();
+					const dept = String(item.curriculum_key).slice(sepIdx + 1).trim();
+					if (yr && !this.years.includes(yr)) {
+						this.years.push(yr);
+						this.years.sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+					}
+					if (dept && !this.departments.includes(dept)) {
+						this.departments.push(dept);
+					}
+				}
 			}
 		});
 	},
@@ -2584,24 +2587,6 @@ window.evaluateStudentStatus = function(s) {
 	else if (total >= 120) return { status: 'completion', total, statusText: '📜 修業證明資格', badgeClass: 'bg-amber-100 text-amber-800 border border-amber-300' };
 	else return { status: 'fail', total, statusText: '⚠️ 需重補修/成績證明', badgeClass: 'bg-rose-100 text-rose-800 border border-rose-300' };
 };
-window.checkIsTeacherAccount = async function(cleanSid) {
-	if (!cleanSid) return false;
-	const lowerSid = cleanSid.toLowerCase().trim();
-	const cached = teacherCache.get(lowerSid);
-	if (cached && (Date.now() - cached.timestamp < CACHE_TTL_MS)) {
-		return cached.isTeacher;
-	}
-	const client = ensureDbClient();
-	if (!client) return false;
-	try {
-		const { data, error } = await client.rpc('grad_is_teacher_whitelisted', { p_teacher_id: lowerSid });
-		const isTeacher = !!(!error && data);
-		teacherCache.set(lowerSid, { isTeacher, timestamp: Date.now() });
-		return isTeacher;
-	} catch (e) {
-		return false;
-	}
-};
 window.handleAuthInputKeyDown = function(event, field) {
 	if (event.key === 'Enter' || event.keyCode === 13) {
 		event.preventDefault();
@@ -2669,13 +2654,23 @@ const GOOGLE_LOGIN_ROLES = {
 		loadingLabel: '正在前往教職員 Google 驗證...',
 		iconClass: 'text-rose-500',
 		badgeClass: 'text-indigo-700 bg-indigo-50 border-indigo-200'
+	},
+	admin: {
+		btnId: 'googleAdminLoginBtn',
+		hd: '',
+		label: '使用已綁定 Google 帳號登入',
+		loadingLabel: '正在前往管理員 Google 驗證...',
+		iconClass: 'text-rose-500',
+		badgeClass: ''
 	}
 };
 let lastGoogleLoginRole = 'student';
-const renderGoogleLoginBtnContent = (cfg) => `<span class="flex items-center gap-2.5"><i class="fa-brands fa-google text-base ${cfg.iconClass}"></i><span>${escapeHtml(cfg.label)}</span></span><span class="text-[11px] font-mono font-bold ${cfg.badgeClass} border px-2 py-0.5 rounded-lg">@${cfg.hd}</span>`;
+const renderGoogleLoginBtnContent = (cfg) => cfg.hd
+	? `<span class="flex items-center gap-2.5"><i class="fa-brands fa-google text-base ${cfg.iconClass}"></i><span>${escapeHtml(cfg.label)}</span></span><span class="text-[11px] font-mono font-bold ${cfg.badgeClass} border px-2 py-0.5 rounded-lg">@${cfg.hd}</span>`
+	: `<i class="fa-brands fa-google text-base ${cfg.iconClass}"></i><span>${escapeHtml(cfg.label)}</span>`;
 window.setGoogleLoginLoadingUI = function(label = '正在前往 Google 驗證...', activeRole = '') {
 	const retryWrap = document.getElementById('googleLoginRetryWrap');
-	const targetRole = (activeRole === 'student' || activeRole === 'teacher') ? activeRole : 'student';
+	const targetRole = (activeRole === 'student' || activeRole === 'teacher' || activeRole === 'admin') ? activeRole : 'student';
 	Object.entries(GOOGLE_LOGIN_ROLES).forEach(([role, cfg]) => {
 		const btn = document.getElementById(cfg.btnId);
 		if (!btn) return;
@@ -2701,26 +2696,30 @@ window.resetGoogleLoginBtnUI = function() {
 window.handleGoogleLogin = async function(roleType = 'student') {
 	const client = ensureDbClient();
 	if (!client) { showMsg("無法連線至驗證伺服器，請聯絡管理員。", "error"); return; }
-	const role = roleType === 'teacher' ? 'teacher' : 'student';
+	const role = (roleType === 'teacher' || roleType === 'admin') ? roleType : 'student';
 	lastGoogleLoginRole = role;
 	const cfg = GOOGLE_LOGIN_ROLES[role];
+	if (role === 'admin') sessionStorage.setItem('gradAdminGoogleLoginIntent', '1');
+	else sessionStorage.removeItem('gradAdminGoogleLoginIntent');
+	sessionStorage.setItem('gradPendingLoginAudit', 'google');
 	setGoogleLoginLoadingUI(cfg.loadingLabel, role);
 	try {
 		const cleanPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '/');
 		const normalizedPath = cleanPath.endsWith('/') ? cleanPath : (cleanPath + '/');
 		const redirectUrl = window.location.origin + normalizedPath;
+		const queryParams = { prompt: 'select_account' };
+		if (cfg.hd) queryParams.hd = cfg.hd;
 		const { error } = await client.auth.signInWithOAuth({
 			provider: 'google',
 			options: {
 				redirectTo: redirectUrl,
-				queryParams: {
-					prompt: 'select_account',
-					hd: cfg.hd
-				}
+				queryParams
 			}
 		});
 		if (error) throw error;
 	} catch (err) {
+		sessionStorage.removeItem('gradAdminGoogleLoginIntent');
+		sessionStorage.removeItem('gradPendingLoginAudit');
 		showMsg(`Google 登入目前無法啟動：${translateError(err.message)}`, 'error', { skipAudit: true });
 		resetGoogleLoginBtnUI();
 	}
@@ -2752,23 +2751,31 @@ window.openGoogleOnboarding = function(info) {
 	const nameEl = document.getElementById('onboardName');
 	const teacherRoleGroup = document.getElementById('onboardTeacherRoleGroup');
 	const teacherTypeEl = document.getElementById('onboardTeacherType');
+	const yearEl = document.getElementById('onboardEntryYear');
+	const deptEl = document.getElementById('onboardEntryDept');
 	const subtitleEl = document.getElementById('onboardSubtitle');
 	const yearLabel = document.getElementById('onboardYearLabel');
 	const deptLabel = document.getElementById('onboardDeptLabel');
 	if (emailEl) emailEl.value = info?.email || '';
 	if (sidEl) {
 		sidEl.value = info?.suggested_id || '';
-		sidEl.readOnly = onboardIsTeacher;
-		sidEl.className = onboardIsTeacher
-			? 'w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 outline-none font-bold bg-slate-100 text-slate-600 font-mono'
-			: 'w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-bold text-slate-800 bg-white';
-		sidEl.placeholder = onboardIsTeacher ? '教職員編號' : '請輸入學號';
+		sidEl.readOnly = true;
+		sidEl.className = 'w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 outline-none font-bold bg-slate-100 text-slate-600 font-mono';
+		sidEl.placeholder = onboardIsTeacher ? '教職員編號' : '學號';
 	}
 	if (sidLabel) sidLabel.innerText = onboardIsTeacher ? '教職員編號' : '學號';
 	if (nameEl) nameEl.value = info?.suggested_name || '';
-	if (subtitleEl) subtitleEl.innerText = onboardIsTeacher ? '偵測到教職員帳號首次登入，請完成資料建檔' : '偵測到學生學習帳號首次登入，請補填學號與班級';
+	if (subtitleEl) subtitleEl.innerText = onboardIsTeacher ? '已比對學校教職員名冊，請確認基本資料以完成註冊' : '已比對學校學生名冊，請確認學號、姓名與班級以完成註冊';
 	if (teacherRoleGroup) teacherRoleGroup.style.display = onboardIsTeacher ? 'block' : 'none';
-	if (teacherTypeEl) teacherTypeEl.value = '';
+	if (teacherTypeEl) teacherTypeEl.value = onboardIsTeacher ? (info?.is_tutor ? 'tutor' : 'teacher') : '';
+	if (yearEl) {
+		const sugY = String(info?.suggested_year || '').trim();
+		yearEl.value = (sugY && yearEl.querySelector(`option[value="${sugY}"]`)) ? sugY : '';
+	}
+	if (deptEl) {
+		const sugD = String(info?.suggested_dept || '').trim();
+		deptEl.value = (sugD && deptEl.querySelector(`option[value="${sugD}"]`)) ? sugD : '';
+	}
 	if (yearLabel) yearLabel.innerText = onboardIsTeacher ? '負責班級入學年 (導師需設定)' : '入學年 (高三113、高二114、高一115)';
 	if (deptLabel) deptLabel.innerText = onboardIsTeacher ? '負責科別-班級 (導師需設定)' : '科別-班級 (數字代表目前班級)';
 	handleOnboardTeacherTypeChange();
@@ -2837,8 +2844,9 @@ window.submitGoogleOnboarding = async function() {
 		if (!res || !res.ok || !res.profile) {
 			updateSyncStatusIndicator('offline');
 			const reasonMap = {
+				NOT_IN_ROSTER: '您的信箱不在本校教職員生名冊內，無法註冊！請聯繫教務處／管理員建檔。',
 				INVALID_DOMAIN: '請使用學校信箱（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！',
-				TEACHER_NOT_WHITELISTED: '此教職員帳號尚未加入教師白名單，請聯繫教務處／管理員！',
+				TEACHER_NOT_WHITELISTED: '此教職員帳號不在本校教職員名冊內，請聯繫教務處／管理員！',
 				ACCOUNT_CONFLICT: '此學號／編號的身分與目前 Google 帳號不符，請聯繫管理員！',
 				ALREADY_BOUND: '此學號／編號已綁定其他 Google 帳號，請聯繫管理員協助！',
 				EMAIL_ROSTER_MISMATCH: '此學號對應的學校學習帳號與目前登入的 Google 信箱不符，請確認是否登入正確的學習帳號或聯繫管理員！',
@@ -2853,25 +2861,27 @@ window.submitGoogleOnboarding = async function() {
 		verifiedGoogleUsers.add(currentUser.id);
 		lastUserId = currentUser.id;
 		hasLoadedInitialData = true;
+		sessionStorage.setItem('gradRecordedSessionUid', currentUser.id);
 		if (window.location.search || window.location.hash) {
 			history.replaceState(null, '', window.location.pathname);
 		}
+		const loadedOk = await loadFromCloud();
+		if (!loadedOk) return;
 		document.getElementById('authWorkspace').style.display = 'none';
 		document.getElementById('appWorkspace').style.display = 'flex';
-		await loadFromCloud();
 		handleHashRouting();
 		setupRealtimeSubscriptions();
 		fetchAnnouncements();
 		updateUI();
 		updateSyncStatusIndicator('success');
-		showMsg(res.bound_existing ? '已成功綁定既有帳號並保留原本學分紀錄！' : '建檔完成，歡迎使用畢業自我檢核系統！');
+		showMsg(res.bound_existing ? '已成功綁定既有帳號並保留原本學分紀錄！' : '註冊完成，歡迎使用畢業自我檢核系統！');
 	} catch (err) {
 		updateSyncStatusIndicator('offline');
 		showMsg(`建檔失敗：${translateError(err.message)}`, 'error', { skipAudit: true });
 	} finally {
 		if (btn) {
 			btn.disabled = false;
-			btn.innerText = '完成建檔並進入系統';
+			btn.innerText = '完成註冊並進入系統';
 		}
 	}
 };
@@ -2891,14 +2901,17 @@ window.handleAuth = async function() {
 		submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>驗證中...</span>';
 	}
 	try {
+		sessionStorage.setItem('gradPendingLoginAudit', 'admin');
 		const { error } = await client.auth.signInWithPassword({ email, password: pwd });
 		if (error) {
+			sessionStorage.removeItem('gradPendingLoginAudit');
 			try { await client.rpc('grad_log_auth_failure', { p_account: cleanSid, p_reason: translateError(error.message) }); } catch (logErr) {}
 			updateSyncStatusIndicator('offline');
 			showMsg("帳號或密碼錯誤，或此入口僅限管理員登入！", "error", { skipAudit: true });
 			return;
 		}
 	} catch (e) {
+		sessionStorage.removeItem('gradPendingLoginAudit');
 		try { await client.rpc('grad_log_auth_failure', { p_account: cleanSid, p_reason: translateError(e.message) }); } catch (logErr) {}
 		updateSyncStatusIndicator('offline');
 		showMsg("帳號或密碼錯誤，或此入口僅限管理員登入！", "error", { skipAudit: true });
@@ -2919,6 +2932,8 @@ window.handleLogout = async function() {
 			await logAuditRecord("使用者登出", curSid, curName, { status: "登出成功" });
 		}
 		cleanupRealtimeSubscriptions();
+		sessionStorage.removeItem('gradRecordedSessionUid');
+		sessionStorage.removeItem('gradPendingLoginAudit');
 		window.clearAppRuntimeState();
 		const client = ensureDbClient();
 		if (client) await client.auth.signOut();
@@ -2926,11 +2941,107 @@ window.handleLogout = async function() {
 		window.location.reload();
 	} catch (e) { showMsg("登出失敗", 'error'); }
 };
+window.refreshProfAdminGoogleUI = function() {
+	const emailEl = document.getElementById('profAdminGoogleEmail');
+	const badgeEl = document.getElementById('profAdminGoogleStatusBadge');
+	const unbindBtn = document.getElementById('btnUnbindMyAdminGoogle');
+	const boundEmail = (userDBRecord?.email || '').trim().toLowerCase();
+	if (emailEl) emailEl.value = boundEmail;
+	const profEmailEl = document.getElementById('profEmail');
+	if (profEmailEl) profEmailEl.value = boundEmail || '尚未綁定';
+	if (badgeEl) {
+		if (boundEmail) {
+			badgeEl.className = 'text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+			badgeEl.innerText = '已綁定';
+		} else {
+			badgeEl.className = 'text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+			badgeEl.innerText = '尚未綁定';
+		}
+	}
+	if (unbindBtn) unbindBtn.style.display = boundEmail ? 'inline-flex' : 'none';
+};
+window.saveMyAdminGoogleEmail = async function() {
+	const client = ensureDbClient();
+	if (!client || !currentUser) return;
+	const email = (document.getElementById('profAdminGoogleEmail')?.value || '').trim().toLowerCase();
+	if (!email) { showMsg('請輸入要綁定的 Google 信箱！', 'error', { skipAudit: true }); return; }
+	if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showMsg('Google 信箱格式不正確！', 'error', { skipAudit: true }); return; }
+	const btn = document.getElementById('btnSaveMyAdminGoogle');
+	if (btn) { btn.disabled = true; btn.classList.add('opacity-70', 'cursor-wait'); }
+	try {
+		updateSyncStatusIndicator('saving');
+		const { data: res, error } = await client.rpc('grad_admin_set_google_email', {
+			p_target_user_id: userDBRecord?.id || null,
+			p_email: email
+		});
+		if (error) throw error;
+		if (!res || !res.ok) {
+			updateSyncStatusIndicator('offline');
+			if (res?.reason === 'INVALID_EMAIL') showMsg('Google 信箱格式不正確！', 'error', { skipAudit: true });
+			else if (res?.reason === 'EMAIL_TAKEN') showMsg(`此 Google 信箱已被帳號「${res.conflict_sid || ''}」使用！`, 'error', { skipAudit: true });
+			else if (res?.reason === 'ADMIN_ONLY') showMsg('僅管理員可設定 Google 帳號綁定！', 'error', { skipAudit: true });
+			else showMsg('綁定失敗，請再試一次！', 'error', { skipAudit: true });
+			return;
+		}
+		if (userDBRecord) userDBRecord.email = res.email || email;
+		refreshProfAdminGoogleUI();
+		updateSyncStatusIndicator('success');
+		showMsg('✅ 管理員 Google 帳號綁定成功！');
+	} catch (err) {
+		updateSyncStatusIndicator('offline');
+		showMsg('綁定失敗：' + translateError(err.message), 'error', { skipAudit: true });
+	} finally {
+		if (btn) { btn.disabled = false; btn.classList.remove('opacity-70', 'cursor-wait'); }
+	}
+};
+window.unbindMyAdminGoogleEmail = function() {
+	const client = ensureDbClient();
+	if (!client || !currentUser) return;
+	showConfirmModal('解除綁定後，下次需改用管理員帳號密碼登入 #admin，確定要解除嗎？', '解除 Google 綁定', async () => {
+		try {
+			updateSyncStatusIndicator('saving');
+			const { data: res, error } = await client.rpc('grad_admin_set_google_email', {
+				p_target_user_id: userDBRecord?.id || null,
+				p_email: ''
+			});
+			if (error) throw error;
+			if (!res || !res.ok) {
+				updateSyncStatusIndicator('offline');
+				showMsg('解除綁定失敗，請再試一次！', 'error', { skipAudit: true });
+				toggleUIModal(false, 'confirmModal');
+				return;
+			}
+			const unboundSelfOAuth = isGoogleOAuthUser(currentUser) && userDBRecord?.id && userDBRecord.id !== currentUser.id;
+			if (userDBRecord) userDBRecord.email = null;
+			refreshProfAdminGoogleUI();
+			updateSyncStatusIndicator('success');
+			toggleUIModal(false, 'confirmModal');
+			if (unboundSelfOAuth) {
+				toggleUIModal(false, 'profileModal');
+				showMsg('已解除 Google 綁定，請重新登入！');
+				try { await client.auth.signOut(); } catch (soErr) {}
+			} else {
+				showMsg('已解除管理員 Google 帳號綁定！');
+			}
+		} catch (err) {
+			updateSyncStatusIndicator('offline');
+			showMsg('解除綁定失敗：' + translateError(err.message), 'error', { skipAudit: true });
+			toggleUIModal(false, 'confirmModal');
+		}
+	});
+};
 window.openProfile = function() {
 	if (!currentUser) return;
 	const curData = userDBRecord || currentUser.user_metadata, role = curData.role || 'student';
-	initDropdowns(role === 'admin');
+	const isAdmin = (role === 'admin');
+	const isNonAdminOAuth = !isAdmin && isGoogleOAuthUser(currentUser);
+	initDropdowns(isAdmin);
 	document.getElementById('profAccount').value = curData.student_id || '';
+	const profEmailEl = document.getElementById('profEmail');
+	if (profEmailEl) {
+		const resolvedEmail = (curData.email || '').trim().toLowerCase() || (isGoogleOAuthUser(currentUser) ? (currentUser.email || '').trim().toLowerCase() : '');
+		profEmailEl.value = resolvedEmail || '尚未綁定';
+	}
 	document.getElementById('profName').value = curData.full_name || '';
 	document.getElementById('profEntryYear').value = curData.entry_year || '未設定';
 	const isCounselorDept = String(curData.entry_dept || '').startsWith('[');
@@ -2938,6 +3049,17 @@ window.openProfile = function() {
 	document.getElementById('profStudentTutorArea').style.display = role === 'student' ? 'block' : 'none';
 	if (role === 'student') document.getElementById('profTutor').value = curData.tutor || '未設定';
 	document.getElementById('profPassword').value = '';
+	const adminGoogleSec = document.getElementById('profAdminGoogleSection');
+	const contactAdminWrap = document.getElementById('profContactAdminWrap');
+	const pwdGroup = document.getElementById('profPasswordGroup');
+	const saveBtnWrap = document.getElementById('profSaveBtnWrap');
+	const tipEl = document.getElementById('profTipMessage');
+	if (adminGoogleSec) adminGoogleSec.style.display = isAdmin ? 'block' : 'none';
+	if (contactAdminWrap) contactAdminWrap.style.display = isAdmin ? 'none' : 'block';
+	if (pwdGroup) pwdGroup.style.display = isNonAdminOAuth ? 'none' : 'block';
+	if (saveBtnWrap) saveBtnWrap.style.display = isNonAdminOAuth ? 'none' : 'flex';
+	if (tipEl) tipEl.innerText = isAdmin ? '※ 您目前為系統管理員，可在此綁定 Google 帳號或更改管理員密碼。' : '※ 帳號資料有誤請洽管理員更正。';
+	if (isAdmin) refreshProfAdminGoogleUI();
 	toggleUIModal(true, 'profileModal');
 };
 window.updateProfile = async function() {
@@ -2961,47 +3083,6 @@ window.updateProfile = async function() {
 		toggleUIModal(false, 'profileModal');
 	} catch (err) {
 		updateSyncStatusIndicator('offline'); showMsg(translateError(err.message), 'error');
-	}
-};
-window.submitForceChangePassword = async function() {
-	const client = ensureDbClient();
-	if (!client || !currentUser) return;
-	const newPwd = document.getElementById('forceNewPassword')?.value.trim();
-	const confirmPwd = document.getElementById('forceConfirmPassword')?.value.trim();
-	if (!newPwd || !confirmPwd) {
-		showMsg("請填寫新密碼與確認密碼！", "error");
-		return;
-	}
-	if (newPwd.length < 6) {
-		showMsg("密碼長度需至少 6 碼！", "error");
-		return;
-	}
-	if (newPwd !== confirmPwd) {
-		showMsg("兩次輸入的密碼不相符！", "error");
-		return;
-	}
-	try {
-		updateSyncStatusIndicator('saving');
-		const { error: authErr } = await client.auth.updateUser({ password: newPwd });
-		if (authErr) throw authErr;
-		const { error: dbErr } = await client.from('grad_checks').update({
-			must_change_password: false,
-			updated_at: new Date().toISOString()
-		}).eq('id', userDBRecord?.id || currentUser.id);
-		if (dbErr) throw dbErr;
-		if (userDBRecord) {
-			userDBRecord.must_change_password = false;
-		}
-		updateSyncStatusIndicator('success');
-		showMsg("密碼修改成功！已解除鎖定。");
-		toggleUIModal(false, 'forceChangePasswordModal');
-		document.getElementById('forceNewPassword').value = '';
-		document.getElementById('forceConfirmPassword').value = '';
-		const curRec = userDBRecord || currentUser?.user_metadata || {};
-		logAuditRecord("強制首次更改密碼", curRec.student_id, curRec.full_name, { status: "修改成功" });
-	} catch (err) {
-		updateSyncStatusIndicator('offline');
-		showMsg("密碼修改失敗：" + translateError(err.message), "error");
 	}
 };
 window.getDeptBadgeInfo = function(deptName) {
@@ -3370,7 +3451,6 @@ window.deleteStudentData = function(id, name) {
 				if (sid) {
 					await client.from('grad_checks').delete().eq('student_id', sid);
 					await client.from('user_feedbacks').delete().eq('student_id', sid);
-					await client.from('audit_logs').delete().or(`target_student_id.eq.${sid},operator_id.eq.${id}`);
 				}
 			}
 			adminListData = adminListData.filter(s => s.id !== id && s.student_id !== sid);
@@ -3411,6 +3491,12 @@ window.openAdminUserEdit = function(index) {
 	document.getElementById('editUserId').value = s.id;
 	document.getElementById('editUserSid').value = s.student_id || '';
 	document.getElementById('editUserName').value = s.full_name || '';
+	const editEmailEl = document.getElementById('editUserEmail');
+	if (editEmailEl) {
+		const normEmail = (s.email || '').trim().toLowerCase();
+		editEmailEl.value = normEmail;
+		editEmailEl.dataset.origEmail = normEmail;
+	}
 	document.getElementById('editUserEntryYear').value = s.entry_year || '未設定';
 	document.getElementById('editUserEntryDept').value = String(s.entry_dept).startsWith('[') ? '未設定' : (s.entry_dept || '未設定');
 	const roleSelect = document.getElementById('editUserRole');
@@ -3422,7 +3508,6 @@ window.openAdminUserEdit = function(index) {
 	}
 	roleSelect.value = s.role || 'student';
 	toggleAdminUserRoleFields(s.role || 'student');
-	document.getElementById('editUserCustomPassword').value = '';
 	toggleUIModal(true, 'adminUserModal');
 };
 window.toggleAdminTutorField = function(roleVal, currentTutor = '') {
@@ -3446,11 +3531,16 @@ window.saveAdminUserEdit = async function() {
 	const sid = document.getElementById('editUserSid').value.split('@')[0].toLowerCase().trim();
 	const name = document.getElementById('editUserName').value.trim();
 	const role = document.getElementById('editUserRole').value;
+	const editEmailEl = document.getElementById('editUserEmail');
+	const newEmail = (editEmailEl?.value || '').trim().toLowerCase();
+	const origEmail = (editEmailEl?.dataset?.origEmail || '').trim().toLowerCase();
 	const targetRecord = adminListData.find(item => item.id === id);
 	let year = document.getElementById('editUserEntryYear').value;
 	let dept = document.getElementById('editUserEntryDept').value;
 	let tutor = (role === 'student') ? (document.getElementById('editUserTutor')?.value || '未設定') : '免設定';
 	if (!sid || !name) { showMsg("請填寫完整帳號與姓名", "error"); return; }
+	if (!newEmail) { showMsg("請輸入 Email！", "error"); return; }
+	if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newEmail)) { showMsg("Email 格式不正確！", "error"); return; }
 	if (role === 'counselor') {
 		year = '未設定';
 		dept = targetRecord?.entry_dept || '[]';
@@ -3468,9 +3558,28 @@ window.saveAdminUserEdit = async function() {
 			new_tutor: tutor
 		});
 		if (error) throw error;
+		if (editEmailEl && newEmail !== origEmail) {
+			const { data: emailRes, error: emailErr } = await client.rpc('grad_admin_set_google_email', {
+				p_target_user_id: id,
+				p_email: newEmail,
+				p_skip_audit: true
+			});
+			if (emailErr) throw emailErr;
+			if (!emailRes || !emailRes.ok) {
+				if (emailRes?.reason === 'INVALID_EMAIL') throw new Error('Email 格式不正確！');
+				if (emailRes?.reason === 'EMAIL_TAKEN') throw new Error(`此 Email 已被帳號「${emailRes.conflict_sid || ''}」使用！`);
+				throw new Error('Email 更新失敗！');
+			}
+			if (id === userDBRecord?.id) userDBRecord.email = emailRes.email || null;
+		}
 		updateSyncStatusIndicator('success');
 		showMsg("帳號資料修改成功！");
-		logAuditRecord("更改帳號資料", sid, name, { year, dept, role });
+		const auditDetails = { year, dept, role, email: newEmail };
+		if (newEmail !== origEmail) {
+			auditDetails.emailChanged = true;
+			if (origEmail) auditDetails.old_email = origEmail;
+		}
+		logAuditRecord("更改帳號資料", sid, name, auditDetails);
 		toggleUIModal(false, 'adminUserModal');
 		fetchAdminList();
 	} catch (err) {
@@ -3478,94 +3587,1079 @@ window.saveAdminUserEdit = async function() {
 		showMsg(translateError(err.message), 'error');
 	}
 };
-window.directResetPasswordToSid = async function() {
-	const client = ensureDbClient();
-	if (!client) return;
-	const id = document.getElementById('editUserId').value, sid = document.getElementById('editUserSid').value.trim(), name = document.getElementById('editUserName').value.trim();
-	if (!sid) { showMsg("無法重設：此帳號目前沒有設定帳號！", "error"); return; }
-	if (sid.length < 6) {
-		showMsg(`無法直接重設：帳號「${sid}」長度小於 6 碼，不符系統密碼規定，請改用左側「自訂新密碼」！`, "error");
+let currentRosterSubTab = 'students';
+let rosterStudentsData = [];
+let rosterStaffsData = [];
+let rosterCurriculumsData = [];
+let rosterLoadedOnce = false;
+let editingRosterKey = null;
+const sanitizeRosterExcelCell = (v) => {
+	if (v === null || v === undefined) return '';
+	const s = String(v);
+	return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+};
+const isValidRosterEmail = (email) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || '').trim());
+const parseRosterCourses = (courses) => {
+	if (Array.isArray(courses)) return courses;
+	if (typeof courses === 'string') {
+		try {
+			const parsed = JSON.parse(courses);
+			return Array.isArray(parsed) ? parsed : [];
+		} catch (e) { return []; }
+	}
+	return [];
+};
+const splitCurriculumKey = (key) => {
+	const s = String(key || '');
+	const idx = s.indexOf('_');
+	if (idx <= 0) return { year: s, dept: '' };
+	return { year: s.slice(0, idx).trim(), dept: s.slice(idx + 1).trim() };
+};
+const calcCurriculumTotalCredits = (courses) => {
+	let total = 0;
+	parseRosterCourses(courses).forEach(item => {
+		if (Array.isArray(item?.credits)) {
+			item.credits.forEach(c => {
+				const n = Number(c);
+				if (!Number.isNaN(n)) total += n;
+			});
+		}
+	});
+	return total;
+};
+const syncCurriculumServiceFromRoster = () => {
+	CurriculumService.data = {};
+	CurriculumService.setCurriculums(rosterCurriculumsData);
+	if (typeof initDropdowns === 'function') initDropdowns();
+};
+window.updateCurriculumJsonStatus = function() {
+	const ta = document.getElementById('rosterFieldCoursesJson');
+	const badge = document.getElementById('rosterCurriculumJsonStatus');
+	if (!ta || !badge) return;
+	try {
+		const parsed = JSON.parse(ta.value || '[]');
+		if (!Array.isArray(parsed)) throw new Error('最外層必須是陣列 [ ... ]');
+		let totalCredits = 0;
+		for (let i = 0; i < parsed.length; i++) {
+			const item = parsed[i];
+			if (!item || typeof item !== 'object' || !String(item.name || '').trim()) {
+				throw new Error(`第 ${i + 1} 筆缺少 name 欄位`);
+			}
+			if (!Array.isArray(item.credits) || item.credits.length !== 6) {
+				throw new Error(`第 ${i + 1} 筆（${item.name}）的 credits 必須為 6 學期陣列`);
+			}
+			item.credits.forEach(c => {
+				const n = Number(c);
+				if (Number.isNaN(n) || n < 0) throw new Error(`第 ${i + 1} 筆（${item.name}）含無效學分數`);
+				totalCredits += n;
+			});
+		}
+		badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700';
+		badge.innerText = `✅ 格式正確：共 ${parsed.length} 門課 / ${totalCredits} 學分`;
+	} catch (e) {
+		badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700';
+		badge.innerText = `❌ JSON 格式錯誤：${e.message || '無法解析'}`;
+	}
+};
+window.applyCurriculumTemplate = function() {
+	const sel = document.getElementById('rosterCurriculumTemplateSelect');
+	const ta = document.getElementById('rosterFieldCoursesJson');
+	if (!sel || !ta || !sel.value) return;
+	const tpl = rosterCurriculumsData.find(r => String(r.curriculum_key) === sel.value);
+	if (!tpl) return;
+	ta.value = JSON.stringify(parseRosterCourses(tpl.courses), null, 2);
+	updateCurriculumJsonStatus();
+};
+window.getNonTutorStaffRows = function() {
+	return rosterStaffsData
+		.filter(r => !r.is_tutor)
+		.sort((a, b) => String(a.staff_no || '').localeCompare(String(b.staff_no || ''), 'zh-Hant', { numeric: true }));
+};
+window.switchRosterSubTab = function(tabKey) {
+	const validTabs = ['students', 'tutors', 'staffs', 'curriculums'];
+	currentRosterSubTab = validTabs.includes(tabKey) ? tabKey : 'students';
+	const btnMap = {
+		students: 'rosterSubTabStudents',
+		tutors: 'rosterSubTabTutors',
+		staffs: 'rosterSubTabStaffs',
+		curriculums: 'rosterSubTabCurriculums'
+	};
+	const activeCls = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition cursor-pointer';
+	const inactiveCls = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+	Object.entries(btnMap).forEach(([k, id]) => {
+		const el = document.getElementById(id);
+		if (el) el.className = (k === currentRosterSubTab) ? activeCls : inactiveCls;
+	});
+	const placeholderMap = {
+		students: '搜尋姓名、學號、信箱、班級...',
+		tutors: '搜尋導師姓名、編號、班級、科別...',
+		staffs: '搜尋教職員編號、姓名、信箱...',
+		curriculums: '搜尋入學年度、科別、課綱代碼...'
+	};
+	const searchEl = document.getElementById('rosterSearchInput');
+	if (searchEl) {
+		searchEl.value = '';
+		searchEl.placeholder = placeholderMap[currentRosterSubTab] || '搜尋資料...';
+	}
+	populateRosterFilter();
+	renderRosterTable();
+};
+window.populateRosterFilter = function() {
+	const sel = document.getElementById('rosterFilterSelect');
+	if (!sel) return;
+	if (currentRosterSubTab === 'students') {
+		sel.classList.remove('hidden');
+		const classes = [...new Set(rosterStudentsData.map(r => String(r.class_name || '').trim()).filter(Boolean))]
+			.sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+		sel.innerHTML = `<option value="">全部班級</option>` + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+	} else if (currentRosterSubTab === 'tutors') {
+		sel.classList.remove('hidden');
+		const years = [...new Set(rosterStaffsData.filter(r => !!r.is_tutor).map(r => String(r.entry_year || '').trim()).filter(y => y && y !== '未設定'))]
+			.sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+		sel.innerHTML = `<option value="">全部學年度</option>` + years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)} 學年度</option>`).join('');
+	} else if (currentRosterSubTab === 'staffs') {
+		sel.innerHTML = '';
+		sel.value = '';
+		sel.classList.add('hidden');
+	} else if (currentRosterSubTab === 'curriculums') {
+		sel.classList.remove('hidden');
+		const years = [...new Set(rosterCurriculumsData.map(r => splitCurriculumKey(r.curriculum_key).year).filter(Boolean))]
+			.sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+		sel.innerHTML = `<option value="">全部學年度</option>` + years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)} 學年度</option>`).join('');
+	}
+};
+window.loadRosterData = async function(force = false) {
+	if (rosterLoadedOnce && !force) {
+		populateRosterFilter();
+		renderRosterTable();
 		return;
 	}
-	showConfirmModal(`您確定要將「${name}」的登入密碼立即重設為其帳號「${sid}」嗎？（使用者首次登入時將被強制要求設定新密碼）`, "確認重設密碼", async () => {
-		try {
-			updateSyncStatusIndicator('saving');
-			const { error } = await client.rpc('admin_reset_user_password', { target_user_id: id, new_password: sid });
-			if (error) throw error;
-			await client.from('grad_checks').update({ must_change_password: true, updated_at: new Date().toISOString() }).eq('id', id);
-			const rec = adminListData.find(s => s.id === id);
-			if (rec) rec.must_change_password = true;
-			updateSyncStatusIndicator('success');
-			showMsg(`已成功將「${name}」的密碼重置為「${sid}」！`);
-			logAuditRecord("重設帳號密碼", sid, name, { method: "一鍵重設為帳號", must_change_password: true });
-			toggleUIModal(false, 'confirmModal'); toggleUIModal(false, 'adminUserModal'); fetchAdminList();
-		} catch (err) { updateSyncStatusIndicator('offline'); showMsg(translateError(err.message), "error"); toggleUIModal(false, 'confirmModal'); }
-	});
-};
-window.customResetPassword = async function() {
 	const client = ensureDbClient();
 	if (!client) return;
-	const id = document.getElementById('editUserId').value, name = document.getElementById('editUserName').value.trim(), sid = document.getElementById('editUserSid').value.trim();
-	const newPwd = document.getElementById('editUserCustomPassword').value.trim();
-	if (!newPwd) { showMsg("請輸入自訂新密碼！", "error"); return; }
-	if (newPwd.length < 6) { showMsg("密碼長度至少需 6 個字元！", "error"); return; }
-	showConfirmModal(`您確定要將「${name}」的登入密碼重設為「${newPwd}」嗎？（使用者首次登入時將被強制要求設定新密碼）`, "確認自訂重設密碼", async () => {
+	const tbody = document.getElementById('rosterTableBody');
+	const notice = document.getElementById('rosterPolicyNotice');
+	if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs font-bold text-slate-400">正在載入基礎資料庫...</td></tr>`;
+	if (notice) { notice.classList.add('hidden'); notice.innerText = ''; }
+	try {
+		const [stuRes, staffRes, curRes] = await Promise.all([
+			client.from('grad_student_emails').select('student_id,email,class_name,seat_no,full_name,entry_year,entry_dept').order('class_name', { ascending: true }).order('seat_no', { ascending: true }).order('student_id', { ascending: true }).range(0, 4999),
+			client.from('grad_staff_emails').select('staff_no,email,full_name,is_tutor,class_name,entry_year,entry_dept').order('is_tutor', { ascending: false }).order('class_name', { ascending: true }).order('staff_no', { ascending: true }).range(0, 4999),
+			client.from('curriculums').select('curriculum_key,courses').order('curriculum_key', { ascending: true }).range(0, 999)
+		]);
+		const errMsgs = [];
+		if (stuRes.error) errMsgs.push(`學生名冊：${stuRes.error.message}`);
+		if (staffRes.error) errMsgs.push(`教職員名冊：${staffRes.error.message}`);
+		if (curRes.error) errMsgs.push(`課綱：${curRes.error.message}`);
+		rosterStudentsData = Array.isArray(stuRes.data) ? stuRes.data : [];
+		rosterStaffsData = Array.isArray(staffRes.data) ? staffRes.data : [];
+		rosterCurriculumsData = Array.isArray(curRes.data) ? curRes.data : [];
+		if (!curRes.error && rosterCurriculumsData.length > 0) {
+			syncCurriculumServiceFromRoster();
+		}
+		if (errMsgs.length > 0 && notice) {
+			notice.classList.remove('hidden');
+			notice.innerText = `部分資料表讀取失敗（${errMsgs.join('；')}）。請先於 Supabase SQL Editor 執行最新的 security_rls_setup.sql 後再按「重新整理」。`;
+		} else if (rosterStudentsData.length === 0 && rosterStaffsData.length === 0 && notice) {
+			notice.classList.remove('hidden');
+			notice.innerText = '目前尚未匯入學生／教職員信箱名冊。若已備妥資料庫腳本，請先於 Supabase SQL Editor 執行 security_rls_setup.sql 與 update_school_roster.sql，或直接點擊「匯入本表」批次匯入。';
+		}
+		if (errMsgs.length === 0) rosterLoadedOnce = true;
+		populateRosterFilter();
+		renderRosterTable();
+	} catch (err) {
+		if (notice) {
+			notice.classList.remove('hidden');
+			notice.innerText = `讀取基礎資料庫失敗：${err.message || '未知錯誤'}。請確認已執行最新的 security_rls_setup.sql。`;
+		}
+		if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs font-bold text-rose-500">載入失敗，請檢查資料庫連線與權限政策</td></tr>`;
+	}
+};
+window.renderRosterTable = function() {
+	const thead = document.getElementById('rosterTableHeader');
+	const tbody = document.getElementById('rosterTableBody');
+	const badge = document.getElementById('rosterCountBadge');
+	if (!thead || !tbody) return;
+	const filterVal = document.getElementById('rosterFilterSelect')?.value || '';
+	const searchKey = (document.getElementById('rosterSearchInput')?.value || '').trim().toLowerCase();
+	if (currentRosterSubTab === 'students') {
+		thead.innerHTML = `<tr><th class="p-3">班級</th><th class="p-3">座號</th><th class="p-3">姓名</th><th class="p-3 font-mono">學號</th><th class="p-3">學校信箱</th><th class="p-3">入學年 / 科別</th><th class="p-3 text-right">操作</th></tr>`;
+		const totalCount = rosterStudentsData.length;
+		let list = rosterStudentsData;
+		if (filterVal) list = list.filter(r => String(r.class_name || '').trim() === filterVal);
+		if (searchKey) {
+			list = list.filter(r =>
+				String(r.student_id || '').toLowerCase().includes(searchKey) ||
+				String(r.full_name || '').toLowerCase().includes(searchKey) ||
+				String(r.email || '').toLowerCase().includes(searchKey) ||
+				String(r.class_name || '').toLowerCase().includes(searchKey) ||
+				String(r.entry_dept || '').toLowerCase().includes(searchKey)
+			);
+		}
+		if (badge) badge.innerText = `顯示 ${list.length} / 共 ${totalCount} 筆`;
+		if (!list.length) {
+			tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs font-bold text-slate-400">查無符合條件的學生信箱名冊</td></tr>`;
+			return;
+		}
+		tbody.innerHTML = list.map(r => `
+			<tr class="hover:bg-slate-50 transition">
+				<td class="p-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(r.class_name || '-')}</td>
+				<td class="p-3 font-mono text-slate-600 whitespace-nowrap">${r.seat_no !== null && r.seat_no !== undefined && r.seat_no !== '' ? `${escapeHtml(r.seat_no)}號` : '-'}</td>
+				<td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.full_name || '-')}</td>
+				<td class="p-3 font-mono font-bold text-blue-700 whitespace-nowrap">${escapeHtml(r.student_id)}</td>
+				<td class="p-3 font-mono text-slate-700 text-xs whitespace-nowrap">${escapeHtml(r.email || '-')}</td>
+				<td class="p-3 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(r.entry_year || '未設定')} / ${escapeHtml(r.entry_dept || '未設定')}</td>
+				<td class="p-3 text-right space-x-1 whitespace-nowrap">
+					<button type="button" data-key="${escapeHtml(r.student_id)}" onclick="openRosterEditModal(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-bold transition cursor-pointer">✏️ 編輯</button>
+					<button type="button" data-key="${escapeHtml(r.student_id)}" onclick="deleteRosterEntry(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-bold transition cursor-pointer">🗑️ 刪除</button>
+				</td>
+			</tr>
+		`).join('');
+	} else if (currentRosterSubTab === 'tutors') {
+		thead.innerHTML = `<tr><th class="p-3">導師班級</th><th class="p-3">導師姓名</th><th class="p-3 font-mono">教職員編號</th><th class="p-3">學校信箱</th><th class="p-3">入學年 / 科別</th><th class="p-3 text-right">操作</th></tr>`;
+		const allTutors = rosterStaffsData.filter(r => !!r.is_tutor)
+			.sort((a, b) => String(a.class_name || '').localeCompare(String(b.class_name || ''), 'zh-Hant', { numeric: true }));
+		const totalCount = allTutors.length;
+		let list = allTutors;
+		if (filterVal) list = list.filter(r => String(r.entry_year || '').trim() === filterVal);
+		if (searchKey) {
+			list = list.filter(r =>
+				String(r.staff_no || '').toLowerCase().includes(searchKey) ||
+				String(r.full_name || '').toLowerCase().includes(searchKey) ||
+				String(r.email || '').toLowerCase().includes(searchKey) ||
+				String(r.class_name || '').toLowerCase().includes(searchKey) ||
+				String(r.entry_dept || '').toLowerCase().includes(searchKey)
+			);
+		}
+		if (badge) badge.innerText = `顯示 ${list.length} / 共 ${totalCount} 筆`;
+		if (!list.length) {
+			tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs font-bold text-slate-400">查無符合條件的導師名單</td></tr>`;
+			return;
+		}
+		tbody.innerHTML = list.map(r => `
+			<tr class="hover:bg-slate-50 transition">
+				<td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(r.class_name || '-')}</td>
+				<td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.full_name || '-')}</td>
+				<td class="p-3 font-mono font-bold text-blue-700 whitespace-nowrap">${escapeHtml(r.staff_no)}</td>
+				<td class="p-3 font-mono text-slate-700 text-xs whitespace-nowrap">${escapeHtml(r.email || '-')}</td>
+				<td class="p-3 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(r.entry_year || '未設定')} / ${escapeHtml(r.entry_dept || '未設定')}</td>
+				<td class="p-3 text-right space-x-1 whitespace-nowrap">
+					<button type="button" data-key="${escapeHtml(r.staff_no)}" onclick="openRosterEditModal(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-bold transition cursor-pointer">✏️ 編輯</button>
+					<button type="button" data-key="${escapeHtml(r.staff_no)}" onclick="deleteRosterEntry(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-bold transition cursor-pointer">🗑️ 解除導師</button>
+				</td>
+			</tr>
+		`).join('');
+	} else if (currentRosterSubTab === 'staffs') {
+		thead.innerHTML = `<tr><th class="p-3 font-mono">教職員編號</th><th class="p-3">姓名</th><th class="p-3">學校信箱</th><th class="p-3 text-right">操作</th></tr>`;
+		const allNonTutors = getNonTutorStaffRows();
+		const totalCount = allNonTutors.length;
+		let list = allNonTutors;
+		if (searchKey) {
+			list = list.filter(r =>
+				String(r.staff_no || '').toLowerCase().includes(searchKey) ||
+				String(r.full_name || '').toLowerCase().includes(searchKey) ||
+				String(r.email || '').toLowerCase().includes(searchKey)
+			);
+		}
+		if (badge) badge.innerText = `顯示 ${list.length} / 共 ${totalCount} 筆`;
+		if (!list.length) {
+			tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-xs font-bold text-slate-400">查無符合條件的教職員名單</td></tr>`;
+			return;
+		}
+		tbody.innerHTML = list.map(r => `
+			<tr class="hover:bg-slate-50 transition">
+				<td class="p-3 font-mono font-bold text-blue-700 whitespace-nowrap">${escapeHtml(r.staff_no)}</td>
+				<td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.full_name || '-')}</td>
+				<td class="p-3 font-mono text-slate-700 text-xs whitespace-nowrap">${escapeHtml(r.email || '-')}</td>
+				<td class="p-3 text-right space-x-1 whitespace-nowrap">
+					<button type="button" data-key="${escapeHtml(r.staff_no)}" onclick="openRosterEditModal(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-bold transition cursor-pointer">✏️ 編輯</button>
+					<button type="button" data-key="${escapeHtml(r.staff_no)}" onclick="deleteRosterEntry(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-bold transition cursor-pointer">🗑️ 刪除</button>
+				</td>
+			</tr>
+		`).join('');
+	} else if (currentRosterSubTab === 'curriculums') {
+		thead.innerHTML = `<tr><th class="p-3">入學年度</th><th class="p-3">科別-班級</th><th class="p-3 font-mono">課綱代碼</th><th class="p-3">課程數</th><th class="p-3">總學分</th><th class="p-3 text-right">操作</th></tr>`;
+		const totalCount = rosterCurriculumsData.length;
+		let list = rosterCurriculumsData;
+		if (filterVal) list = list.filter(r => splitCurriculumKey(r.curriculum_key).year === filterVal);
+		if (searchKey) {
+			list = list.filter(r => String(r.curriculum_key || '').toLowerCase().includes(searchKey));
+		}
+		if (badge) badge.innerText = `顯示 ${list.length} / 共 ${totalCount} 筆`;
+		if (!list.length) {
+			tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs font-bold text-slate-400">查無符合條件的課綱設定</td></tr>`;
+			return;
+		}
+		tbody.innerHTML = list.map(r => {
+			const parts = splitCurriculumKey(r.curriculum_key);
+			const coursesArr = parseRosterCourses(r.courses);
+			const totalCredits = calcCurriculumTotalCredits(coursesArr);
+			return `
+				<tr class="hover:bg-slate-50 transition">
+					<td class="p-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(parts.year || '-')} 學年度</td>
+					<td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(parts.dept || '-')}</td>
+					<td class="p-3 font-mono text-xs text-blue-700 whitespace-nowrap">${escapeHtml(r.curriculum_key)}</td>
+					<td class="p-3 font-mono font-bold text-slate-700 whitespace-nowrap">${coursesArr.length} 門</td>
+					<td class="p-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${totalCredits} 學分</td>
+					<td class="p-3 text-right space-x-1 whitespace-nowrap">
+						<button type="button" data-key="${escapeHtml(r.curriculum_key)}" onclick="openRosterEditModal(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded font-bold transition cursor-pointer">✏️ 編輯</button>
+						<button type="button" data-key="${escapeHtml(r.curriculum_key)}" onclick="openRosterEditModal(null, this.dataset.key)" class="text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 px-2.5 py-1 rounded font-bold transition cursor-pointer">📋 複製</button>
+						<button type="button" data-key="${escapeHtml(r.curriculum_key)}" onclick="deleteRosterEntry(this.dataset.key)" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-2.5 py-1 rounded font-bold transition cursor-pointer">🗑️ 刪除</button>
+					</td>
+				</tr>
+			`;
+		}).join('');
+	}
+};
+window.openRosterEditModal = function(key, copyFromKey = null) {
+	const tab = currentRosterSubTab;
+	const isEdit = (key !== null && key !== undefined && String(key) !== '');
+	editingRosterKey = isEdit ? String(key) : null;
+	const modalBox = document.getElementById('rosterEditModalBox');
+	if (modalBox) {
+		modalBox.classList.toggle('!max-w-3xl', tab === 'curriculums');
+		modalBox.classList.toggle('!max-w-lg', tab !== 'curriculums');
+	}
+	const titleEl = document.getElementById('rosterEditModalTitle');
+	const titleMap = {
+		students: isEdit ? '✏️ 編輯學生信箱名冊' : '➕ 新增學生信箱名冊',
+		tutors: isEdit ? '✏️ 編輯導師名單' : '➕ 新增導師名單',
+		staffs: isEdit ? '✏️ 編輯教職員名單' : '➕ 新增教職員名單',
+		curriculums: isEdit ? '✏️ 編輯課綱與學分' : (copyFromKey ? '📋 複製並新增課綱' : '➕ 新增課綱與學分')
+	};
+	if (titleEl) titleEl.innerText = titleMap[tab] || '編輯資料';
+	const yearOpts = [`<option value="未設定">未設定</option>`]
+		.concat((CurriculumService.years || []).map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)} 學年度</option>`)).join('');
+	const deptOpts = [`<option value="未設定">未設定</option>`]
+		.concat((CurriculumService.departments || []).map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)).join('');
+	const fieldsEl = document.getElementById('rosterEditFields');
+	if (!fieldsEl) return;
+	if (tab === 'students') {
+		const row = isEdit ? rosterStudentsData.find(r => String(r.student_id) === editingRosterKey) : null;
+		fieldsEl.innerHTML = `
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">學號 <span class="text-rose-500">*</span></label>
+					<input type="text" id="rosterFieldId" value="${escapeHtml(row?.student_id || '')}" ${isEdit ? 'readonly' : ''} required placeholder="例如 510001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500 ${isEdit ? 'bg-slate-100 text-slate-500' : 'bg-white'}">
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">姓名</label>
+					<input type="text" id="rosterFieldName" value="${escapeHtml(row?.full_name || '')}" placeholder="請輸入學生姓名" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+			</div>
+			<div>
+				<label class="block text-xs font-bold text-slate-700 mb-1">學校信箱 <span class="text-rose-500">*</span></label>
+				<input type="email" id="rosterFieldEmail" value="${escapeHtml(row?.email || '')}" required placeholder="例如 610001@st.tc.edu.tw" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+			</div>
+			<div class="grid grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">班級</label>
+					<input type="text" id="rosterFieldClass" value="${escapeHtml(row?.class_name || '')}" placeholder="例如 401" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">座號</label>
+					<input type="number" id="rosterFieldSeat" min="1" max="99" value="${row?.seat_no !== null && row?.seat_no !== undefined ? escapeHtml(row.seat_no) : ''}" placeholder="例如 1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+			</div>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">入學年度</label>
+					<select id="rosterFieldYear" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${yearOpts}</select>
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級</label>
+					<select id="rosterFieldDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${deptOpts}</select>
+				</div>
+			</div>
+		`;
+		const yEl = document.getElementById('rosterFieldYear');
+		const dEl = document.getElementById('rosterFieldDept');
+		if (yEl && row?.entry_year && Array.from(yEl.options).some(o => o.value === row.entry_year)) yEl.value = row.entry_year;
+		if (dEl && row?.entry_dept && Array.from(dEl.options).some(o => o.value === row.entry_dept)) dEl.value = row.entry_dept;
+	} else if (tab === 'tutors') {
+		const row = isEdit ? rosterStaffsData.find(r => String(r.staff_no) === editingRosterKey) : null;
+		const staffDatalist = rosterStaffsData.map(s => `<option value="${escapeHtml(s.staff_no)}">${escapeHtml(s.full_name || '')}</option>`).join('');
+		fieldsEl.innerHTML = `
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">教職員編號 <span class="text-rose-500">*</span></label>
+					<input type="text" id="rosterFieldId" list="rosterStaffDatalist" value="${escapeHtml(row?.staff_no || '')}" ${isEdit ? 'readonly' : ''} required placeholder="例如 t001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500 ${isEdit ? 'bg-slate-100 text-slate-500' : 'bg-white'}">
+					<datalist id="rosterStaffDatalist">${staffDatalist}</datalist>
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">導師姓名</label>
+					<input type="text" id="rosterFieldName" value="${escapeHtml(row?.full_name || '')}" placeholder="選填（若已建檔會自動保留）" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+			</div>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">學校信箱</label>
+					<input type="email" id="rosterFieldEmail" value="${escapeHtml(row?.email || '')}" placeholder="留白自動帶入 編號@sshs.tc.edu.tw" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">導師班級 <span class="text-rose-500">*</span></label>
+					<input type="text" id="rosterFieldClass" value="${escapeHtml(row?.class_name || '')}" required placeholder="例如 401" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+			</div>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">入學年度</label>
+					<select id="rosterFieldYear" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${yearOpts}</select>
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級</label>
+					<select id="rosterFieldDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${deptOpts}</select>
+				</div>
+			</div>
+		`;
+		const yEl = document.getElementById('rosterFieldYear');
+		const dEl = document.getElementById('rosterFieldDept');
+		if (yEl && row?.entry_year && Array.from(yEl.options).some(o => o.value === row.entry_year)) yEl.value = row.entry_year;
+		if (dEl && row?.entry_dept && Array.from(dEl.options).some(o => o.value === row.entry_dept)) dEl.value = row.entry_dept;
+	} else if (tab === 'staffs') {
+		const row = isEdit ? rosterStaffsData.find(r => String(r.staff_no) === editingRosterKey) : null;
+		const prefillId = row?.staff_no || '';
+		const prefillEmail = row?.email || '';
+		const tutorChecked = !!row?.is_tutor;
+		fieldsEl.innerHTML = `
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">教職員編號 <span class="text-rose-500">*</span></label>
+					<input type="text" id="rosterFieldId" value="${escapeHtml(prefillId)}" ${isEdit ? 'readonly' : ''} required placeholder="例如 t001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500 ${isEdit ? 'bg-slate-100 text-slate-500' : 'bg-white'}">
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">姓名</label>
+					<input type="text" id="rosterFieldName" value="${escapeHtml(row?.full_name || '')}" placeholder="請輸入教職員姓名" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+			</div>
+			<div>
+				<label class="block text-xs font-bold text-slate-700 mb-1">學校信箱</label>
+				<input type="email" id="rosterFieldEmail" value="${escapeHtml(prefillEmail)}" placeholder="留白自動帶入 編號@sshs.tc.edu.tw" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+			</div>
+			<label class="flex items-center gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-lg cursor-pointer text-xs font-bold text-slate-700">
+				<input type="checkbox" id="rosterFieldIsTutor" ${tutorChecked ? 'checked' : ''} onchange="document.getElementById('rosterStaffTutorFields')?.classList.toggle('hidden', !this.checked)" class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+				<span>設為高中部班級導師（儲存後將移至「導師名單」分頁）</span>
+			</label>
+			<div id="rosterStaffTutorFields" class="${tutorChecked ? '' : 'hidden'} space-y-3 p-3 bg-indigo-50/50 border border-indigo-100 rounded-lg">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">導師班級</label>
+					<input type="text" id="rosterFieldClass" value="${escapeHtml(row?.class_name || '')}" placeholder="例如 401" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+					<div>
+						<label class="block text-xs font-bold text-slate-700 mb-1">入學年度</label>
+						<select id="rosterFieldYear" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${yearOpts}</select>
+					</div>
+					<div>
+						<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級</label>
+						<select id="rosterFieldDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">${deptOpts}</select>
+					</div>
+				</div>
+			</div>
+		`;
+		const yEl = document.getElementById('rosterFieldYear');
+		const dEl = document.getElementById('rosterFieldDept');
+		if (yEl && row?.entry_year && Array.from(yEl.options).some(o => o.value === row.entry_year)) yEl.value = row.entry_year;
+		if (dEl && row?.entry_dept && Array.from(dEl.options).some(o => o.value === row.entry_dept)) dEl.value = row.entry_dept;
+	} else if (tab === 'curriculums') {
+		const srcKey = isEdit ? editingRosterKey : (copyFromKey ? String(copyFromKey) : null);
+		const srcRow = srcKey ? rosterCurriculumsData.find(r => String(r.curriculum_key) === srcKey) : null;
+		const keyParts = isEdit ? splitCurriculumKey(editingRosterKey) : { year: '', dept: '' };
+		const deptDatalist = (CurriculumService.departments || []).map(d => `<option value="${escapeHtml(d)}">`).join('');
+		const tplOpts = rosterCurriculumsData.map(r => `<option value="${escapeHtml(r.curriculum_key)}">${escapeHtml(r.curriculum_key)}</option>`).join('');
+		const initialJson = srcRow ? JSON.stringify(parseRosterCourses(srcRow.courses), null, 2) : '[\n  {\n    "name": "國語文",\n    "cat": "dept",\n    "type": 1,\n    "credits": [4, 4, 4, 4, 4, 0],\n    "note": ""\n  }\n]';
+		const tplBar = (!isEdit && rosterCurriculumsData.length > 0)
+			? `<div class="flex flex-wrap items-center gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
+				<span class="text-xs font-bold text-slate-600">從現有課綱套用範本：</span>
+				<select id="rosterCurriculumTemplateSelect" class="flex-1 min-w-[180px] border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">
+					<option value="">請選擇範本課綱...</option>${tplOpts}
+				</select>
+				<button type="button" onclick="applyCurriculumTemplate()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold cursor-pointer">套用</button>
+			</div>`
+			: '';
+		fieldsEl.innerHTML = `
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">入學年度 <span class="text-rose-500">*</span></label>
+					<input type="text" id="rosterFieldYear" value="${escapeHtml(keyParts.year)}" ${isEdit ? 'readonly' : ''} required placeholder="例如 115" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500 ${isEdit ? 'bg-slate-100 text-slate-500' : 'bg-white'}">
+				</div>
+				<div>
+					<label class="block text-xs font-bold text-slate-700 mb-1">科別-班級 <span class="text-rose-500">*</span></label>
+					<input type="text" id="rosterFieldDept" list="rosterDeptDatalist" value="${escapeHtml(keyParts.dept)}" ${isEdit ? 'readonly' : ''} required placeholder="例如 普通科(理工生醫群)-1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 ${isEdit ? 'bg-slate-100 text-slate-500' : 'bg-white'}">
+					<datalist id="rosterDeptDatalist">${deptDatalist}</datalist>
+				</div>
+			</div>
+			${tplBar}
+			<div>
+				<div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+					<label class="text-xs font-bold text-slate-700">課程與學分 JSON <span class="text-rose-500">*</span></label>
+					<span id="rosterCurriculumJsonStatus" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">檢查中...</span>
+				</div>
+				<textarea id="rosterFieldCoursesJson" rows="12" oninput="updateCurriculumJsonStatus()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono bg-slate-50 outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed">${escapeHtml(initialJson)}</textarea>
+				<p class="text-[11px] font-bold text-slate-500 mt-1">欄位說明：name(課名)、cat(dept/sch_req/sch_opt/dept_sports)、type(1一般/2專業/3實習)、credits([高一上,高一下,高二上,高二下,高三上,高三下])、note(備註)、defaultUnchecked(可選 true/false)。</p>
+			</div>
+		`;
+		setTimeout(() => updateCurriculumJsonStatus(), 0);
+	}
+	toggleUIModal(true, 'rosterEditModal');
+};
+window.saveRosterEntry = async function(event) {
+	if (event && event.preventDefault) event.preventDefault();
+	const client = ensureDbClient();
+	if (!client) return;
+	const tab = currentRosterSubTab;
+	try {
+		updateSyncStatusIndicator('saving');
+		if (tab === 'students') {
+			const idVal = (document.getElementById('rosterFieldId')?.value || '').trim();
+			const nameVal = (document.getElementById('rosterFieldName')?.value || '').trim();
+			const emailVal = (document.getElementById('rosterFieldEmail')?.value || '').trim().toLowerCase();
+			const classVal = (document.getElementById('rosterFieldClass')?.value || '').trim();
+			const yearVal = document.getElementById('rosterFieldYear')?.value || '未設定';
+			const deptVal = document.getElementById('rosterFieldDept')?.value || '未設定';
+			if (!idVal) { updateSyncStatusIndicator('success'); showMsg('請填寫學號！', 'error'); return; }
+			if (!isValidRosterEmail(emailVal)) { updateSyncStatusIndicator('success'); showMsg('請輸入正確的 Email 格式！', 'error'); return; }
+			const seatRaw = (document.getElementById('rosterFieldSeat')?.value || '').trim();
+			const seatNum = seatRaw ? parseInt(seatRaw, 10) : null;
+			const payload = {
+				student_id: idVal,
+				email: emailVal,
+				full_name: nameVal || null,
+				class_name: classVal || null,
+				seat_no: Number.isNaN(seatNum) ? null : seatNum,
+				entry_year: yearVal,
+				entry_dept: deptVal
+			};
+			const { error } = await client.from('grad_student_emails').upsert([payload], { onConflict: 'student_id' });
+			if (error) throw error;
+			logAuditRecord('基礎資料庫維護', idVal, nameVal || idVal, { table: 'grad_student_emails', action: editingRosterKey ? '編輯' : '新增', email: emailVal, class_name: classVal });
+			showMsg(`已成功儲存「${nameVal || idVal}」名冊資料！`);
+		} else if (tab === 'tutors') {
+			const idVal = (document.getElementById('rosterFieldId')?.value || '').trim();
+			const existing = rosterStaffsData.find(s => String(s.staff_no || '').trim().toLowerCase() === idVal.toLowerCase());
+			const nameVal = (document.getElementById('rosterFieldName')?.value || '').trim() || existing?.full_name || '';
+			const rawEmail = (document.getElementById('rosterFieldEmail')?.value || '').trim().toLowerCase();
+			const emailVal = rawEmail || String(existing?.email || `${idVal.toLowerCase()}@sshs.tc.edu.tw`).toLowerCase();
+			const classVal = (document.getElementById('rosterFieldClass')?.value || '').trim();
+			const yearVal = document.getElementById('rosterFieldYear')?.value || existing?.entry_year || '未設定';
+			const deptVal = document.getElementById('rosterFieldDept')?.value || existing?.entry_dept || '未設定';
+			if (!idVal || !classVal) { updateSyncStatusIndicator('success'); showMsg('請填寫教職員編號與導師班級！', 'error'); return; }
+			if (!isValidRosterEmail(emailVal)) { updateSyncStatusIndicator('success'); showMsg('請輸入正確的 Email 格式！', 'error'); return; }
+			const payload = {
+				staff_no: existing?.staff_no || idVal,
+				email: emailVal,
+				full_name: nameVal || null,
+				is_tutor: true,
+				class_name: classVal,
+				entry_year: yearVal,
+				entry_dept: deptVal
+			};
+			const { error } = await client.from('grad_staff_emails').upsert([payload], { onConflict: 'staff_no' });
+			if (error) throw error;
+			logAuditRecord('基礎資料庫維護', payload.staff_no, nameVal || payload.staff_no, { table: 'grad_staff_emails', action: editingRosterKey ? '編輯導師' : '新增導師', class_name: classVal, entry_year: yearVal, entry_dept: deptVal });
+			showMsg(`已成功儲存導師「${nameVal || payload.staff_no}（${classVal}）」！`);
+		} else if (tab === 'staffs') {
+			const idVal = (document.getElementById('rosterFieldId')?.value || '').trim();
+			const nameVal = (document.getElementById('rosterFieldName')?.value || '').trim();
+			const rawEmail = (document.getElementById('rosterFieldEmail')?.value || '').trim().toLowerCase();
+			const emailVal = rawEmail || (idVal ? `${idVal.toLowerCase()}@sshs.tc.edu.tw` : '');
+			const isTutor = !!document.getElementById('rosterFieldIsTutor')?.checked;
+			const classVal = isTutor ? (document.getElementById('rosterFieldClass')?.value || '').trim() : '';
+			const yearVal = isTutor ? (document.getElementById('rosterFieldYear')?.value || '未設定') : '未設定';
+			const deptVal = isTutor ? (document.getElementById('rosterFieldDept')?.value || '未設定') : '未設定';
+			if (!idVal) { updateSyncStatusIndicator('success'); showMsg('請填寫教職員編號！', 'error'); return; }
+			if (!isValidRosterEmail(emailVal)) { updateSyncStatusIndicator('success'); showMsg('請輸入正確的 Email 格式！', 'error'); return; }
+			const payload = {
+				staff_no: idVal,
+				email: emailVal,
+				full_name: nameVal || null,
+				is_tutor: isTutor,
+				class_name: classVal || null,
+				entry_year: yearVal,
+				entry_dept: deptVal
+			};
+			const { error } = await client.from('grad_staff_emails').upsert([payload], { onConflict: 'staff_no' });
+			if (error) throw error;
+			logAuditRecord('基礎資料庫維護', idVal, nameVal || idVal, { table: 'grad_staff_emails', action: editingRosterKey ? '編輯' : '新增', email: emailVal, is_tutor: isTutor, class_name: classVal });
+			showMsg(`已成功儲存「${nameVal || idVal}」名冊資料${isTutor ? '（已移至「導師名單」）' : ''}！`);
+		} else if (tab === 'curriculums') {
+			const yearVal = (document.getElementById('rosterFieldYear')?.value || '').trim();
+			const deptVal = (document.getElementById('rosterFieldDept')?.value || '').trim();
+			const rawJson = (document.getElementById('rosterFieldCoursesJson')?.value || '').trim();
+			if (!yearVal || !deptVal) { updateSyncStatusIndicator('success'); showMsg('請填寫入學年度與科別-班級！', 'error'); return; }
+			let parsedCourses;
+			try {
+				parsedCourses = JSON.parse(rawJson);
+				if (!Array.isArray(parsedCourses)) throw new Error('最外層必須是陣列');
+				parsedCourses.forEach((item, idx) => {
+					if (!item || typeof item !== 'object' || !String(item.name || '').trim()) throw new Error(`第 ${idx + 1} 筆缺少課程名稱 name`);
+					if (!Array.isArray(item.credits) || item.credits.length !== 6) throw new Error(`第 ${idx + 1} 筆（${item.name}）credits 須為 6 學期陣列`);
+				});
+			} catch (jErr) {
+				updateSyncStatusIndicator('success');
+				showMsg(`課綱 JSON 格式錯誤：${jErr.message}`, 'error');
+				return;
+			}
+			const cKey = editingRosterKey || `${yearVal}_${deptVal}`;
+			const { error } = await client.from('curriculums').upsert([{ curriculum_key: cKey, courses: parsedCourses }], { onConflict: 'curriculum_key' });
+			if (error) throw error;
+			logAuditRecord('基礎資料庫維護', cKey, cKey, { table: 'curriculums', action: editingRosterKey ? '編輯' : '新增', courses_count: parsedCourses.length });
+			showMsg(`已成功儲存課綱「${cKey}」（${parsedCourses.length} 門課）！`);
+		}
+		updateSyncStatusIndicator('success');
+		toggleUIModal(false, 'rosterEditModal');
+		await loadRosterData(true);
+	} catch (err) {
+		updateSyncStatusIndicator('offline');
+		showMsg(`儲存失敗：${translateError(err.message)}`, 'error');
+	}
+};
+window.deleteRosterEntry = function(key) {
+	const tab = currentRosterSubTab;
+	const pk = String(key || '').trim();
+	if (!pk) return;
+	if (tab === 'tutors') {
+		const row = rosterStaffsData.find(r => String(r.staff_no) === pk);
+		const displayName = row?.full_name || pk;
+		showConfirmModal(`確定要解除「${displayName}（${pk}）」的導師設定嗎？（將保留該教職員基本信箱名冊）`, '確認解除導師', async () => {
+			const client = ensureDbClient();
+			if (!client) return;
+			try {
+				updateSyncStatusIndicator('saving');
+				const { error } = await client.from('grad_staff_emails')
+					.update({ is_tutor: false, class_name: null, entry_year: '未設定', entry_dept: '未設定' })
+					.eq('staff_no', pk);
+				if (error) throw error;
+				updateSyncStatusIndicator('success');
+				logAuditRecord('基礎資料庫維護', pk, displayName, { table: 'grad_staff_emails', action: '解除導師' });
+				toggleUIModal(false, 'confirmModal');
+				showMsg(`已解除「${displayName}」的導師設定！`);
+				await loadRosterData(true);
+			} catch (err) {
+				updateSyncStatusIndicator('offline');
+				toggleUIModal(false, 'confirmModal');
+				showMsg(`解除失敗：${translateError(err.message)}`, 'error');
+			}
+		});
+		return;
+	}
+	const cfgMap = {
+		students: { table: 'grad_student_emails', pkCol: 'student_id', label: '學生信箱名冊', extra: '', name: rosterStudentsData.find(r => String(r.student_id) === pk)?.full_name || pk },
+		staffs: { table: 'grad_staff_emails', pkCol: 'staff_no', label: '教職員名單', extra: '', name: rosterStaffsData.find(r => String(r.staff_no) === pk)?.full_name || pk },
+		curriculums: { table: 'curriculums', pkCol: 'curriculum_key', label: '課綱設定', extra: '', name: pk }
+	};
+	const cfg = cfgMap[tab];
+	if (!cfg) return;
+	showConfirmModal(`確定要從${cfg.label}刪除「${cfg.name}（${pk}）」嗎？${cfg.extra}`, `確認刪除${cfg.label}`, async () => {
+		const client = ensureDbClient();
+		if (!client) return;
 		try {
 			updateSyncStatusIndicator('saving');
-			const { error } = await client.rpc('admin_reset_user_password', { target_user_id: id, new_password: newPwd });
+			const { error } = await client.from(cfg.table).delete().eq(cfg.pkCol, pk);
 			if (error) throw error;
-			await client.from('grad_checks').update({ must_change_password: true, updated_at: new Date().toISOString() }).eq('id', id);
-			const rec = adminListData.find(s => s.id === id);
-			if (rec) rec.must_change_password = true;
 			updateSyncStatusIndicator('success');
-			showMsg(`已成功將「${name}」的密碼重置！`);
-			logAuditRecord("重設帳號密碼", sid, name, { method: "自訂密碼", must_change_password: true });
-			document.getElementById('editUserCustomPassword').value = '';
-			toggleUIModal(false, 'confirmModal'); toggleUIModal(false, 'adminUserModal'); fetchAdminList();
-		} catch (err) { updateSyncStatusIndicator('offline'); showMsg(translateError(err.message), "error"); toggleUIModal(false, 'confirmModal'); }
+			logAuditRecord('基礎資料庫維護', pk, cfg.name, { table: cfg.table, action: '刪除' });
+			toggleUIModal(false, 'confirmModal');
+			showMsg(`已刪除「${cfg.name}」！`);
+			await loadRosterData(true);
+		} catch (err) {
+			updateSyncStatusIndicator('offline');
+			toggleUIModal(false, 'confirmModal');
+			showMsg(`刪除失敗：${translateError(err.message)}`, 'error');
+		}
 	});
+};
+window.handleRosterImport = async function(event) {
+	const file = event?.target?.files?.[0];
+	if (!file) return;
+	const client = ensureDbClient();
+	if (!client) { event.target.value = ''; return; }
+	if (typeof XLSX === 'undefined') {
+		showMsg('Excel 解析套件尚未載入，請重新整理頁面後再試！', 'error');
+		event.target.value = '';
+		return;
+	}
+	const tab = currentRosterSubTab;
+	const getCol = (row, keys) => {
+		for (const k of keys) {
+			if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return String(row[k]).trim();
+		}
+		return '';
+	};
+	try {
+		updateSyncStatusIndicator('saving');
+		const buffer = await file.arrayBuffer();
+		const wb = XLSX.read(buffer, { type: 'array' });
+		const rows = wb.SheetNames.length ? XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' }) : [];
+		if (!rows.length) {
+			updateSyncStatusIndicator('success');
+			showMsg('匯入檔案內無有效資料！', 'error');
+			event.target.value = '';
+			return;
+		}
+		const existingStaffMap = new Map(rosterStaffsData.map(item => [String(item.staff_no || '').trim().toLowerCase(), item]));
+		let tableName = '';
+		let pkCol = '';
+		let list = [];
+		let skipped = 0;
+		let label = '';
+		if (tab === 'students') {
+			tableName = 'grad_student_emails'; pkCol = 'student_id'; label = '學生信箱名冊';
+			const map = new Map();
+			rows.forEach(r => {
+				const student_id = getCol(r, ['學號', 'student_id', 'Student ID']);
+				const email = getCol(r, ['學校信箱', '學生學習帳號', '信箱', '電子郵件', 'email', 'Email']).toLowerCase();
+				if (!student_id || !isValidRosterEmail(email)) { skipped++; return; }
+				const seatStr = getCol(r, ['座號', 'seat_no']);
+				const seatNum = seatStr ? parseInt(seatStr, 10) : null;
+				map.set(student_id.toLowerCase(), {
+					student_id,
+					email,
+					class_name: getCol(r, ['班級', 'class_name']) || null,
+					seat_no: Number.isNaN(seatNum) ? null : seatNum,
+					full_name: getCol(r, ['姓名', 'full_name', 'name']) || null,
+					entry_year: getCol(r, ['入學年度', '入學年', 'entry_year']) || '未設定',
+					entry_dept: getCol(r, ['科別-班級', '科別', 'entry_dept']) || '未設定'
+				});
+			});
+			list = [...map.values()];
+		} else if (tab === 'tutors') {
+			tableName = 'grad_staff_emails'; pkCol = 'staff_no'; label = '導師名單';
+			const map = new Map();
+			rows.forEach(r => {
+				const staff_no = getCol(r, ['教職員編號', '編號', '帳號', 'staff_no', 'teacher_id']);
+				const class_name = getCol(r, ['導師班級', '班級', 'class_name']);
+				if (!staff_no || !class_name) { skipped++; return; }
+				const existing = existingStaffMap.get(staff_no.toLowerCase());
+				const rawEmail = getCol(r, ['學校信箱', '信箱', '電子郵件', 'email', 'Email']).toLowerCase();
+				const email = rawEmail || String(existing?.email || `${staff_no.toLowerCase()}@sshs.tc.edu.tw`).toLowerCase();
+				if (!isValidRosterEmail(email)) { skipped++; return; }
+				map.set(staff_no.toLowerCase(), {
+					staff_no: existing?.staff_no || staff_no,
+					email,
+					full_name: getCol(r, ['導師姓名', '姓名', 'full_name', 'name']) || existing?.full_name || null,
+					is_tutor: true,
+					class_name,
+					entry_year: getCol(r, ['入學年度', '入學年', 'entry_year']) || existing?.entry_year || '未設定',
+					entry_dept: getCol(r, ['科別-班級', '科別', 'entry_dept']) || existing?.entry_dept || '未設定'
+				});
+			});
+			list = [...map.values()];
+		} else if (tab === 'staffs') {
+			tableName = 'grad_staff_emails'; pkCol = 'staff_no'; label = '教職員信箱名冊';
+			const map = new Map();
+			rows.forEach(r => {
+				const staff_no = getCol(r, ['教職員編號', '編號', '帳號', 'staff_no', 'teacher_id']);
+				if (!staff_no) { skipped++; return; }
+				const existing = existingStaffMap.get(staff_no.toLowerCase());
+				const rawEmail = getCol(r, ['學校信箱', '信箱', '電子郵件', 'email', 'Email']).toLowerCase();
+				const email = rawEmail || String(existing?.email || `${staff_no.toLowerCase()}@sshs.tc.edu.tw`).toLowerCase();
+				if (!isValidRosterEmail(email)) { skipped++; return; }
+				const tutorRaw = getCol(r, ['是否導師', '導師', 'is_tutor']).toLowerCase();
+				const is_tutor = tutorRaw
+					? ['true', '1', 'y', 'yes', '是', '導師'].includes(tutorRaw)
+					: (existing ? !!existing.is_tutor : false);
+				map.set(staff_no.toLowerCase(), {
+					staff_no,
+					email,
+					full_name: getCol(r, ['姓名', 'full_name', 'name']) || existing?.full_name || null,
+					is_tutor,
+					class_name: getCol(r, ['導師班級', '班級', 'class_name']) || existing?.class_name || null,
+					entry_year: getCol(r, ['入學年度', '入學年', 'entry_year']) || existing?.entry_year || '未設定',
+					entry_dept: getCol(r, ['科別-班級', '科別', 'entry_dept']) || existing?.entry_dept || '未設定'
+				});
+			});
+			list = [...map.values()];
+		} else if (tab === 'curriculums') {
+			tableName = 'curriculums'; pkCol = 'curriculum_key'; label = '課綱設定';
+			const groupMap = new Map();
+			rows.forEach(r => {
+				let cKey = getCol(r, ['課綱代碼', 'curriculum_key']);
+				const yr = getCol(r, ['入學年度', '入學年', 'year']);
+				const dept = getCol(r, ['科別-班級', '科別', 'dept']);
+				if (!cKey && yr && dept) cKey = `${yr}_${dept}`;
+				const name = getCol(r, ['課程名稱', '課名', 'name']);
+				if (!cKey || !name) { skipped++; return; }
+				const cat = getCol(r, ['類別', 'cat']) || 'dept';
+				const typeNum = parseInt(getCol(r, ['類型', 'type']) || '1', 10) || 1;
+				const credits = ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下'].map(col => {
+					const val = parseFloat(getCol(r, [col]));
+					return Number.isNaN(val) ? 0 : val;
+				});
+				const note = getCol(r, ['備註', 'note']);
+				const defUnchkRaw = getCol(r, ['預設不勾選', 'defaultUnchecked']).toLowerCase();
+				const courseObj = { name, cat, type: typeNum, credits };
+				if (note) courseObj.note = note;
+				if (['true', '1', 'y', 'yes', '是'].includes(defUnchkRaw)) courseObj.defaultUnchecked = true;
+				if (!groupMap.has(cKey)) groupMap.set(cKey, []);
+				groupMap.get(cKey).push(courseObj);
+			});
+			list = [...groupMap.entries()].map(([curriculum_key, courses]) => ({ curriculum_key, courses }));
+		}
+		if (!list.length) {
+			updateSyncStatusIndicator('success');
+			showMsg(`未解析到有效「${label}」資料，請檢查 Excel/CSV 欄位名稱！`, 'error');
+			event.target.value = '';
+			return;
+		}
+		const chunkSize = (tab === 'curriculums') ? 20 : 200;
+		for (let i = 0; i < list.length; i += chunkSize) {
+			const chunk = list.slice(i, i + chunkSize);
+			const { error } = await client.from(tableName).upsert(chunk, { onConflict: pkCol });
+			if (error) throw error;
+		}
+		updateSyncStatusIndicator('success');
+		logAuditRecord('基礎資料庫維護', tableName, label, { action: '批次匯入', file: file.name, imported: list.length, skipped });
+		showMsg(`已成功匯入 ${list.length} 筆「${label}」${skipped ? `（略過 ${skipped} 筆缺漏或格式錯誤）` : ''}！`);
+		await loadRosterData(true);
+	} catch (err) {
+		updateSyncStatusIndicator('offline');
+		showMsg(`匯入失敗：${translateError(err.message)}`, 'error');
+	} finally {
+		event.target.value = '';
+	}
+};
+window.exportCurrentRosterTab = function() {
+	if (typeof XLSX === 'undefined') {
+		showMsg('Excel 匯出套件尚未載入，請重新整理頁面後再試！', 'error');
+		return;
+	}
+	const tab = currentRosterSubTab;
+	let rows = [];
+	let sheetName = '';
+	let tableName = '';
+	if (tab === 'students') {
+		sheetName = '學生信箱名冊'; tableName = 'grad_student_emails';
+		rows = rosterStudentsData.map(r => ({
+			'學號': sanitizeRosterExcelCell(r.student_id),
+			'姓名': sanitizeRosterExcelCell(r.full_name || ''),
+			'班級': sanitizeRosterExcelCell(r.class_name || ''),
+			'座號': sanitizeRosterExcelCell(r.seat_no ?? ''),
+			'學校信箱': sanitizeRosterExcelCell(r.email || ''),
+			'入學年度': sanitizeRosterExcelCell(r.entry_year || '未設定'),
+			'科別-班級': sanitizeRosterExcelCell(r.entry_dept || '未設定')
+		}));
+	} else if (tab === 'tutors') {
+		sheetName = '高中部導師名單'; tableName = 'grad_staff_emails';
+		rows = rosterStaffsData.filter(r => !!r.is_tutor).map(r => ({
+			'導師班級': sanitizeRosterExcelCell(r.class_name || ''),
+			'導師姓名': sanitizeRosterExcelCell(r.full_name || ''),
+			'教職員編號': sanitizeRosterExcelCell(r.staff_no),
+			'學校信箱': sanitizeRosterExcelCell(r.email || ''),
+			'入學年度': sanitizeRosterExcelCell(r.entry_year || '未設定'),
+			'科別-班級': sanitizeRosterExcelCell(r.entry_dept || '未設定')
+		}));
+	} else if (tab === 'staffs') {
+		sheetName = '教職員名單'; tableName = 'grad_staff_emails';
+		rows = getNonTutorStaffRows().map(r => ({
+			'教職員編號': sanitizeRosterExcelCell(r.staff_no),
+			'姓名': sanitizeRosterExcelCell(r.full_name || ''),
+			'學校信箱': sanitizeRosterExcelCell(r.email || '')
+		}));
+	} else if (tab === 'curriculums') {
+		sheetName = '課綱與學分設定'; tableName = 'curriculums';
+		rosterCurriculumsData.forEach(cur => {
+			const parts = splitCurriculumKey(cur.curriculum_key);
+			parseRosterCourses(cur.courses).forEach(item => {
+				const cr = Array.isArray(item.credits) ? item.credits : [0, 0, 0, 0, 0, 0];
+				rows.push({
+					'課綱代碼': sanitizeRosterExcelCell(cur.curriculum_key),
+					'入學年度': sanitizeRosterExcelCell(parts.year),
+					'科別-班級': sanitizeRosterExcelCell(parts.dept),
+					'課程名稱': sanitizeRosterExcelCell(item.name || ''),
+					'類別': sanitizeRosterExcelCell(item.cat || 'dept'),
+					'類型': item.type ?? 1,
+					'高一上': cr[0] ?? 0,
+					'高一下': cr[1] ?? 0,
+					'高二上': cr[2] ?? 0,
+					'高二下': cr[3] ?? 0,
+					'高三上': cr[4] ?? 0,
+					'高三下': cr[5] ?? 0,
+					'預設不勾選': item.defaultUnchecked ? '是' : '否',
+					'備註': sanitizeRosterExcelCell(item.note || '')
+				});
+			});
+		});
+	}
+	if (!rows.length) {
+		showMsg(`目前「${sheetName}」無資料可匯出！`, 'error');
+		return;
+	}
+	const fileName = `GradCheck_${sheetName}.xlsx`;
+	const wb = XLSX.utils.book_new();
+	XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), sheetName);
+	XLSX.writeFile(wb, fileName);
+	logAuditRecord('基礎資料庫維護', tableName, sheetName, { action: '匯出', count: rows.length, file: fileName });
+	showMsg(`已匯出「${sheetName}」（共 ${rows.length} 筆）！`);
+};
+window.clearCurrentRosterTab = function() {
+	const tab = currentRosterSubTab;
+	if (tab === 'tutors') {
+		const prevCount = rosterStaffsData.filter(r => !!r.is_tutor).length;
+		showConfirmModal(`確定要解除全部 ${prevCount} 位高中部導師設定嗎？（僅清除導師身分與班級，不會刪除教職員信箱名冊）`, '確認清空導師名單', async () => {
+			const client = ensureDbClient();
+			if (!client) return;
+			try {
+				updateSyncStatusIndicator('saving');
+				const { error } = await client.from('grad_staff_emails')
+					.update({ is_tutor: false, class_name: null, entry_year: '未設定', entry_dept: '未設定' })
+					.eq('is_tutor', true);
+				if (error) throw error;
+				updateSyncStatusIndicator('success');
+				logAuditRecord('基礎資料庫維護', 'grad_staff_emails', '高中部導師名單', { action: '清空導師設定', cleared_count: prevCount });
+				toggleUIModal(false, 'confirmModal');
+				showMsg('已清空全部導師設定！');
+				await loadRosterData(true);
+			} catch (err) {
+				updateSyncStatusIndicator('offline');
+				toggleUIModal(false, 'confirmModal');
+				showMsg(`清空失敗：${translateError(err.message)}`, 'error');
+			}
+		});
+		return;
+	}
+	if (tab === 'staffs') {
+		const nonTutorCount = getNonTutorStaffRows().length;
+		showConfirmModal(`確定要清空「教職員名單」嗎（共 ${nonTutorCount} 筆）？此操作不會影響「👩‍🏫 導師名單」分頁！`, '確認清空教職員名單', async () => {
+			const client = ensureDbClient();
+			if (!client) return;
+			try {
+				updateSyncStatusIndicator('saving');
+				const { error } = await client.from('grad_staff_emails').delete().eq('is_tutor', false);
+				if (error) throw error;
+				updateSyncStatusIndicator('success');
+				logAuditRecord('基礎資料庫維護', 'grad_staff_emails', '教職員名單', { action: '清空非導師名冊', deleted_staff: nonTutorCount });
+				toggleUIModal(false, 'confirmModal');
+				showMsg('已清空教職員名單（導師名單已保留）！');
+				await loadRosterData(true);
+			} catch (err) {
+				updateSyncStatusIndicator('offline');
+				toggleUIModal(false, 'confirmModal');
+				showMsg(`清空失敗：${translateError(err.message)}`, 'error');
+			}
+		});
+		return;
+	}
+	const cfgMap = {
+		students: { table: 'grad_student_emails', pkCol: 'student_id', label: '學生信箱名冊', count: rosterStudentsData.length },
+		curriculums: { table: 'curriculums', pkCol: 'curriculum_key', label: '課綱與學分設定', count: rosterCurriculumsData.length }
+	};
+	const cfg = cfgMap[tab];
+	if (!cfg) return;
+	showConfirmModal(`確定要清空「${cfg.label}」全部資料嗎（目前共 ${cfg.count} 筆）？建議先點擊「匯出本表」備份後再執行清空！`, '確認清空資料表', async () => {
+		const client = ensureDbClient();
+		if (!client) return;
+		try {
+			updateSyncStatusIndicator('saving');
+			const { error } = await client.from(cfg.table).delete().neq(cfg.pkCol, '___none___');
+			if (error) throw error;
+			updateSyncStatusIndicator('success');
+			logAuditRecord('基礎資料庫維護', cfg.table, cfg.label, { action: '清空本表', deleted_count: cfg.count });
+			toggleUIModal(false, 'confirmModal');
+			showMsg(`已清空「${cfg.label}」！`);
+			await loadRosterData(true);
+		} catch (err) {
+			updateSyncStatusIndicator('offline');
+			toggleUIModal(false, 'confirmModal');
+			showMsg(`清空失敗：${translateError(err.message)}`, 'error');
+		}
+	});
+};
+window.switchAdminMgmtTab = function(tabKey, skipHash = false) {
+	const role = userDBRecord?.role || currentUser?.user_metadata?.role || 'student';
+	const isAdmin = (role === 'admin');
+	let effectiveTab = tabKey;
+	if (!isAdmin && effectiveTab !== 'accounts') effectiveTab = 'accounts';
+	const accountsPane = document.getElementById('adminTabAccounts');
+	const rosterPane = document.getElementById('pageRosterMgmtView');
+	const announceMgmtPane = document.getElementById('pageAnnounceMgmtView');
+	const feedbackPane = document.getElementById('pageFeedbackListView');
+	const auditPane = document.getElementById('pageAuditLogView');
+	const countText = document.getElementById('adminTotalCountText');
+	if (accountsPane) accountsPane.classList.toggle('hidden', effectiveTab !== 'accounts');
+	if (rosterPane) rosterPane.classList.toggle('hidden', effectiveTab !== 'rosterMgmtView');
+	if (announceMgmtPane) announceMgmtPane.classList.toggle('hidden', effectiveTab !== 'announceMgmtView');
+	if (feedbackPane) feedbackPane.classList.toggle('hidden', effectiveTab !== 'feedbackListView');
+	if (auditPane) auditPane.classList.toggle('hidden', effectiveTab !== 'auditLogView');
+	if (countText) countText.style.display = (effectiveTab === 'accounts') ? 'inline-block' : 'none';
+	const inactiveBtn = 'px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer';
+	const btnMap = {
+		accounts: { el: document.getElementById('adminTabBtnAccounts'), text: 'text-indigo-700' },
+		rosterMgmtView: { el: document.getElementById('adminTabBtnRoster'), text: 'text-blue-700' },
+		announceMgmtView: { el: document.getElementById('adminTabBtnAnnounce'), text: 'text-amber-700' },
+		feedbackListView: { el: document.getElementById('adminTabBtnFeedback'), text: 'text-violet-700' },
+		auditLogView: { el: document.getElementById('adminTabBtnAudit'), text: 'text-purple-700' }
+	};
+	Object.entries(btnMap).forEach(([key, cfg]) => {
+		if (!cfg.el) return;
+		if (key === effectiveTab) {
+			cfg.el.className = `px-3 py-1.5 rounded-lg transition bg-white ${cfg.text} shadow-sm ring-1 ring-slate-200/80 flex items-center gap-1.5 cursor-pointer`;
+		} else {
+			cfg.el.className = inactiveBtn;
+		}
+	});
+	currentIndependentPage = (effectiveTab === 'accounts') ? null : effectiveTab;
+	if (effectiveTab === 'accounts') {
+		fetchAdminList();
+	} else if (effectiveTab === 'rosterMgmtView') {
+		loadRosterData();
+	} else if (effectiveTab === 'announceMgmtView') {
+		cancelAnnounceEdit();
+		renderAdminAnnounceList();
+	} else if (effectiveTab === 'feedbackListView') {
+		refreshFeedbackList();
+	} else if (effectiveTab === 'auditLogView') {
+		refreshAuditLogs();
+	}
+	if (!skipHash) updateHash();
 };
 window.openIndependentPage = function(pageType) {
 	flushPendingSave();
-	currentIndependentPage = pageType;
 	const mainDashboard = document.getElementById('mainDashboardView');
 	const announcePage = document.getElementById('pageAnnounceView');
-	const auditPage = document.getElementById('pageAuditLogView');
-	const feedbackPage = document.getElementById('pageFeedbackListView');
-	const announceMgmtPage = document.getElementById('pageAnnounceMgmtView');
-	if (mainDashboard) mainDashboard.classList.add('hidden');
-	if (announcePage) announcePage.classList.add('hidden');
-	if (auditPage) auditPage.classList.add('hidden');
-	if (feedbackPage) feedbackPage.classList.add('hidden');
-	if (announceMgmtPage) announceMgmtPage.classList.add('hidden');
 	if (pageType === 'announceView') {
+		currentIndependentPage = 'announceView';
+		if (mainDashboard) mainDashboard.classList.add('hidden');
 		if (announcePage) announcePage.classList.remove('hidden');
 		renderIndependentAnnouncements();
-	} else if (pageType === 'auditLogView') {
-		if (auditPage) auditPage.classList.remove('hidden');
-		refreshAuditLogs();
-	} else if (pageType === 'feedbackListView') {
-		if (feedbackPage) feedbackPage.classList.remove('hidden');
-		refreshFeedbackList();
-	} else if (pageType === 'announceMgmtView') {
-		if (announceMgmtPage) announceMgmtPage.classList.remove('hidden');
-		cancelAnnounceEdit();
-		renderAdminAnnounceList();
+		updateHash();
+		return;
 	}
-	updateHash();
+	if (['rosterMgmtView', 'auditLogView', 'feedbackListView', 'announceMgmtView'].includes(pageType)) {
+		const role = userDBRecord?.role || currentUser?.user_metadata?.role || 'student';
+		if (role !== 'admin') return;
+		if (announcePage) announcePage.classList.add('hidden');
+		if (mainDashboard) mainDashboard.classList.remove('hidden');
+		isViewingClassList = true;
+		editingStudentId = null;
+		const dashboard = document.getElementById('dashboardSection');
+		const layoutSwitcher = document.getElementById('layoutSwitcherArea');
+		const mobileContainer = document.getElementById('mobileCardsContainer');
+		const adminBackend = document.getElementById('adminBackend');
+		const adminMgmtTabs = document.getElementById('adminMgmtTabs');
+		const backToTrialBtn = document.getElementById('backToTrialBtn');
+		if (dashboard) dashboard.style.display = 'none';
+		if (layoutSwitcher) layoutSwitcher.style.display = 'none';
+		if (mobileContainer) { mobileContainer.style.display = 'none'; mobileContainer.innerHTML = ''; }
+		document.getElementById("underConstructionBox")?.classList.add("hidden");
+		if (adminBackend) adminBackend.style.display = 'block';
+		if (adminMgmtTabs) adminMgmtTabs.classList.remove('hidden');
+		if (backToTrialBtn) backToTrialBtn.style.display = 'inline-flex';
+		const titleEl = document.getElementById('backendTitle');
+		if (titleEl) titleEl.innerText = '資料管理';
+		switchAdminMgmtTab(pageType);
+	}
 };
 window.closeIndependentPage = function() {
 	const mainDashboard = document.getElementById('mainDashboardView');
 	const announcePage = document.getElementById('pageAnnounceView');
-	const auditPage = document.getElementById('pageAuditLogView');
-	const feedbackPage = document.getElementById('pageFeedbackListView');
-	const announceMgmtPage = document.getElementById('pageAnnounceMgmtView');
 	if (announcePage) announcePage.classList.add('hidden');
-	if (auditPage) auditPage.classList.add('hidden');
-	if (feedbackPage) feedbackPage.classList.add('hidden');
-	if (announceMgmtPage) announceMgmtPage.classList.add('hidden');
 	if (mainDashboard) mainDashboard.classList.remove('hidden');
+	const wasAdminSubTab = ['rosterMgmtView', 'auditLogView', 'feedbackListView', 'announceMgmtView'].includes(currentIndependentPage);
 	currentIndependentPage = null;
+	if (wasAdminSubTab && isViewingClassList) {
+		switchAdminMgmtTab('accounts');
+		return;
+	}
 	updateHash();
 };
 window.renderIndependentAnnouncements = function() {
@@ -3890,53 +4984,94 @@ window.refreshFeedbackList = async function() {
 	const client = ensureDbClient();
 	if (!client) return;
 	const listBody = document.getElementById('feedbackListBody');
-	if (listBody) listBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 font-bold">🔄 正在載入意見回饋列表...</td></tr>`;
+	if (listBody) listBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500 font-bold">🔄 正在載入意見回饋列表...</td></tr>`;
 	try {
 		const { data, error } = await client.from('user_feedbacks').select('*').order('created_at', { ascending: false });
 		if (error) throw error;
 		userFeedbacksData = data || [];
 		renderFeedbackList();
 	} catch (e) {
-		if (listBody) listBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-rose-500 font-bold">⚠️ 載入失敗！</td></tr>`;
+		if (listBody) listBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-rose-500 font-bold">⚠️ 載入失敗！</td></tr>`;
 	}
 };
 window.renderFeedbackList = function() {
 	const searchTxt = (document.getElementById('fbSearchInput')?.value || '').toLowerCase().trim();
 	const catFilter = document.getElementById('fbFilterCategory')?.value || 'all';
 	const roleFilter = document.getElementById('fbFilterRole')?.value || 'all';
+	const statusFilter = document.getElementById('fbFilterStatus')?.value || 'all';
 	const listBody = document.getElementById('feedbackListBody');
 	const countText = document.getElementById('fbCountText');
 	if (!listBody) return;
+	const normStatus = (s) => (s === 'resolved' ? 'resolved' : 'pending');
 	let filtered = [...userFeedbacksData];
 	if (searchTxt) {
 		filtered = filtered.filter(f => (f.full_name && f.full_name.toLowerCase().includes(searchTxt)) || (f.student_id && f.student_id.toLowerCase().includes(searchTxt)) || (f.content && f.content.toLowerCase().includes(searchTxt)));
 	}
 	if (catFilter !== 'all') filtered = filtered.filter(f => f.category === catFilter);
 	if (roleFilter !== 'all') filtered = filtered.filter(f => f.role === roleFilter);
-	if (countText) countText.innerText = `共 ${filtered.length} 筆回饋`;
+	if (statusFilter !== 'all') filtered = filtered.filter(f => normStatus(f.status) === statusFilter);
+	const pendingCount = filtered.filter(f => normStatus(f.status) === 'pending').length;
+	if (countText) countText.innerText = `共 ${filtered.length} 筆回饋（待處理 ${pendingCount} 筆）`;
 	listBody.innerHTML = '';
 	if (filtered.length === 0) {
-		listBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">目前資料庫尚無符合條件的意見回饋紀錄</td></tr>`;
+		listBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">目前資料庫尚無符合條件的意見回饋紀錄</td></tr>`;
 		return;
 	}
 	filtered.forEach(item => {
 		const timeStr = formatDateTime(item.created_at);
 		const [datePart, timePart] = timeStr.includes(' ') ? timeStr.split(' ') : [timeStr, ''];
+		const isResolved = normStatus(item.status) === 'resolved';
+		const resolvedTime = isResolved && item.resolved_at ? formatDateTime(item.resolved_at) : '';
 		const tr = document.createElement('tr');
 		tr.className = 'hover:bg-slate-50 transition-colors border-b border-slate-100';
 		let catBadge = "bg-slate-100 text-slate-700 border-slate-200";
 		if (item.category === '功能建議') catBadge = "bg-violet-50 text-violet-700 border-violet-200";
 		else if (item.category === '操作問題') catBadge = "bg-amber-50 text-amber-800 border-amber-200";
 		else if (item.category === '學分資料疑義') catBadge = "bg-blue-50 text-blue-700 border-blue-200";
+		const statusHtml = isResolved
+			? `<span class="px-2 py-0.5 rounded-full border font-extrabold text-[10px] sm:text-[11px] inline-block bg-emerald-50 text-emerald-700 border-emerald-200">✅ 已處理</span>${resolvedTime ? `<div class="text-[9px] font-mono text-slate-400 mt-0.5">${escapeHtml(resolvedTime)}</div>` : ''}`
+			: `<span class="px-2 py-0.5 rounded-full border font-extrabold text-[10px] sm:text-[11px] inline-block bg-amber-50 text-amber-800 border-amber-200">⏳ 待處理</span>`;
+		const nextStatus = isResolved ? 'pending' : 'resolved';
+		const toggleBtnText = isResolved ? '改待處理' : '標記完成';
+		const toggleBtnCls = isResolved
+			? 'bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-300'
+			: 'bg-emerald-600 hover:bg-emerald-700 text-white';
 		tr.innerHTML = `
 			<td class="p-2.5 text-slate-500 font-mono text-[11px] leading-tight text-center whitespace-nowrap"><div>${escapeHtml(datePart)}</div><div>${escapeHtml(timePart)}</div></td>
 			<td class="p-2.5 font-bold break-words leading-tight"><div class="text-slate-800">${escapeHtml(item.full_name || '訪客')} <span class="text-[10px] text-slate-400 block sm:inline">(${escapeHtml(mapping.role[item.role] || item.role)})</span></div><div class="text-[10px] font-mono text-slate-400 mt-0.5 break-all">${escapeHtml(item.student_id || '')}</div></td>
 			<td class="p-2.5"><span class="px-2 py-0.5 rounded-full border font-extrabold text-[10px] sm:text-[11px] inline-block ${catBadge}">${escapeHtml(item.category || '其他')}</span></td>
+			<td class="p-2.5 text-center">${statusHtml}</td>
 			<td class="p-2.5 text-slate-700 leading-relaxed font-semibold whitespace-pre-wrap break-words">${escapeHtml(item.content || '')}</td>
-			<td class="p-2.5 text-center"><button class="btn-mini" style="background:#ef4444; padding:0 6px; height:28px;" onclick="deleteFeedback('${escapeHtml(item.id)}', '${escapeHtml(item.full_name)}')">刪除</button></td>
+			<td class="p-2.5 text-center"><div class="flex flex-col sm:flex-row items-center justify-center gap-1"><button type="button" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold transition cursor-pointer whitespace-nowrap ${toggleBtnCls}" onclick="toggleFeedbackStatus('${escapeHtml(item.id)}', '${nextStatus}')">${toggleBtnText}</button><button type="button" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer whitespace-nowrap" onclick="deleteFeedback('${escapeHtml(item.id)}', '${escapeHtml(item.full_name)}')">刪除</button></div></td>
 		`;
 		listBody.appendChild(tr);
 	});
+};
+window.toggleFeedbackStatus = async function(id, nextStatus) {
+	const client = ensureDbClient();
+	if (!client) return;
+	const targetStatus = (nextStatus === 'resolved') ? 'resolved' : 'pending';
+	const resolvedAt = (targetStatus === 'resolved') ? new Date().toISOString() : null;
+	const target = userFeedbacksData.find(f => String(f.id) === String(id));
+	try {
+		updateSyncStatusIndicator('saving');
+		const { error } = await client.from('user_feedbacks').update({ status: targetStatus, resolved_at: resolvedAt }).eq('id', id);
+		if (error) throw error;
+		if (target) {
+			target.status = targetStatus;
+			target.resolved_at = resolvedAt;
+		}
+		renderFeedbackList();
+		updateSyncStatusIndicator('success');
+		showMsg(targetStatus === 'resolved' ? '已標記為「已處理」！' : '已改回「待處理」！');
+		logAuditRecord('更新意見回饋狀態', target?.student_id || String(id), target?.full_name || '使用者', {
+			status: targetStatus === 'resolved' ? '已處理' : '待處理',
+			category: target?.category || ''
+		});
+	} catch (err) {
+		updateSyncStatusIndicator('offline');
+		showMsg('更新狀態失敗：' + translateError(err.message), 'error');
+	}
 };
 window.deleteFeedback = function(id, name) {
 	const client = ensureDbClient();
@@ -4049,16 +5184,8 @@ window.refreshAuditLogs = async function() {
 window.resetAuditFilters = function() {
 	const sInput = document.getElementById('auditSearchInput');
 	if (sInput) sInput.value = '';
-	const allActionChk = document.querySelector('.ms-all-audit-action');
-	if (allActionChk) allActionChk.checked = true;
-	document.querySelectorAll('.ms-opt-audit-action').forEach(c => c.checked = false);
-	updateMSText('audit-action');
-	const rFilter = document.getElementById('auditFilterOperatorRole');
-	if (rFilter) rFilter.value = 'all';
-	const sDate = document.getElementById('auditStartDate');
-	if (sDate) sDate.value = '';
-	const eDate = document.getElementById('auditEndDate');
-	if (eDate) eDate.value = '';
+	const actSel = document.getElementById('auditActionFilter');
+	if (actSel) actSel.value = 'all';
 	renderAuditLogList();
 };
 window.toggleAuditLogExpand = function(event, expandId) {
@@ -4098,46 +5225,55 @@ window.switchAuditDetailTab = function(tab) {
 		structuredCont.classList.add('hidden');
 	}
 };
+const AUDIT_ACTION_CONFIG = {
+	'使用者登入': { icon: 'fa-solid fa-right-to-bracket', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+	'登入失敗': { icon: 'fa-solid fa-triangle-exclamation', class: 'bg-rose-50 text-rose-700 border-rose-200' },
+	'使用者登出': { icon: 'fa-solid fa-right-from-bracket', class: 'bg-slate-100 text-slate-600 border-slate-300' },
+	'使用者註冊': { icon: 'fa-solid fa-user-plus', class: 'bg-teal-50 text-teal-700 border-teal-200' },
+	'註冊失敗': { icon: 'fa-solid fa-ban', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'Google 帳號綁定': { icon: 'fa-solid fa-link', class: 'bg-sky-50 text-sky-700 border-sky-200' },
+	'忘記密碼': { icon: 'fa-solid fa-unlock-keyhole', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'系統錯誤': { icon: 'fa-solid fa-bug', class: 'bg-rose-50 text-rose-700 border-rose-200' },
+	'變更學分紀錄': { icon: 'fa-solid fa-book-open', class: 'bg-blue-50 text-blue-700 border-blue-200' },
+	'PDF成績單自動匯入': { icon: 'fa-solid fa-file-pdf', class: 'bg-sky-50 text-sky-700 border-sky-200' },
+	'切換版本': { icon: 'fa-solid fa-arrows-rotate', class: 'bg-sky-50 text-sky-700 border-sky-200' },
+	'切換版面配置': { icon: 'fa-solid fa-table-columns', class: 'bg-slate-100 text-slate-700 border-slate-300' },
+	'批次全部及格': { icon: 'fa-solid fa-check-double', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+	'批次學分歸零': { icon: 'fa-solid fa-broom', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'單學期全選及格': { icon: 'fa-solid fa-check', class: 'bg-teal-50 text-teal-700 border-teal-200' },
+	'單學期學分歸零': { icon: 'fa-solid fa-eraser', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'更改帳號資料': { icon: 'fa-solid fa-pen-to-square', class: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+	'重設帳號密碼': { icon: 'fa-solid fa-key', class: 'bg-purple-50 text-purple-700 border-purple-200' },
+	'強制首次更改密碼': { icon: 'fa-solid fa-lock', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'基礎資料庫維護': { icon: 'fa-solid fa-database', class: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+	'刪除帳號': { icon: 'fa-solid fa-trash-can', class: 'bg-rose-50 text-rose-700 border-rose-200' },
+	'刪除學生帳號': { icon: 'fa-solid fa-trash-can', class: 'bg-rose-50 text-rose-700 border-rose-200' },
+	'更新個人資料': { icon: 'fa-solid fa-user-pen', class: 'bg-purple-50 text-purple-700 border-purple-200' },
+	'更新輔導教師授權': { icon: 'fa-solid fa-user-shield', class: 'bg-purple-50 text-purple-700 border-purple-200' },
+	'送出系統回饋': { icon: 'fa-solid fa-comment-dots', class: 'bg-pink-50 text-pink-700 border-pink-200' },
+	'更新意見回饋狀態': { icon: 'fa-solid fa-circle-check', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+	'發布系統公告': { icon: 'fa-solid fa-bullhorn', class: 'bg-amber-50 text-amber-800 border-amber-200' },
+	'編輯系統公告': { icon: 'fa-solid fa-pen', class: 'bg-blue-50 text-blue-700 border-blue-200' },
+	'更新公告排序': { icon: 'fa-solid fa-arrow-down-wide-short', class: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+};
+const AUDIT_ACTION_CATEGORIES = {
+	credits: ['變更學分紀錄', 'PDF成績單自動匯入', '切換版本', '切換版面配置', '批次全部及格', '批次學分歸零', '單學期全選及格', '單學期學分歸零'],
+	accounts: ['更改帳號資料', '重設帳號密碼', '強制首次更改密碼', '更新個人資料', '更新輔導教師授權', '刪除帳號', '刪除學生帳號'],
+	roster: ['基礎資料庫維護'],
+	announce_fb: ['發布系統公告', '編輯系統公告', '更新公告排序', '送出系統回饋', '更新意見回饋狀態'],
+	auth_ops: ['使用者登入', '登入失敗', '使用者登出', '使用者註冊', '註冊失敗', 'Google 帳號綁定', '忘記密碼', '系統錯誤']
+};
 window.openAuditLogDetailModal = function(indexInFiltered) {
 	const log = window.currentViewingAuditFilteredList[indexInFiltered];
 	if (!log) return;
 	window.currentViewingAuditLog = log;
-	const actionConfig = {
-		'使用者登入': { icon: '🔑', class: 'bg-emerald-600 text-white font-bold' },
-		'登入失敗': { icon: '🚫', class: 'bg-rose-600 text-white font-bold' },
-		'使用者登出': { icon: '🚪', class: 'bg-slate-600 text-white font-bold' },
-		'使用者註冊': { icon: '✨', class: 'bg-teal-600 text-white font-bold' },
-		'註冊失敗': { icon: '⛔', class: 'bg-orange-600 text-white font-bold' },
-		'Google 帳號綁定': { icon: '🔗', class: 'bg-sky-600 text-white font-bold' },
-		'忘記密碼': { icon: '🔓', class: 'bg-amber-600 text-white font-bold' },
-		'系統錯誤': { icon: '💥', class: 'bg-red-700 text-white font-bold' },
-		'變更學分紀錄': { icon: '📘', class: 'bg-blue-600 text-white font-bold' },
-		'PDF成績單自動匯入': { icon: '📄', class: 'bg-sky-600 text-white font-bold' },
-		'切換版本': { icon: '🔄', class: 'bg-sky-600 text-white font-bold' },
-		'切換版面配置': { icon: '📌', class: 'bg-slate-700 text-white font-bold' },
-		'批次全部及格': { icon: '✅', class: 'bg-emerald-600 text-white font-bold' },
-		'批次學分歸零': { icon: '🧹', class: 'bg-amber-600 text-white font-bold' },
-		'單學期全選及格': { icon: '✔', class: 'bg-teal-600 text-white font-bold' },
-		'單學期學分歸零': { icon: '⚠️', class: 'bg-orange-600 text-white font-bold' },
-		'更改帳號資料': { icon: '📝', class: 'bg-indigo-600 text-white font-bold' },
-		'重設帳號密碼': { icon: '⚡', class: 'bg-violet-600 text-white font-bold' },
-		'強制首次更改密碼': { icon: '🔒', class: 'bg-amber-600 text-white font-bold' },
-		'刪除帳號': { icon: '🗑️', class: 'bg-rose-600 text-white font-bold' },
-		'刪除學生帳號': { icon: '🗑️', class: 'bg-rose-600 text-white font-bold' },
-		'更新個人資料': { icon: '👤', class: 'bg-purple-600 text-white font-bold' },
-		'更新輔導教師授權': { icon: '🔑', class: 'bg-violet-600 text-white font-bold' },
-		'送出系統回饋': { icon: '💡', class: 'bg-pink-600 text-white font-bold' },
-		'發布系統公告': { icon: '📢', class: 'bg-amber-600 text-white font-bold' },
-		'編輯系統公告': { icon: '✏️', class: 'bg-blue-600 text-white font-bold' },
-		'更新公告排序': { icon: '↕️', class: 'bg-indigo-600 text-white font-bold' }
-	};
-	const cfg = actionConfig[log.action_type] || { icon: '📌', class: 'bg-slate-700 text-white font-bold' };
+	const cfg = AUDIT_ACTION_CONFIG[log.action_type] || { icon: 'fa-solid fa-circle-info', class: 'bg-slate-100 text-slate-700 border-slate-200' };
 	const iconEl = document.getElementById('auditModalActionIcon');
 	const badgeEl = document.getElementById('auditModalActionBadge');
 	const timeEl = document.getElementById('auditModalTime');
-	if (iconEl) iconEl.innerText = cfg.icon;
+	if (iconEl) iconEl.innerHTML = `<i class="${cfg.icon} text-base"></i>`;
 	if (badgeEl) {
-		badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full font-black shadow-2xs ' + cfg.class;
+		badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-black text-[11px] border shadow-xs ' + cfg.class;
 		badgeEl.innerText = log.action_type;
 	}
 	if (timeEl) {
@@ -4357,78 +5493,53 @@ window.renderAllAuditLogs = function() {
 };
 window.renderAuditLogList = function() {
 	const searchTxt = (document.getElementById('auditSearchInput')?.value || '').toLowerCase().trim();
-	const filterActions = getMSValues('audit-action');
-	const roleFilter = document.getElementById('auditFilterOperatorRole')?.value || 'all';
-	const startDate = document.getElementById('auditStartDate')?.value;
-	const endDate = document.getElementById('auditEndDate')?.value;
+	const actCat = document.getElementById('auditActionFilter')?.value || 'all';
 	const listBody = document.getElementById('auditLogListBody');
+	const cardsView = document.getElementById('auditLogCardsView');
 	const countText = document.getElementById('auditCountText');
 	if (!listBody) return;
-	let filtered = [...auditLogsData];
-	if (searchTxt) {
-		filtered = filtered.filter(l => (l.operator_name && l.operator_name.toLowerCase().includes(searchTxt)) || (l.target_student_name && l.target_student_name.toLowerCase().includes(searchTxt)) || (l.target_student_id && l.target_student_id.toLowerCase().includes(searchTxt)) || (l.action_type && l.action_type.toLowerCase().includes(searchTxt)) || (l.ip_address && l.ip_address.toLowerCase().includes(searchTxt)));
-	}
-	if (filterActions.length > 0 && !filterActions.includes('all')) {
-		filtered = filtered.filter(l => filterActions.includes(l.action_type));
-	}
-	if (roleFilter !== 'all') filtered = filtered.filter(l => l.operator_role === roleFilter);
-	if (startDate) {
-		const startMs = new Date(startDate + 'T00:00:00').getTime();
-		filtered = filtered.filter(l => new Date(l.created_at).getTime() >= startMs);
-	}
-	if (endDate) {
-		const endMs = new Date(endDate + 'T23:59:59').getTime();
-		filtered = filtered.filter(l => new Date(l.created_at).getTime() <= endMs);
-	}
+	const allowedActions = AUDIT_ACTION_CATEGORIES[actCat] || null;
+	let filtered = (auditLogsData || []).filter(l => {
+		if (allowedActions && !allowedActions.includes(l.action_type)) return false;
+		if (!searchTxt) return true;
+		const hay = [
+			l.operator_name || '',
+			l.operator_role || '',
+			mapping.role[l.operator_role] || '',
+			l.target_student_name || '',
+			l.target_student_id || '',
+			l.action_type || '',
+			l.ip_address || '',
+			JSON.stringify(l.details || '')
+		].join(' ').toLowerCase();
+		return hay.includes(searchTxt);
+	});
 	if (countText) countText.innerText = `共 ${filtered.length} 筆紀錄`;
 	window.currentViewingAuditFilteredList = filtered;
 	listBody.innerHTML = '';
-	if (filtered.length === 0) {
-		listBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold text-xs bg-slate-50/50">目前查無符合條件之稽核日誌紀錄</td></tr>`;
+	if (cardsView) cardsView.innerHTML = '';
+	if (!filtered.length) {
+		listBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">目前沒有符合條件的操作紀錄</td></tr>';
+		if (cardsView) cardsView.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">目前沒有符合條件的操作紀錄</div>';
 		return;
 	}
-	const actionConfig = {
-		'使用者登入': { icon: '🔑', class: 'bg-emerald-600 text-white font-bold' },
-		'登入失敗': { icon: '🚫', class: 'bg-rose-600 text-white font-bold' },
-		'使用者登出': { icon: '🚪', class: 'bg-slate-600 text-white font-bold' },
-		'使用者註冊': { icon: '✨', class: 'bg-teal-600 text-white font-bold' },
-		'註冊失敗': { icon: '⛔', class: 'bg-orange-600 text-white font-bold' },
-		'Google 帳號綁定': { icon: '🔗', class: 'bg-sky-600 text-white font-bold' },
-		'忘記密碼': { icon: '🔓', class: 'bg-amber-600 text-white font-bold' },
-		'系統錯誤': { icon: '💥', class: 'bg-red-700 text-white font-bold' },
-		'變更學分紀錄': { icon: '📘', class: 'bg-blue-600 text-white font-bold' },
-		'PDF成績單自動匯入': { icon: '📄', class: 'bg-sky-600 text-white font-bold' },
-		'切換版本': { icon: '🔄', class: 'bg-sky-600 text-white font-bold' },
-		'切換版面配置': { icon: '📌', class: 'bg-slate-700 text-white font-bold' },
-		'批次全部及格': { icon: '✅', class: 'bg-emerald-600 text-white font-bold' },
-		'批次學分歸零': { icon: '🧹', class: 'bg-amber-600 text-white font-bold' },
-		'單學期全選及格': { icon: '✔', class: 'bg-teal-600 text-white font-bold' },
-		'單學期學分歸零': { icon: '⚠️', class: 'bg-orange-600 text-white font-bold' },
-		'更改帳號資料': { icon: '📝', class: 'bg-indigo-600 text-white font-bold' },
-		'重設帳號密碼': { icon: '⚡', class: 'bg-violet-600 text-white font-bold' },
-		'強制首次更改密碼': { icon: '🔒', class: 'bg-amber-600 text-white font-bold' },
-		'刪除帳號': { icon: '🗑️', class: 'bg-rose-600 text-white font-bold' },
-		'刪除學生帳號': { icon: '🗑️', class: 'bg-rose-600 text-white font-bold' },
-		'更新個人資料': { icon: '👤', class: 'bg-purple-600 text-white font-bold' },
-		'更新輔導教師授權': { icon: '🔑', class: 'bg-violet-600 text-white font-bold' },
-		'送出系統回饋': { icon: '💡', class: 'bg-pink-600 text-white font-bold' },
-		'發布系統公告': { icon: '📢', class: 'bg-amber-600 text-white font-bold' },
-		'編輯系統公告': { icon: '✏️', class: 'bg-blue-600 text-white font-bold' },
-		'更新公告排序': { icon: '↕️', class: 'bg-indigo-600 text-white font-bold' }
+	const rosterTableLabelMap = {
+		grad_student_emails: '學生信箱名冊',
+		grad_staff_emails: '教職員名冊',
+		teacher_whitelist: '教師白名單',
+		curriculums: '課綱與學分'
 	};
 	const frag = document.createDocumentFragment();
 	const limit = window.auditLogDisplayLimit || 150;
 	const displayItems = filtered.slice(0, limit);
+	const mobileCardHtmlList = [];
 	displayItems.forEach((log, logIdx) => {
-		const timeStr = formatDateTime(log.created_at);
-		const [datePart, timePart] = timeStr.includes(' ') ? timeStr.split(' ') : [timeStr, ''];
-		const tr = document.createElement('tr');
-		tr.className = 'hover:bg-slate-50/90 transition-colors border-b border-slate-100/80';
+		const timeStr = log.created_at ? new Date(log.created_at).toLocaleString('zh-TW', { hour12: false }) : '-';
 		const d = log.details || {};
 		let diffHtml = '';
 		if (log.action_type.includes('刪除')) {
 			diffHtml = `
-				<div class="inline-flex items-center gap-2 p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold shadow-2xs">
+				<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold shadow-2xs">
 					<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px]">已刪除</span>
 					<span>姓名：${escapeHtml(d.deleted_name || log.target_student_name || '未知')}</span>
 					<span class="text-slate-500 font-mono">(${escapeHtml(d.deleted_sid || log.target_student_id || '未知')})</span>
@@ -4513,7 +5624,7 @@ window.renderAuditLogList = function() {
 					const isOk = String(d.status || '').includes('成功');
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'} border text-xs font-bold shadow-2xs">${escapeHtml(d.status || '忘記密碼')}${d.reason ? '｜' + escapeHtml(d.reason) : ''}${d.email ? '｜' + escapeHtml(d.email) : ''}</span>`);
 				} else if (log.action_type === 'Google 帳號綁定') {
-					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-link text-sky-600"></i> ${escapeHtml(d.email || '已綁定 Google 帳號')}</span>`);
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-link text-sky-600"></i> ${escapeHtml(d.new_email || d.email || d.status || '已綁定 Google 帳號')}</span>`);
 				} else if (log.action_type === '使用者登出') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs"><i class="fa-solid fa-right-from-bracket text-slate-500"></i> ${escapeHtml(d.status || '登出成功')}</span>`);
 				} else if (log.action_type === '使用者註冊') {
@@ -4522,8 +5633,26 @@ window.renderAuditLogList = function() {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-shield-halved text-amber-600"></i> 密碼首次重設完成</span>`);
 				} else if (log.action_type === '重設帳號密碼') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 border border-violet-200 text-violet-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-key text-violet-600"></i> 重設方式: <b>${escapeHtml(d.method || '一鍵重設')}</b></span>`);
+				} else if (log.action_type === '基礎資料庫維護') {
+					const tableLabel = rosterTableLabelMap[d.table] || rosterTableLabelMap[log.target_student_id] || d.table || log.target_student_name || '基礎資料';
+					const detailParts = [];
+					if (d.email) detailParts.push(`信箱: ${d.email}`);
+					if (d.class_name) detailParts.push(`班級: ${d.class_name}`);
+					if (d.imported !== undefined) detailParts.push(`匯入 ${d.imported} 筆`);
+					if (d.count !== undefined) detailParts.push(`共 ${d.count} 筆`);
+					if (d.deleted_count !== undefined) detailParts.push(`刪除 ${d.deleted_count} 筆`);
+					if (d.deleted_staff !== undefined) detailParts.push(`刪除教職員 ${d.deleted_staff} 筆`);
+					if (d.deleted_whitelist_only) detailParts.push(`孤立白名單 ${d.deleted_whitelist_only} 筆`);
+					if (d.cleared_count !== undefined) detailParts.push(`解除 ${d.cleared_count} 位`);
+					const extraHtml = detailParts.length ? `<span class="text-cyan-700/80 font-semibold">｜${escapeHtml(detailParts.join('、'))}</span>` : '';
+					headerChips.push(`<span class="inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-bold shadow-2xs"><i class="fa-solid fa-database text-cyan-600"></i> <b>${escapeHtml(d.action || '異動')}</b>・${escapeHtml(tableLabel)}${extraHtml}</span>`);
 				} else if (log.action_type === '更改帳號資料') {
-					headerChips.push(`<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold shadow-2xs"><span>入學年: <b>${escapeHtml(d.year || '-')}</b></span><span>科別: <b>${escapeHtml(d.dept || '-')}</b></span><span>身分: <b>${escapeHtml(mapping.role[d.role] || d.role || '-')}</b></span></div>`);
+					const emailPart = d.email
+						? (d.emailChanged && d.old_email
+							? `<span>Email: <b class="font-mono">${escapeHtml(d.old_email)}</b> ➔ <b class="font-mono">${escapeHtml(d.email)}</b></span>`
+							: `<span>Email: <b class="font-mono">${escapeHtml(d.email)}</b></span>`)
+						: '';
+					headerChips.push(`<div class="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold shadow-2xs"><span>入學年: <b>${escapeHtml(d.year || '-')}</b></span><span>科別: <b>${escapeHtml(d.dept || '-')}</b></span><span>身分: <b>${escapeHtml(mapping.role[d.role] || d.role || '-')}</b></span>${emailPart}</div>`);
 				} else if (log.action_type === '更新個人資料') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-user-pen text-purple-600"></i> 個人資料更新${d.passwordChanged ? ' (含密碼變更)' : ''}</span>`);
 				} else if (log.action_type === '更新輔導教師授權') {
@@ -4535,6 +5664,9 @@ window.renderAuditLogList = function() {
 					}
 				} else if (log.action_type === '送出系統回饋') {
 					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pink-50 border border-pink-200 text-pink-800 text-xs font-bold shadow-2xs"><i class="fa-solid fa-comment-dots text-pink-600"></i> 回饋分類: <b>${escapeHtml(d.category || '一般回饋')}</b></span>`);
+				} else if (log.action_type === '更新意見回饋狀態') {
+					const isResolved = String(d.status || '').includes('已處理');
+					headerChips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isResolved ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'} border text-xs font-bold shadow-2xs"><i class="fa-solid ${isResolved ? 'fa-circle-check text-emerald-600' : 'fa-clock text-amber-600'}"></i> 狀態: <b>${escapeHtml(d.status || '-')}</b>${d.category ? '｜' + escapeHtml(d.category) : ''}</span>`);
 				} else if (log.action_type === '發布系統公告' || log.action_type === '編輯系統公告') {
 					headerChips.push(`<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold shadow-2xs"><span>分類: <b>${escapeHtml(d.category || '一般')}</b></span>${d.isMarquee ? '<span class="text-amber-700 bg-amber-100 px-1 rounded text-[10px]">跑馬燈</span>' : ''}${d.isActive === false ? '<span class="text-slate-500 text-[10px]">未公開</span>' : '<span class="text-emerald-700 text-[10px]">已公開</span>'}</div>`);
 				} else if (log.action_type === '更新公告排序') {
@@ -4549,43 +5681,56 @@ window.renderAuditLogList = function() {
 					}
 				}
 			}
-			diffHtml = `
-				<div class="flex items-center gap-2 flex-wrap">
-					${headerChips.join('')}
-				</div>
-			`;
+			diffHtml = `<div class="flex items-center gap-2 flex-wrap">${headerChips.join('')}</div>`;
 		}
-		const cfg = actionConfig[log.action_type] || { icon: '📌', class: 'bg-slate-700 text-white font-bold' };
-		const rClass = log.operator_role === 'admin' ? 'badge-admin' : (log.operator_role === 'counselor' ? 'badge-counselor' : (log.operator_role === 'teacher' ? 'badge-teacher' : 'badge-student'));
+		const targetName = String(log.target_student_name || '').trim();
+		const targetId = String(log.target_student_id || '').trim();
+		const operatorName = String(log.operator_name || '').trim();
+		const showTargetBadge = (targetName || targetId) &&
+			log.action_type !== '基礎資料庫維護' &&
+			!log.action_type.includes('刪除') &&
+			log.action_type !== 'PDF成績單自動匯入' &&
+			!(targetName && targetName === operatorName && (log.action_type === '使用者登入' || log.action_type === '使用者登出'));
+		const targetBadgeHtml = showTargetBadge
+			? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-600 text-[11px] font-bold">對象：${escapeHtml(targetName || '-')}${targetId ? ` <span class="font-mono text-slate-400">(${escapeHtml(targetId)})</span>` : ''}</span>`
+			: '';
+		const detailCellHtml = targetBadgeHtml
+			? `<div class="flex items-center gap-2 flex-wrap">${targetBadgeHtml}${diffHtml}</div>`
+			: diffHtml;
+		const cfg = AUDIT_ACTION_CONFIG[log.action_type] || { icon: 'fa-solid fa-circle-info', class: 'bg-slate-100 text-slate-700 border-slate-200' };
+		const roleLabel = mapping.role[log.operator_role] || log.operator_role || '';
+		const tr = document.createElement('tr');
+		tr.className = 'hover:bg-indigo-50/30 transition';
 		tr.innerHTML = `
-			<td class="p-3 text-slate-500 font-mono text-xs leading-snug text-center whitespace-nowrap">
-				<div class="font-extrabold text-slate-800">${escapeHtml(datePart)}</div>
-				<div class="text-[11px] text-slate-400 font-medium flex items-center justify-center gap-1 mt-0.5">
-					<i class="fa-regular fa-clock text-[10px]"></i> ${escapeHtml(timePart)}
-				</div>
+			<td class="p-3 border-b border-slate-100 font-mono text-[11px] text-slate-400 whitespace-nowrap align-top">${escapeHtml(timeStr)}</td>
+			<td class="p-3 border-b border-slate-100 whitespace-nowrap align-top">
+				<span class="font-black text-slate-800 text-xs">${escapeHtml(log.operator_name || '系統操作')}</span>
+				<span class="text-[10px] text-slate-400 block font-mono font-medium">${escapeHtml(roleLabel)}</span>
 			</td>
-			<td class="p-3 text-xs whitespace-nowrap">
-				<div class="font-black text-slate-900">${escapeHtml(log.operator_name || '系統操作')}</div>
-				<div class="mt-1 flex items-center gap-1.5 flex-wrap">
-					<span class="role-badge ${rClass} !text-[10px] !px-1.5 !py-0.2">${escapeHtml(mapping.role[log.operator_role] || log.operator_role)}</span>
-					<span class="text-[10px] font-mono text-slate-400 font-semibold">${escapeHtml(log.ip_address || '-')}</span>
-				</div>
-			</td>
-			<td class="p-3 text-xs whitespace-nowrap">
-				<div class="font-black text-slate-900 whitespace-nowrap">${escapeHtml(log.target_student_name || '-')}</div>
-				<div class="text-[11px] font-mono text-slate-400 font-bold mt-0.5">${escapeHtml(log.target_student_id || '-')}</div>
-			</td>
-			<td class="p-3 whitespace-nowrap">
-				<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black shadow-2xs whitespace-nowrap ${cfg.class}">
-					<span>${cfg.icon}</span>
-					<span>${escapeHtml(log.action_type)}</span>
+			<td class="p-3 border-b border-slate-100 whitespace-nowrap align-top">
+				<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-black text-[10px] border shadow-xs ${cfg.class}">
+					<i class="${cfg.icon} text-[10px]"></i><span>${escapeHtml(log.action_type)}</span>
 				</span>
 			</td>
-			<td class="p-3 text-slate-700 text-xs">
-				${diffHtml}
+			<td class="p-3 border-b border-slate-100 whitespace-nowrap align-top">
+				<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80 font-mono text-[11px] font-semibold">${escapeHtml(log.ip_address || '-')}</span>
 			</td>
+			<td class="p-3 border-b border-slate-100 text-xs align-top">${detailCellHtml}</td>
 		`;
 		frag.appendChild(tr);
+		mobileCardHtmlList.push(`
+			<div class="p-3.5 bg-slate-50/80 border border-slate-200 rounded-2xl space-y-2 shadow-2xs text-xs">
+				<div class="flex items-center justify-between gap-1.5 border-b border-slate-200/60 pb-2">
+					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-black text-[10px] border shadow-xs ${cfg.class}"><i class="${cfg.icon} text-[10px]"></i><span>${escapeHtml(log.action_type)}</span></span>
+					<span class="font-mono text-[10px] text-slate-400">${escapeHtml(timeStr)}</span>
+				</div>
+				<div class="flex flex-wrap items-center justify-between gap-1 text-slate-600 text-[11px]">
+					<span>執行人: <b class="text-slate-800">${escapeHtml(log.operator_name || '系統操作')}</b>${roleLabel ? ` <span class="text-slate-400">(${escapeHtml(roleLabel)})</span>` : ''}</span>
+					<span class="font-mono text-slate-400 shrink-0">IP: ${escapeHtml(log.ip_address || '-')}</span>
+				</div>
+				<div class="pt-1 border-t border-slate-100 break-words">${detailCellHtml}</div>
+			</div>
+		`);
 	});
 	if (filtered.length > limit) {
 		const moreTr = document.createElement('tr');
@@ -4593,15 +5738,24 @@ window.renderAuditLogList = function() {
 			<td colspan="5" class="p-4 text-center bg-slate-50/80 border-t border-slate-200">
 				<div class="flex items-center justify-center gap-3 flex-wrap">
 					<span class="text-xs text-slate-500 font-bold">已顯示最新 ${limit} 筆紀錄（共 ${filtered.length} 筆）</span>
-					<button type="button" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-black text-indigo-700 shadow-2xs transition" onclick="window.renderAllAuditLogs()">
+					<button type="button" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-black text-indigo-700 shadow-2xs transition cursor-pointer" onclick="window.renderAllAuditLogs()">
 						載入全部紀錄 (${filtered.length} 筆)
 					</button>
 				</div>
 			</td>
 		`;
 		frag.appendChild(moreTr);
+		mobileCardHtmlList.push(`
+			<div class="p-3.5 text-center bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+				<div class="text-xs text-slate-500 font-bold">已顯示最新 ${limit} 筆紀錄（共 ${filtered.length} 筆）</div>
+				<button type="button" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-black text-indigo-700 shadow-2xs transition cursor-pointer" onclick="window.renderAllAuditLogs()">
+					載入全部紀錄 (${filtered.length} 筆)
+				</button>
+			</div>
+		`);
 	}
 	listBody.appendChild(frag);
+	if (cardsView) cardsView.innerHTML = mobileCardHtmlList.join('');
 };
 window.confirmSetAllStatus = function(p) {
 	if (curriculum.length === 0) { showMsg("目前版本的課表尚未建置！", "error"); return; }
@@ -4823,24 +5977,36 @@ window.loadFromCloud = async function(tid = null) {
 		} else {
 			const { data, error } = await client.from('grad_checks').select('*').or(`id.eq.${currentUser.id},auth_user_id.eq.${currentUser.id}`).limit(1).maybeSingle();
 			if (error && error.code !== 'PGRST116') throw error;
-			userDBRecord = data || {
-				id: currentUser.id, student_id: currentUser.user_metadata?.student_id,
-				full_name: currentUser.user_metadata?.full_name, entry_year: currentUser.user_metadata?.entry_year || '未設定',
-				entry_dept: currentUser.user_metadata?.entry_dept || '未設定', role: currentUser.user_metadata?.role || 'student',
-				tutor: currentUser.user_metadata?.tutor || '未設定',
-				must_change_password: false
-			};
+			if (!data) {
+				userDBRecord = null;
+				verifiedGoogleUsers.clear();
+				verifiedAdminUsers.clear();
+				hasLoadedInitialData = false;
+				const authWorkspace = document.getElementById('authWorkspace');
+				const appWorkspace = document.getElementById('appWorkspace');
+				if (authWorkspace) authWorkspace.style.display = 'flex';
+				if (appWorkspace) appWorkspace.style.display = 'none';
+				resetGoogleLoginBtnUI();
+				syncAuthCardVisibility();
+				try { await client.auth.signOut(); } catch (soErr) {}
+				currentUser = null;
+				showMsg('找不到您的系統帳號資料，請使用本校名冊內信箱完成註冊，或聯繫管理員協助。', 'error', { skipAudit: true });
+				return false;
+			}
+			userDBRecord = data;
 			hasLoadedInitialData = true;
 			const version = determineCurriculumVersion(userDBRecord);
 			selectCurriculum(version.year, version.dept);
 			applyLoadedChecks(userDBRecord.credits_json || {});
-			if (userDBRecord?.must_change_password && !isGoogleOAuthUser(currentUser)) {
-				toggleUIModal(true, 'forceChangePasswordModal');
-			}
 		}
 		renderUserStatusDisplay();
 		updateHelpModalDetails();
-	} catch (err) { console.error("載入學分資料失敗:", err); }
+		return true;
+	} catch (err) {
+		console.error("載入學分資料失敗:", err);
+		if (!tid && !userDBRecord) return false;
+		return false;
+	}
 };
 window.applyLoadedChecks = function(checks) {
 	renderTable(checks);
@@ -5110,7 +6276,7 @@ window.renderUserStatusDisplay = function() {
 	if (!userStatusDisplay || !currentUser) return;
 	const m = currentUser.user_metadata;
 	const role = userDBRecord?.role || m?.role || 'student';
-	const displayName = userDBRecord?.full_name || m?.full_name;
+	const displayName = userDBRecord?.full_name || m?.full_name || '';
 	const myYear = userDBRecord?.entry_year || m?.entry_year || '未設定';
 	const myDept = userDBRecord?.entry_dept || m?.entry_dept || '未設定';
 	let roleTitle = mapping.role[role] || '使用者';
@@ -5131,7 +6297,7 @@ window.renderUserStatusDisplay = function() {
 	else if (role === 'student') roleColorClass = 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40';
 	const curRec = editingStudentId ? activeStudentDBRecord : userDBRecord;
 	const lastUpdateStr = curRec?.updated_at ? formatDateTime(curRec.updated_at) : '';
-	const lastUpdateHtml = lastUpdateStr ? `<span id="lastUpdateTimeTag" class="text-[11px] font-mono text-slate-300 hidden md:inline whitespace-nowrap">最後更新：${escapeHtml(lastUpdateStr)}</span>` : '<span id="lastUpdateTimeTag" class="text-[11px] font-mono text-slate-300 hidden md:inline whitespace-nowrap"></span>';
+	const lastUpdateHtml = `<span id="lastUpdateTimeTag" class="text-[11px] font-mono text-slate-300 hidden md:inline whitespace-nowrap">${lastUpdateStr ? '最後更新：' + escapeHtml(lastUpdateStr) : ''}</span>`;
 	userStatusDisplay.innerHTML = `
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 w-full text-xs sm:text-sm">
 			<div class="flex items-center gap-2 whitespace-nowrap shrink-0 max-w-full">
@@ -5163,7 +6329,7 @@ window.adjustBtnGroupLayout = function() {
 window.updateUI = function() {
 	const mobileContainer = document.getElementById('mobileCardsContainer'), adminBackend = document.getElementById('adminBackend'),
 		dashboard = document.getElementById('dashboardSection'), saveBtn = document.getElementById('saveBtn'),
-		backToTrialAdminBtn = document.getElementById('backToTrialBtn'), adminEditBanner = document.getElementById('adminEditBanner'),
+		adminEditBanner = document.getElementById('adminEditBanner'),
 		layoutSwitcher = document.getElementById('layoutSwitcherArea'), unsetBox = document.getElementById('unsetNoticeBox');
 	if (currentUser) {
 		updateHash();
@@ -5194,18 +6360,20 @@ window.updateUI = function() {
 		} else {
 			if (unsetBox) unsetBox.classList.add('hidden');
 		}
-		if (role === 'admin') {
-			saveBtn.innerText = '資料管理'; saveBtn.style.display = '';
-		} else if (role === 'counselor') {
-			saveBtn.innerText = '輔導學生名冊'; saveBtn.style.display = '';
-		} else if (role === 'teacher' && myYear !== '未設定' && myDept !== '未設定') {
-			saveBtn.innerText = '班級資料'; saveBtn.style.display = '';
-		} else {
-			saveBtn.style.display = 'none';
+		if (saveBtn) {
+			if (role === 'admin') {
+				saveBtn.innerText = '資料管理'; saveBtn.style.display = '';
+			} else if (role === 'counselor') {
+				saveBtn.innerText = '輔導學生名冊'; saveBtn.style.display = '';
+			} else if (role === 'teacher' && myYear !== '未設定' && myDept !== '未設定') {
+				saveBtn.innerText = '班級資料'; saveBtn.style.display = '';
+			} else {
+				saveBtn.style.display = 'none';
+			}
 		}
 		adjustBtnGroupLayout();
 		renderUserStatusDisplay();
-		if (currentIndependentPage) return;
+		if (currentIndependentPage === 'announceView') return;
 		if (isViewingClassList) {
 			dashboard.style.display = 'none';
 			if (layoutSwitcher) layoutSwitcher.style.display = 'none';
@@ -5217,10 +6385,10 @@ window.updateUI = function() {
 			if (role === 'admin') bTitle = '資料管理';
 			else if (role === 'counselor') bTitle = '輔導學生名冊與學分檢核';
 			document.getElementById('backendTitle').innerText = bTitle;
-			if (backToTrialAdminBtn) backToTrialAdminBtn.style.display = 'inline-block';
-			document.getElementById('auditLogHeaderBtn').style.display = (role === 'admin') ? 'inline-flex' : 'none';
-			document.getElementById('feedbackListHeaderBtn').style.display = (role === 'admin') ? 'inline-flex' : 'none';
-			document.getElementById('announceMgmtHeaderBtn').style.display = (role === 'admin') ? 'inline-flex' : 'none';
+			const backToTrialAdminBtn = document.getElementById('backToTrialBtn');
+			if (backToTrialAdminBtn) backToTrialAdminBtn.style.display = 'inline-flex';
+			const adminMgmtTabs = document.getElementById('adminMgmtTabs');
+			if (adminMgmtTabs) adminMgmtTabs.classList.toggle('hidden', role !== 'admin');
 			const msWrapRole = document.getElementById('ms-wrap-role'), msWrapYear = document.getElementById('ms-wrap-year'), msWrapDept = document.getElementById('ms-wrap-dept');
 			if (msWrapRole) {
 				msWrapRole.style.display = (role === 'admin') ? '' : 'none';
@@ -5230,7 +6398,8 @@ window.updateUI = function() {
 				msWrapYear.style.display = hideClassFilters ? 'none' : '';
 				msWrapDept.style.display = hideClassFilters ? 'none' : '';
 			}
-			fetchAdminList();
+			const activeTab = (role === 'admin' && ['rosterMgmtView', 'auditLogView', 'feedbackListView', 'announceMgmtView'].includes(currentIndependentPage)) ? currentIndependentPage : 'accounts';
+			switchAdminMgmtTab(activeTab, true);
 		} else {
 			dashboard.style.display = 'block';
 			if (layoutSwitcher) layoutSwitcher.style.display = 'flex';
@@ -5383,7 +6552,7 @@ window.handleHashRouting = function() {
 	const role = userDBRecord?.role || currentUser?.user_metadata?.role || 'student';
 	if (hash.startsWith('#page-')) {
 		const pType = hash.replace('#page-', '');
-		if (pType === 'announceView' || (role === 'admin' && ['auditLogView', 'feedbackListView', 'announceMgmtView'].includes(pType))) {
+		if (pType === 'announceView' || (role === 'admin' && ['rosterMgmtView', 'auditLogView', 'feedbackListView', 'announceMgmtView'].includes(pType))) {
 			openIndependentPage(pType); return;
 		}
 	}
@@ -5448,16 +6617,6 @@ window.initCopyrightYear = function() {
 	});
 };
 window.addEventListener('keydown', function(e) {
-	const forceChangeModal = document.getElementById('forceChangePasswordModal');
-	if (forceChangeModal && forceChangeModal.style.display === 'flex') {
-		if (e.key === 'Enter') {
-			e.preventDefault();
-			if (typeof submitForceChangePassword === 'function') {
-				submitForceChangePassword();
-			}
-			return;
-		}
-	}
 	const confirmModal = document.getElementById('confirmModal');
 	if (confirmModal && confirmModal.style.display === 'flex') {
 		if (e.key === 'Enter') {
@@ -5468,7 +6627,7 @@ window.addEventListener('keydown', function(e) {
 			toggleUIModal(false, 'confirmModal');
 		}
 	} else if (e.key === 'Escape' || e.code === 'Escape') {
-		const openModals = Array.from(document.querySelectorAll('.modal-overlay')).filter(m => m.id !== 'forceChangePasswordModal' && window.getComputedStyle(m).display !== 'none');
+		const openModals = Array.from(document.querySelectorAll('.modal-overlay')).filter(m => window.getComputedStyle(m).display !== 'none');
 		if (openModals.length > 0) {
 			e.preventDefault();
 			const confirmM = openModals.find(m => m.id === 'confirmModal');
@@ -5481,6 +6640,7 @@ window.addEventListener('keydown', function(e) {
 		}
 	}
 });
+let consumedOAuthCallbackLogin = false;
 function startApplication() {
 	syncAuthCardVisibility();
 	const client = ensureDbClient();
@@ -5494,6 +6654,10 @@ function startApplication() {
 				verifiedAdminUsers.clear();
 				isProcessingGoogleAuth = false;
 				isProcessingAdminAuth = false;
+				if (event === 'SIGNED_OUT') {
+					sessionStorage.removeItem('gradPendingLoginAudit');
+					sessionStorage.removeItem('gradRecordedSessionUid');
+				}
 				cleanupRealtimeSubscriptions();
 				window.clearAppRuntimeState();
 				if (authWorkspace) authWorkspace.style.display = 'flex';
@@ -5507,9 +6671,18 @@ function startApplication() {
 			if (isGoogleOAuthUser(currentUser) && !verifiedGoogleUsers.has(currentUser.id)) {
 				if (isProcessingGoogleAuth) return;
 				isProcessingGoogleAuth = true;
+				const isAdminGoogleIntent = sessionStorage.getItem('gradAdminGoogleLoginIntent') === '1';
+				sessionStorage.removeItem('gradAdminGoogleLoginIntent');
+				const prevRecordedUid = sessionStorage.getItem('gradRecordedSessionUid');
+				const hasPendingGoogle = sessionStorage.getItem('gradPendingLoginAudit') === 'google';
+				const hasOAuthCallback = INITIAL_OAUTH_CALLBACK && !consumedOAuthCallbackLogin;
+				const isFreshSignInEvent = (event === 'SIGNED_IN') && (prevRecordedUid !== currentUser.id);
+				const shouldRecordLogin = hasPendingGoogle || hasOAuthCallback || isFreshSignInEvent;
+				sessionStorage.removeItem('gradPendingLoginAudit');
+				consumedOAuthCallbackLogin = true;
 				try {
-					setGoogleLoginLoadingUI('正在驗證學校帳號...');
-					const { data: gRes, error: gErr } = await client.rpc('grad_google_login');
+					setGoogleLoginLoadingUI(isAdminGoogleIntent ? '正在驗證管理員 Google 帳號...' : '正在驗證學校帳號...', isAdminGoogleIntent ? 'admin' : 'student');
+					const { data: gRes, error: gErr } = await client.rpc('grad_google_login', { p_record_login: shouldRecordLogin });
 					if (gErr) throw gErr;
 					if (!gRes || !gRes.ok) {
 						try { await client.auth.signOut(); } catch (soErr) {}
@@ -5518,14 +6691,32 @@ function startApplication() {
 							history.replaceState(null, '', window.location.pathname);
 						}
 						resetGoogleLoginBtnUI();
-						syncAuthCardVisibility('google');
-						if (gRes?.reason === 'INVALID_DOMAIN') {
+						syncAuthCardVisibility(isAdminGoogleIntent ? 'admin' : 'google');
+						if (isAdminGoogleIntent && (gRes?.reason === 'NOT_IN_ROSTER' || gRes?.reason === 'INVALID_DOMAIN')) {
+							showMsg('此 Google 帳號尚未綁定管理員身分，請先使用管理員帳密登入並至「個人資料」綁定 Google 信箱。', 'error', { skipAudit: true });
+						} else if (gRes?.reason === 'NOT_IN_ROSTER') {
+							showMsg(`您的信箱（${gRes.email || ''}）不在本校教職員生名冊內，無法進入系統！請確認是否使用正確的學校帳號登入，或聯繫教務處／管理員建檔。`, 'error', { skipAudit: true });
+						} else if (gRes?.reason === 'INVALID_DOMAIN') {
 							showMsg(`請使用學校帳號（@st.tc.edu.tw 或 @sshs.tc.edu.tw）登入！目前信箱：${gRes.email || ''}`, 'error', { skipAudit: true });
 						} else if (gRes?.reason === 'TEACHER_NOT_WHITELISTED') {
-							showMsg(`您的教職員信箱（${gRes.email || ''}）尚未加入教師白名單，請聯繫教務處／管理員建檔。`, 'error', { skipAudit: true });
+							showMsg(`您的教職員信箱（${gRes.email || ''}）不在本校教職員名冊內，請聯繫教務處／管理員建檔。`, 'error', { skipAudit: true });
 						} else {
 							showMsg('Google 登入驗證失敗，請再試一次。', 'error', { skipAudit: true });
 						}
+						return;
+					}
+					if (isAdminGoogleIntent && (gRes.needs_onboarding || gRes.profile?.role !== 'admin')) {
+						const rejectedEmail = gRes?.email || currentUser?.email || 'Google OAuth';
+						try { await client.rpc('grad_log_auth_failure', { p_account: rejectedEmail, p_reason: 'ADMIN_ONLY (Google 登入)' }); } catch (logErr) {}
+						try { await client.auth.signOut(); } catch (soErr) {}
+						currentUser = null;
+						userDBRecord = null;
+						if (window.location.search || window.location.hash) {
+							history.replaceState(null, '', window.location.pathname);
+						}
+						resetGoogleLoginBtnUI();
+						syncAuthCardVisibility('admin');
+						showMsg('此入口僅限已綁定之管理員 Google 帳號登入，學生與教職員請返回主畫面登入！', 'error', { skipAudit: true });
 						return;
 					}
 					if (gRes.needs_onboarding) {
@@ -5536,6 +6727,7 @@ function startApplication() {
 						return;
 					}
 					verifiedGoogleUsers.add(currentUser.id);
+					sessionStorage.setItem('gradRecordedSessionUid', currentUser.id);
 					userDBRecord = gRes.profile || null;
 					hasLoadedInitialData = false;
 					lastUserId = currentUser.id;
@@ -5550,7 +6742,7 @@ function startApplication() {
 						history.replaceState(null, '', window.location.pathname);
 					}
 					resetGoogleLoginBtnUI();
-					syncAuthCardVisibility('google');
+					syncAuthCardVisibility(isAdminGoogleIntent ? 'admin' : 'google');
 					showMsg(`Google 登入驗證發生錯誤：${translateError(gEx.message)}`, 'error', { skipAudit: true });
 					return;
 				} finally {
@@ -5559,9 +6751,14 @@ function startApplication() {
 			} else if (!isGoogleOAuthUser(currentUser) && !verifiedAdminUsers.has(currentUser.id)) {
 				if (isProcessingAdminAuth) return;
 				isProcessingAdminAuth = true;
+				const prevRecordedUid = sessionStorage.getItem('gradRecordedSessionUid');
+				const hasPendingAdmin = sessionStorage.getItem('gradPendingLoginAudit') === 'admin';
+				const isFreshSignInEvent = (event === 'SIGNED_IN') && (prevRecordedUid !== currentUser.id);
+				const shouldRecordLogin = hasPendingAdmin || isFreshSignInEvent;
+				sessionStorage.removeItem('gradPendingLoginAudit');
 				try {
 					const { data: aRes, error: aErr } = await client.rpc('grad_verify_admin_login', {
-						p_record_login: event === 'SIGNED_IN'
+						p_record_login: shouldRecordLogin
 					});
 					if (aErr) throw aErr;
 					if (!aRes || !aRes.ok) {
@@ -5581,6 +6778,7 @@ function startApplication() {
 						return;
 					}
 					verifiedAdminUsers.add(currentUser.id);
+					sessionStorage.setItem('gradRecordedSessionUid', currentUser.id);
 					userDBRecord = aRes.profile || null;
 					hasLoadedInitialData = false;
 					lastUserId = currentUser.id;
@@ -5589,7 +6787,7 @@ function startApplication() {
 					if (isAdminLoginHash()) {
 						history.replaceState(null, '', window.location.pathname);
 					}
-					if (event === 'SIGNED_IN') {
+					if (shouldRecordLogin) {
 						updateSyncStatusIndicator('success');
 						showMsg('管理員登入成功！');
 					}
@@ -5608,9 +6806,15 @@ function startApplication() {
 					isProcessingAdminAuth = false;
 				}
 			}
-			if (authWorkspace) authWorkspace.style.display = 'none';
-			if (appWorkspace) appWorkspace.style.display = 'flex';
+			const isVerifiedSession = isGoogleOAuthUser(currentUser) ? verifiedGoogleUsers.has(currentUser.id) : verifiedAdminUsers.has(currentUser.id);
+			if (!isVerifiedSession || !userDBRecord) {
+				if (authWorkspace) authWorkspace.style.display = 'flex';
+				if (appWorkspace) appWorkspace.style.display = 'none';
+				return;
+			}
 			if (lastUserId === currentUser.id && hasLoadedInitialData) {
+				if (authWorkspace) authWorkspace.style.display = 'none';
+				if (appWorkspace) appWorkspace.style.display = 'flex';
 				return;
 			}
 			if (lastUserId !== currentUser.id) {
@@ -5618,7 +6822,10 @@ function startApplication() {
 				if (!isGoogleOAuthUser(currentUser)) userDBRecord = null;
 				lastUserId = currentUser.id;
 			}
-			await loadFromCloud();
+			const loadedOk = await loadFromCloud();
+			if (!loadedOk) return;
+			if (authWorkspace) authWorkspace.style.display = 'none';
+			if (appWorkspace) appWorkspace.style.display = 'flex';
 			handleHashRouting();
 			setupRealtimeSubscriptions();
 			fetchAnnouncements();
@@ -5643,7 +6850,7 @@ function startApplication() {
 	});
 	window.addEventListener('pageshow', (e) => {
 		const hasCallbackParams = window.location.search.includes('code=') || window.location.hash.includes('access_token=');
-		if (!currentUser && !hasCallbackParams && (e.persisted || (document.getElementById('googleStudentLoginBtn')?.disabled || document.getElementById('googleTeacherLoginBtn')?.disabled))) {
+		if (!currentUser && !hasCallbackParams && (e.persisted || (document.getElementById('googleStudentLoginBtn')?.disabled || document.getElementById('googleTeacherLoginBtn')?.disabled || document.getElementById('googleAdminLoginBtn')?.disabled))) {
 			resetGoogleLoginBtnUI();
 		}
 	});
